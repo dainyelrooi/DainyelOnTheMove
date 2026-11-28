@@ -32,7 +32,7 @@ De nieuwe Brevo-vorm heet **Postcards preferences — website tools**. Het e-mai
 
 ## Brevo-terugmeldingen
 
-De website kan beveiligde meldingen over afleveren, bounces, spam en afmelden ontvangen. Er wordt geen volledige mail of contactadres in het serviceoverzicht opgeslagen. Het beperkte webhookrecht is goedgekeurd; Brevo vraagt nog je eigen Authenticator-bevestiging voordat de instelling wordt opgeslagen. Daarna kan de testkoppeling definitief worden aangesloten. Hiervoor wordt geen nieuwsbrief of testmail verstuurd.
+De website heeft een beveiligde ontvanger voor afleveren, bounces, spam en afmelden. Er wordt geen volledige mail of contactadres in het serviceoverzicht opgeslagen. Het beperkte webhookrecht is inmiddels door jou bevestigd en opgeslagen. Brevo weigert de nieuwe configuratie nog met400; de terugmeldingen zijn daarom nog niet aangesloten of bewezen werkzaam. Hiervoor wordt geen nieuwsbrief of testmail verstuurd.
 
 Een lege teller bewijst niet dat een campagne niet is verstuurd. Het overzicht telt uitsluitend ontvangen geldige gebeurtenissen sinds aansluiting, niet de volledige historische mailstatistiek.
 
@@ -44,4 +44,4 @@ De bestaande meetkeuze regelt ook de nieuwe beperkte snelheidsmeting. Zonder toe
 
 Jij beoordeelt content, publicatiemoment en doelgroep. Een nieuwe première moet de juiste openbare datum/tijd hebben. Bezoekers kiezen zelf voor opslaan, meldingen en metingen. Gratis gebruiksgrenzen en apparaatbeperkingen blijven gelden.
 
-Voor de laatste acceptatie: aanmelden in de test-admin, echt bewaren van een nieuw onderwerp, de Brevo-Authenticator-bevestiging en vrijwillig een eigen testbrowser aanmelden en weer afmelden. Productie wordt pas na de controles en een nieuwe livegoedkeuring aangezet.
+De adminaanmelding en Brevo-bevestiging zijn afgerond. Voor de laatste acceptatie blijven over: echte opslag van een nieuw onderwerp bevestigen, de webhookconfiguratie oplossen en controleren, en vrijwillig een eigen testbrowser aanmelden en weer afmelden. Ook echte notificatieontvangst is nog niet bewezen. Productie wordt pas na de controles en een nieuwe livegoedkeuring aangezet.
