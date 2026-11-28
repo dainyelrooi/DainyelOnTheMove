@@ -29,7 +29,12 @@ Bronnen voor het providermechanisme: https://help.brevo.com/hc/en-us/articles/20
 - PASS: geïsoleerde browserfixture zonder providerendpoint, CAPTCHA, nieuwe inschrijving of verzending. Blok verscheen na gesimuleerde acceptatie, verdween na weigeren en verscheen bij herladen niet opnieuw. Geen focusverplaatsing. Mailontwerp op desktop en390px bekeken; één behouden afmeldlink en geen horizontale overflow.
 - PASS: alle811bestaande editorvelden en identiteiten exact behouden.
 - Open lokale testbeperking: twee volledige Windows-Python-runs falen in de bestaande snapshot-rollbackproef, eerst vóór de bedoelde foutinjectie en daarna tijdens herstel. De ongewijzigde gerichte43gevallen slagen. Oorzaak van deze host-I/O-wisseling is niet bewezen; geen snapshot-/publicatiecode aangepast en dit niet als opgelost aangemerkt. Linux-CI wordt afzonderlijk gecontroleerd.
-- Staging Hosting, volledige cloudregressie en definitieve mobiele blokcontrole worden na uitrol aangevuld. Productie-Hosting voor deze nieuwe wijziging is niet uitgevoerd.
+- PASS staging: bron1c3bce336eafeddec3bd28bab117c326b2b768ea, Hosting46190998126, versie369eb18a2f2e37a3. Cloudregressie46190998129 slaagt, inclusief alle nieuwe inschrijfgevallen,261Python-tests en27geïsoleerde opslagregelproeven. Dit lost de genoemde wisselende Windows-hostfout niet aantoonbaar op; die blijft als lokale beperking vastgelegd.
+- PASS OneDrive-back-up46190998130. De39bestaande video’s uit de gecontroleerde cache hergebruikt; geen Git LFS-download of extra betaald tegoed.
+- PASS onafhankelijke broncontrole: vier script/stijl-assets en de canonieke /postcards-form exact gelijk aan Git. E-mailbron en testfixture geven via Hosting404.
+- PASS echte staging-formulierweergave: koffieblok aanvankelijk verborgen, geen actieve successtatus, e-mail én toestemming verplicht, bestaande CAPTCHA aanwezig en vaste WhyDonate-link behouden. Geen formulier verzonden.
+- PASS definitieve mobiele preview op390px: geen horizontale overflow, beide acties45px hoog en binnen de kaart. Weigeren/eenmalig tonen gecontroleerd zonder echte inschrijving; de tijdelijke lokale uitnodigingskeuzes na de proef gewist en de previewserver gestopt.
+- Productiebranch onafhankelijk teruggelezen als a6871fd; nieuwe websitecode nog niet naar productie uitgerold. De expliciet gevraagde bestaande Brevo-welkomsttemplate is wel afzonderlijk bijgewerkt en actief.
 
 ## Zelf beheren
 
