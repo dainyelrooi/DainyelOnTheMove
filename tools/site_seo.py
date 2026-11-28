@@ -31,6 +31,9 @@ PAGES = {
     'field-notes.html': ('Field Notes', 'Field Notes | Short Personal Travel Updates'),
     'privacy.html': ('Privacy', 'Privacy Policy'),
     'cookies.html': ('Cookies', 'Cookies & Privacy Choices'),
+    'did-you-know.html': ('Did you know?', 'Did You Know? Travel Facts by Place'),
+    'travel-tips.html': ('Travel tips', 'Travel Tips: Packing, Planning & Life on the Road'),
+    'travel-tools.html': ('Travel tools', 'Your Travel Tools & Saved Reading'),
 }
 STORIES = {'thailand.html', 'bali.html', 'thailand-solo.html', 'philippines.html'}
 

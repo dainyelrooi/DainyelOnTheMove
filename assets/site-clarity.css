@@ -34,3 +34,62 @@ body [data-card-carousel]>.film-card,body #film-library [data-card-carousel]>.fi
 .article-share:focus-within{scroll-margin-bottom:100px}
 body [data-card-carousel]>.film-card .film-card-copy{inset:auto 22px 22px}
 @media(max-width:650px){body [data-card-carousel]>.film-card,body #film-library [data-card-carousel]>.film-card{aspect-ratio:4/3}body [data-card-carousel]>.film-card .film-card-copy{inset:auto 18px 18px}}
+
+/* One introduction system for public collections, utilities and policy pages. */
+body:is(.public-page,.stories-page,.policy-page,.journey-page) main>.overview-hero{
+  padding-block:44px 32px;
+  background:var(--sand);
+  color:var(--navy);
+}
+body:is(.public-page,.stories-page,.policy-page,.journey-page) main>.overview-hero>.wrap{
+  width:min(1200px,calc(100% - 64px));
+  max-width:1200px;
+  margin-inline:auto;
+}
+body:is(.public-page,.stories-page,.policy-page,.journey-page) main>.overview-hero h1{
+  font:500 clamp(2.5rem,5.5vw,4.5rem)/1.1 var(--serif);
+  letter-spacing:-.04em;
+  max-width:20ch;
+  margin:14px 0 18px;
+}
+body:is(.public-page,.stories-page,.policy-page,.journey-page) main>.overview-hero p{
+  max-width:65ch;
+  margin-block:12px 0;
+  font-size:1rem;
+  line-height:1.7;
+  color:var(--deep-teal);
+}
+body:is(.public-page,.stories-page,.policy-page,.journey-page) main>.overview-hero .eyebrow{
+  display:block;
+  color:var(--deep-teal);
+  font:700 .7rem/1.5 var(--sans);
+  letter-spacing:.16em;
+}
+body main>.overview-hero [data-share-page]{margin-top:14px}
+body main>.overview-hero .share-status:empty{display:none}
+body.public-page main>.section:is([data-facts-hub],[data-tips-hub]){padding-block:36px 48px}
+
+/* Cards share the same typeface and reading rhythm; photos keep their own content. */
+body .fact-card{border-radius:6px;border-color:var(--line)}
+body .fact-card h3,body .reading-cards h3{
+  font:500 clamp(1.45rem,2.2vw,1.8rem)/1.22 var(--serif);
+  letter-spacing:-.02em;
+}
+body .fact-card p,body .reading-cards p{font-size:.95rem;line-height:1.7}
+body .fact-country-title{font-family:var(--serif)}
+body .fact-card-link{font-size:.85rem}
+body .fact-card:focus-visible{outline:3px solid var(--deep-teal);outline-offset:4px}
+body :is(.button,.btn,.submit-btn),
+body .reading-save-actions button,body .article-share>button{border-radius:4px}
+body .reading-save-actions button,body .article-share>button{
+  min-height:44px;
+  font:600 .9rem/1.5 var(--sans);
+  padding:10px 16px;
+}
+body main>.overview-hero .text-link{font-size:.9rem;min-height:44px}
+@media(max-width:650px){
+  body:is(.public-page,.stories-page,.policy-page,.journey-page) main>.overview-hero{padding-block:28px 24px}
+  body:is(.public-page,.stories-page,.policy-page,.journey-page) main>.overview-hero>.wrap{width:calc(100% - 40px)}
+  body:is(.public-page,.stories-page,.policy-page,.journey-page) main>.overview-hero h1{font-size:clamp(2.25rem,8.5vw,3rem)}
+  body.public-page main>.section:is([data-facts-hub],[data-tips-hub]){padding-block:28px 36px}
+}

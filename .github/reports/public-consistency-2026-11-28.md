@@ -1,0 +1,29 @@
+# Eenduidige openbare presentatie — 28 november 2026
+
+De eigenaar vraagt de uitingen, duidelijkheid en vormgeving overal gelijk te trekken. Deze nieuwe wijziging wordt op staging beoordeeld; de livegoedkeuring van de vorige release geldt niet automatisch voor deze nieuwe versie. Geen productie-, database-, provider- of mailwijziging.
+
+Herstelkopie: website_2026-11-28_15-16-10. Branch: feature/public-consistency-20261128. Productiebaseline: e73a84f. Bestaande opleverdocumentatie uit a82f293 blijft behouden.
+
+## Vastgestelde verschillen en uitgevoerde correcties
+
+| Onderdeel | Vastgesteld | Uitgevoerd |
+| --- | --- | --- |
+| Paginakoppen | Stories gebruikt een andere schaal en witruimte dan de gewone overzichtspagina’s. | Eén gedeelde schaal, regelhoogte, titelafstand en intro-opmaak voor openbare overzichten en informatiepagina’s. |
+| Uitlijning | Tips en weetjes centreren de gehele intro op48rem; andere pagina’s beginnen aan de gewone paginamarge. | Alle intro’s gebruiken de bestaande1200px-container,32px zijruimte op desktop en20px op mobiel. Tekst houdt een begrensde leesbreedte. |
+| Travel tools | Losse smalle container met grote lege ruimte bovenaan, zonder de herkenbare paginakop. | Zelfde introductie als andere pagina’s; aansluitende inhoud, rustigere kaarten en duidelijkere titel Story notifications. |
+| Naamgeving | Hoofdnavigatie zegt Stories & notes, footer Stories & Field Notes. De kleine paginalabels herhalen vaak alleen de merknaam. | Stories & Field Notes op beide plekken; herkenbare paginalabels zoals About Dainyel, Travel Atlas, Travel Q&A, Travel films en My travel kit. |
+| Terugnavigatie | Nieuwe hubs voor tips, weetjes en tools missen de bestaande broodkruimelnavigatie. | Zichtbare en gestructureerde broodkruimels toegevoegd via dezelfde bestaande generator; canonieke routes en tools-noindex behouden. |
+| Kaarttypografie | Feiten gebruiken een niet-gedefinieerde fontvariabele/Georgia terwijl verhalen Playfair gebruiken. | Gedeelde bestaande Playfair-letter, kopritme, doorlopende tekst, kaartranden en focusindicatoren. Foto’s en eigen Postcard-vormgeving behouden. |
+| Knoppen | Nieuwe tools gebruiken andere hoekafronding en primaire kleur dan de bestaande website. | Bestaande koraal/navy-hoofdactie, herkenbare omlijnde nevenacties, consistente hoeken en minstens44px hoge bediening. Opgeslagen status blijft zichtbaar. |
+
+Betrokken bronbestanden: assets/site-clarity.css, assets/travel-tools.css, tools/site_seo.py, gedeelde header en zeven paginatemplates. Rootpagina’s, zoekmetadata en toekomstige openbare CMS-shell uitsluitend via Compose-Site.py bijgewerkt. Geen extra JavaScript, afbeeldingen, lettertypen, abonnementen of betaald tegoed.
+
+## Verificatie
+
+- PASS lokale regressie:348/348Node en261/261Python. Publieke structuur-, asset-, metadata-, link-, sitemap- en tripvalidatie geslaagd; git diff --check schoon.
+- PASS: alle811 bestaande editorvelden, groepen, sleutelidentiteiten en standaardwaarden exact gelijk aan productie. Gewijzigde kleine labels en navigatie brengen geen opgeslagen tekstoverschrijvingen of inhoud in gevaar.
+- PASS browser, desktop1280px: negen verschillende overzichtspagina’s hebben dezelfde69,575px titelmaat en32px linkeruitlijning. Stories, Postcards, tips, weetjes, About, Atlas, Q&A, tools en cookies hebben geen horizontale overflow en een broodkruimel.
+- PASS browser, mobiel390px: Stories, Postcards, weetjes, About, Atlas, Q&A, tools, cookies, privacy en een bestaand Thailand-verhaal hebben geen horizontale overflow. Overzichten gebruiken36px koppen; verhalentitels behouden hun eigen redactionele schaal.
+- PASS: mobiel navigatiemenu echt geopend; juiste volledige Stories & Field Notes-link zichtbaar. Desktopcontrole rond1101px toont de navigatie binnen de header.
+- Beperking lokale preview: de eenvoudige ontwikkelserver biedt geen normale Hosting-rewrites of volledige serviceworkerondersteuning. Meldingen over ontbrekende offlinekopieën en lege lokale feed zijn geen bewijs over productie. De normale beveiligde opslag, publicaties en mailverzending zijn voor deze visuele release niet gewijzigd of aangeroepen.
+- Staging Hosting en laatste browsercontrole: nog te bevestigen na push. Geen productie-uitrol voor deze nieuwe wijziging uitgevoerd.
