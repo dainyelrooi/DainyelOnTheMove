@@ -1,10 +1,12 @@
 export const mailFields=['subject','previewText','headline','body','ctaText','ctaUrl','imageUrl'];
 export const blankMail=()=>({subject:'',previewText:'',headline:'',body:'',ctaText:'Read the story →',ctaUrl:'https://dainyelonthemove.com/stories',imageUrl:''});
-export function postcardAudienceText(topic,{existing=false,providerOnly=false,ready=false}={}){
+export const topicDeliveryReady=(enabled,ready,topic)=>!(enabled||topic)||ready===true;
+export function postcardAudienceText(topic,{existing=false,providerOnly=false,ready=false,enabled=true}={}){
   if(providerOnly)return 'The audience of the existing linked Brevo campaign is unchanged. Review it in Brevo before approving any changes.';
   const label={stories:'Stories & Field Notes',films:'Films & premieres',tips:'Travel tips & facts'}[topic];
   if(label)return label+' · active Postcards subscribers who chose this topic, or have not set preferences. Unsubscribed and blocklisted contacts stay excluded.';
   if(existing)return 'Original active-subscriber audience. This existing request keeps its approved audience; it is not retargeted.';
+  if(!enabled)return 'Active Postcards subscribers. Unsubscribed and blocklisted contacts stay excluded. Topic choices are not enabled on this site yet.';
   return ready?'Choose a topic before requesting delivery. Only its matching active subscribers will be selected.':'The topic connection is not confirmed. Drafts and previews remain available; new delivery requests are paused.';
 }
 export function postcardSaveError(error,{reading=false}={}){

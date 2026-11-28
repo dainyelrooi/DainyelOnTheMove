@@ -9,3 +9,6 @@ export function spaceForHost(hostname) {
 }
 export const space = spaceForHost(globalThis.location?.hostname);
 export const sharedDataReadOnly = space !== 'production';
+// Topic routing stays isolated until storage and provider acceptance are proven.
+// Keep existing live email delivery available while that staged rollout is off.
+export const postcardTopicPreferencesEnabled = space === 'staging';
