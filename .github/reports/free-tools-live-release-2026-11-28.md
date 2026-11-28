@@ -2,6 +2,26 @@
 
 De eigenaar heeft expliciet “ga live” gezegd. Dat akkoord blijft gelden voor deze release; voor het hervatten van deze uitrol is geen herhaalde livegoedkeuring nodig.
 
+## Actueel eindresultaat: PASS — productie bevestigd
+
+De geteste bron e73a84fa38643280785354546cc68ca7c6029606 is op28november2026 via een normale fast-forward met controle op de verwachte oude main-waarde gepubliceerd. Geen force-push. De onderstaande eerdere verbindingsblokkade is voor deze release opgeheven.
+
+- Staging Hosting46156040918 en regressie46156040903: geslaagd.348Node-,261Python- en27geïsoleerde regelproeven geslaagd; publieke structuur en tripvalidatie geslaagd.
+- Productie Hosting46156249750, job141013446569: geslaagd. Echte Hosting-versie projects/dainyelonthemove/sites/dainyelonthemove/versions/b749503da4eed3a1. Werkelijke livebronnen vervolgens onafhankelijk teruggelezen; workflow-succes is niet als enig publicatiebewijs gebruikt.
+- PASS: elf liveassets exact gelijk aan de Git-blobs van de geteste commit, inclusief tools, offlinebeleid, serviceworkers, beperkte prestatiemeting en productie-uitschakeling van de nog ongeteste onderwerpvoorkeuren.
+- PASS: homepage, Stories, Postcards en /travel-tools reageren200; tools, inpaklijst en footerlink aanwezig. Het verborgen rapportpad reageert404.
+- PASS inhoudsbehoud: alle37 reeds openbare CMS-items en17Postcards zijn na de livegang exact gelijk teruggelezen, zonder ontbrekende IDs of gewijzigde inhoud. De actuele openbare leeskopie van2026-11-28T09:24:26.464866Z bleef behouden. Geen testinhoud publiek gemaakt.
+- PASS videoaanpak: zowel staging als productie verifieerde39MP4-bestanden en bevestigde expliciet “No Git LFS download”. De cloudcache is werkelijk opgeslagen. Staging OneDrive-back-up46156040944 is geslaagd. Er is geen LFS-tegoed gekocht of budget verhoogd.
+- Geen nieuwsbrief, testmail, campagneherplanning, abonnee-import of providerverzending door deze release uitgevoerd. De bestaande onafhankelijke achtergrondtaken en eerder goedgekeurde planningen blijven behouden.
+
+Live beschikbaar: browserleeslijst, inpaklijst met wasstrips, begrensde offlinekopieën, agenda-export bij een toekomstige openbare première, toestemmingsgebonden snelheidsmeting en de beheerverduidelijkingen. Een persoonlijke agenda-import, native vliegtuigstand/installatie en echte ontvangst van snelheidsmetingen zijn niet door deze HTTP-controle bewezen.
+
+Nog niet op productie geactiveerd: Postcards-onderwerpvoorkeuren, Brevo-terugmeldingen en browsermeldingen. Daarvoor ontbreken respectievelijk een bevestigde echte opslag-/contactproef, geaccepteerde providerconfiguratie en persoonlijke apparaatontvangst. Voorbereide code en geslaagde staging-setup gelden niet als volledige acceptatie. De bestaande live Postcards-verzendmogelijkheid blijft beschikbaar; geen stilzwijgende doelgroepwijziging.
+
+## Historische voorbereiding en eerdere blokkade
+
+De volgende secties beschrijven de voorbereiding vóór de hierboven bevestigde uitrol; hun oude BLOCKED-status is geen actuele productie-uitrolstatus.
+
 ## Kandidaat en behoud van bestaande werking
 
 - Geteste broncodekandidaat: e8d6858, branch feature/free-tools-20261127.
@@ -10,7 +30,7 @@ De eigenaar heeft expliciet “ga live” gezegd. Dat akkoord blijft gelden voor
 - Onderwerpvoorkeuren, Brevo-terugmeldingen en browsermeldingen krijgen nog geen productieactivering. Echte opslag-/provider-/apparaatacceptatie ontbreekt. Geen productie-Worker, D1-migratie of productie-servicesflag gewijzigd voor deze livegang.
 - De goedgekeurde Hosting-kandidaat bevat de lokale leeslijst, inpaklijst met wasstrips, begrensde offline kopieën, agenda-export voor toekomstige openbare premières, beperkte metingen na toestemming en de beheerverduidelijkingen. Geen nieuwe campagne, herplanning, subscriberimport of betaalde dienst.
 
-## Uitrolstatus: BLOCKED door verbinding
+## Eerdere uitrolpoging: BLOCKED door verbinding
 
 De gewone GitHub-push kon geen HTTPS-verbinding maken. Een per-aanroep IPv4-route en HTTP/1.1 veranderden geen beveiligingsinstellingen en hielpen de Git-push niet. Ook connectorverzoeken en een deel van de Google-/browserverzoeken vallen weg. Sommige losse API-/Hostingverzoeken geven wel200; andere timed out. Hieruit volgt geen bewezen wereldwijde storing of oorzaak in de websitecode.
 

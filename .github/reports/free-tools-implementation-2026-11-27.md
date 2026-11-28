@@ -1,6 +1,6 @@
 # Negen goedgekeurde gratis functies — uitvoering
 
-De eigenaar heeft op 27 november 2026 de negen geselecteerde voorstellen goedgekeurd. Werk op de testomgeving; geen productie-uitrol, mailings, herplanning of betaalpakket. Bestaande openbare inhoud, campagnes en privé-opslag blijven behouden.
+De eigenaar heeft op27november2026 de negen geselecteerde voorstellen goedgekeurd en daarna herhaaldelijk de livegang geautoriseerd. Op28november is de geverifieerde bezoekersversie daadwerkelijk gepubliceerd; het actuele uitrolbewijs en de bewaarde37CMS-items/17Postcards staan in free-tools-live-release-2026-11-28.md. De drie nog niet volledig geaccepteerde koppelingen blijven op productie uitgeschakeld. De onderstaande uitvoering bevat ook historische stagingstatussen. Geen mailings, herplanning of betaalpakket door deze release.
 
 Herstelkopie: `backups/website_2026-11-27_14-29-16`. Branch: `feature/free-tools-20261127`. Actuele main-inhoud wordt meegenomen, inclusief de nieuwste openbare Postcard.
 

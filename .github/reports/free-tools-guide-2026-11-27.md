@@ -44,4 +44,6 @@ De bestaande meetkeuze regelt ook de nieuwe beperkte snelheidsmeting. Zonder toe
 
 Jij beoordeelt content, publicatiemoment en doelgroep. Een nieuwe première moet de juiste openbare datum/tijd hebben. Bezoekers kiezen zelf voor opslaan, meldingen en metingen. Gratis gebruiksgrenzen en apparaatbeperkingen blijven gelden.
 
-De adminaanmelding en Brevo-bevestiging zijn afgerond. Voor de laatste acceptatie blijven over: echte opslag van een nieuw onderwerp bevestigen, de webhookconfiguratie oplossen en controleren, en vrijwillig een eigen testbrowser aanmelden en weer afmelden. Ook echte notificatieontvangst is nog niet bewezen. Productie wordt pas na de controles en een nieuwe livegoedkeuring aangezet.
+De goedgekeurde bezoekersfuncties staan sinds28november live. Je vindt ze onder **Travel tools & saved reading** in de footer. De drie nog niet volledig geverifieerde koppelingen — onderwerpvoorkeuren, Brevo-terugmeldingen en browsermeldingen — blijven op productie uitgeschakeld. Je bestaande Postcards-verzending blijft beschikbaar.
+
+De adminaanmelding en Brevo-bevestiging zijn afgerond. Voor de laatste acceptatie van deze drie koppelingen blijven over: echte opslag van een nieuw onderwerp bevestigen, de webhookconfiguratie oplossen en controleren, en vrijwillig een eigen testbrowser aanmelden en weer afmelden. Ook echte notificatieontvangst is nog niet bewezen. Hiervoor is geen extra mail of betaalde dienst gestart.
