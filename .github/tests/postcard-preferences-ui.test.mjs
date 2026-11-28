@@ -23,4 +23,6 @@ test('save feedback distinguishes denied permissions, quota and connectivity wit
   for(const [code,expected] of [['permission-denied',/storage permissions/],['firestore/permission-denied',/storage permissions/],['resource-exhausted',/storage limit/],['unavailable',/could not be reached/],['deadline-exceeded',/could not be reached/],['unknown',/not confirmed/]]){
     const text=postcardSaveError({code,message:raw});assert.match(text,expected);assert.ok(!text.includes(raw));
   }
+  assert.match(postcardSaveError({code:'unknown'},{reading:true}),/could not be opened/);
+  assert.match(postcardSaveError({code:'permission-denied'},{reading:true}),/Storage access was refused/);
 });

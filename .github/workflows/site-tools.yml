@@ -2,7 +2,7 @@ name: Website free services
 on:
   push:
     branches: [staging]
-    paths: [.github/workflows/site-tools.yml, .github/tools/site-tools.py]
+    paths: [.github/workflows/site-tools.yml, .github/tools/site-tools.py, .github/tools/postcard-delivery.py]
   workflow_dispatch:
     inputs:
       mode:

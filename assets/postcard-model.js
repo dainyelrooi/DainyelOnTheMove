@@ -7,12 +7,12 @@ export function postcardAudienceText(topic,{existing=false,providerOnly=false,re
   if(existing)return 'Original active-subscriber audience. This existing request keeps its approved audience; it is not retargeted.';
   return ready?'Choose a topic before requesting delivery. Only its matching active subscribers will be selected.':'The topic connection is not confirmed. Drafts and previews remain available; new delivery requests are paused.';
 }
-export function postcardSaveError(error){
+export function postcardSaveError(error,{reading=false}={}){
   const code=String(error?.code||'').replace(/^firestore\//,'');
-  if(code==='permission-denied')return 'Saving was refused by the current storage permissions. Your text is preserved. Do not create another copy; ask for the storage configuration to be checked.';
+  if(code==='permission-denied')return 'Storage access was refused by the current storage permissions. Your text is preserved. Do not create another copy; ask for the storage configuration to be checked.';
   if(code==='resource-exhausted')return 'The storage limit is temporarily reached. Your text is preserved. Wait for capacity before saving again.';
   if(['unavailable','deadline-exceeded'].includes(code))return 'Storage could not be reached. Your text is preserved. Check your connection before saving again.';
-  return 'Saving was not confirmed. Keep your text and check your connection.';
+  return reading?'Private Postcard storage could not be opened. Your text is preserved. Check your connection before requesting delivery.':'Saving was not confirmed. Keep your text and check your connection.';
 }
 export function publicMailUrl(value){try{const url=new URL(value);return url.origin==='https://dainyelonthemove.com'&&!url.search&&!url.hash&&!url.username&&!url.password&&/^\/(?:entry\/entry-[a-f0-9]{32}|[a-z0-9-]*)$/.test(url.pathname)&&!/^\/(?:admin|studio|search|postcards-form)(?:$|\/)/.test(url.pathname);}catch{return false;}}
 export function postcardImageUrl(value,space){

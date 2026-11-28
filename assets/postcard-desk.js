@@ -91,7 +91,7 @@ export async function initPostcardDesk(user){
       if(s.rows.length){const pageRows=s.rows,pageIds=pageRows.map(row=>row.id);s.stopListJobs=onSnapshot(query(collection(db,'cmsSpaces',space,'mailJobs'),where(documentId(),'in',pageIds),limit(30)),{includeMetadataChanges:true},jobs=>{if(!current()||s.rows!==pageRows||jobs.metadata.fromCache)return;s.listJobs=new Map(jobs.docs.map(row=>[row.id,row.data()]));s.listJobsReady=true;drawActiveList();},()=>{if(current()){s.listJobsReady=false;drawActiveList();say('Provider receipts could not be loaded. Postcards stay visible until their status is verified.',true);}});}
       else s.listJobsReady=true;
       if(first&&!form.dataset.dirty&&!s.busy)say('Connected to active Postcards. Confirmed editions appear in your content calendar.');controls();
-    },()=>{if(current()){s.ready=false;say('Private Postcard storage is not connected. Keep your text.',true);controls();}});
+    },error=>{if(current()){s.ready=false;say(postcardSaveError(error,{reading:true}),true);controls();}});
   }
   find('link-save').addEventListener('click',async()=>{
     if(s.busy||!s.ready||!s.jobReady||!s.revision||form.dataset.dirty||s.job?.provider?.sentAt)return;
