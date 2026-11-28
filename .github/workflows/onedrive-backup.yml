@@ -34,9 +34,12 @@ jobs:
       - uses: actions/checkout@v5
         if: steps.connection.outputs.ready == 'true'
         with:
-          lfs: true
+          lfs: false
           persist-credentials: false
 
+      - name: Restore verified public videos without Git LFS downloads
+        if: steps.connection.outputs.ready == 'true'
+        uses: ./.github/actions/site-videos
       - name: Install verified rclone 1.75.1
         if: steps.connection.outputs.ready == 'true'
         shell: bash

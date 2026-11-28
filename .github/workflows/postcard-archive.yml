@@ -37,7 +37,7 @@ jobs:
       - uses: actions/checkout@v5
         with:
           ref: ${{ github.ref_name }}
-          lfs: true
+          lfs: false
       - name: Read sent Postcards and prepare public-only copies
         id: archive
         env:
@@ -65,6 +65,9 @@ jobs:
             test "$(git rev-parse HEAD)" = "$(git ls-remote origin "refs/heads/$GITHUB_REF_NAME" | cut -f1)"
             python3 .github/tools/archive-published-state.py "$GITHUB_REF_NAME" >> "$GITHUB_OUTPUT"
           fi
+      - name: Restore verified public videos without Git LFS downloads
+        if: steps.archive.outputs.needs_deploy == 'true'
+        uses: ./.github/actions/site-videos
       - name: Preserve only the verified current public reading copy
         if: steps.archive.outputs.needs_deploy == 'true'
         env:

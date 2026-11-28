@@ -92,3 +92,4 @@ entry/entry-*.html
 
 # Opaque receipt for the approved private tip batch.
 .approved-tip-batch/
+.site-video-cache/

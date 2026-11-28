@@ -18,7 +18,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          lfs: true
+          lfs: false
+      - name: Restore verified public videos without Git LFS downloads
+        uses: ./.github/actions/site-videos
       - run: echo "No build step required."
       - uses: FirebaseExtended/action-hosting-deploy@v0
         with:

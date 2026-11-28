@@ -27,3 +27,13 @@ De productiebranch en productie-Hosting zijn niet door deze uitrol gewijzigd. Ee
 5. Rapporteer pas daarna “live”. Laat de nog niet geverifieerde koppelingen uitgeschakeld en behoud hun afzonderlijke open testpunten uit het uitvoeringsrapport.
 
 Er is geen mail of testmelding verstuurd. Herstelkopie voor deze release: website_2026-11-28_07-04-01 naast de repository. De beperkte, al eerder goedgekeurde named-database-regelcorrectie is apart vastgelegd in free-tools-implementation-2026-11-27.md.
+
+## Nieuwe uitrolpoging en Git LFS-verbruik
+
+Op28november bevestigde de eigenaar opnieuw de livegang. De verbinding werkt bij de nieuwe controle: normale Git-referenties tonen main5fdf870 en staging3080cad. De eerdere blokkade was een verbindingsfout, niet bewezen een bereikt Git LFS-quotum. De ontvangen90%-waarschuwing is wel aanleiding om onnodige downloads weg te nemen, zonder betaald tegoed te activeren.
+
+- Herstelkopie voor deze wijziging: website_2026-11-28_09-32-58.
+- Zeven workflows gebruiken voortaan checkout zonder LFS-download. Een gedeelde actie hergebruikt de39 reeds openbare MP4-bestanden, samen185404107bytes, via een begrensde cache. Elke video wordt gecontroleerd op de exacte SHA256 en grootte uit de bestaande Git LFS-pointer. Bij een lege cache wordt uitsluitend dezelfde openbare bestandslocatie op het bestaande canonieke domein gelezen. Geen token, andere host, redirect of LFS-terugval.
+- De cache blijft binnen het bestaande gratis cachegebruik; er is geen accountlimiet, facturering of betaalde dienst aangepast. De cache is geen garantie op onbeperkt gratis gebruik. Een nog niet openbaar nieuw videobestand vereist een afzonderlijk gecontroleerde aanlevering; afwijkende bytes blokkeren de uitrol in plaats van een pointer of verkeerde video te publiceren.
+- De Postcard-archivering haalt video's alleen op als daadwerkelijk een Hosting-uitrol nodig is. Publicatie-/leeskopietaken respecteren eerst de bestaande gedeelde quotawachtstand. Geen nieuwe klok en geen wijziging aan campagne-, abonnee- of publicatiegegevens.
+- Lokale regressie:348/348Node en261/261Python geslaagd. De zes nieuwe videoproeven controleren cachehergebruik, ongeldige inhoud/grootte, netwerkuitval zonder LFS-terugval, pad-/linkafscherming en behoud van bestaande geldige bestanden. Manifestcontrole geslaagd. Echte cloudcache en Hosting-resultaat worden pas na de uitrol als geslaagd vastgelegd.

@@ -24,7 +24,9 @@ jobs:
     steps:
       - uses: actions/checkout@v4
         with:
-          lfs: true
+          lfs: false
+      - name: Restore verified public videos without Git LFS downloads
+        uses: ./.github/actions/site-videos
       - name: Preserve only the verified current public reading copy
         run: python3 .github/tools/public-content-snapshot.py --mode retain --space production
       - name: Refuse a stale source checkout
