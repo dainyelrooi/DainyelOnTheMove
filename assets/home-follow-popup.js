@@ -114,6 +114,7 @@ if(dialog&&preview){
   document.addEventListener('visibilitychange',()=>{lastTick=performance.now();if(document.hidden)close(false);});
   document.addEventListener('site:privacy-choice-resolved',()=>{lastTick=performance.now();lastInteraction=lastTick;});
   document.addEventListener('site:privacy-choice-pending',()=>close(false));
+  document.addEventListener('site:postcards-subscribed',()=>{remember(true);close(false);clearInterval(timer);});
   document.addEventListener('website:updated',()=>{if(opened())renderCopy(dialog.dataset.phase);});
   document.addEventListener('site:route-view',()=>{if(opened())close(false);});
   const observer=new MutationObserver(()=>{if(opened()&&blocked())close(false);});
@@ -138,5 +139,6 @@ if(dialog&&preview){
   });
   addEventListener('pageshow',()=>{lastTick=performance.now();lastInteraction=lastTick;});
   const timer=setInterval(tick,1000);
+  if(root.dataset.postcardsSubscribed==='true'){remember(true);clearInterval(timer);}
   window.publicTripReady?.then(value=>{trip=value;}).catch(()=>{});
 }

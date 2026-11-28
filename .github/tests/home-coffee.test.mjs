@@ -75,3 +75,10 @@ test('invitation cooldown observes the exact boundary and a clock moved backward
   assert.equal(model.invitationEligible({now:start+model.INVITATION_COOLDOWN_MS-1,record}),false);
   assert.equal(model.invitationEligible({now:start+model.INVITATION_COOLDOWN_MS,record}),true);
 });
+
+test('a confirmed website signup closes the active promotion and gives the existing thirty-day quiet choice',()=>{
+  const f=fixture();f.advance(10);assert.equal(f.popup.hidden,false);
+  f.docEvents['site:postcards-subscribed']();assert.equal(f.popup.hidden,true);assert.equal(f.running,false);
+  const record=JSON.parse(f.local.get('dotm-home-invitation-v1'));assert.equal(record.dismissedUntil-record.shownAt,model.FOLLOW_ALREADY_MS);
+  f.advance(30);assert.equal(f.popup.hidden,true);
+});
