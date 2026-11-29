@@ -68,6 +68,16 @@ body.layout-subscribe {
   color: #42565c;
 }
 
+.subscribe-home-link {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 12px;
+  color: var(--deep-teal);
+  font-weight: 600;
+  text-underline-offset: 4px;
+}
+
 @media (max-width: 440px) {
   .subscribe-page { padding: 16px; }
   .subscribe-card.trip-form-wrap { padding: 24px 20px; }
