@@ -234,16 +234,6 @@
       ],
       "redirects": [
         {
-          "source": "/subscribe",
-          "destination": "https://ae7a88d4.sibforms.com/serve/MUIFAA_lWAPb-F_p5C79rG1V1GiOWv6_IgEDmmEaQqJm2jeA5anGihTz69jZIzyslw5oKprAA0r9KT2uWaSchrhsEFnvLaY-dg7ACNNoY7EG2nFnQDVSKPSQiGv6n4UQjLi0k7UdVAm5DF_83Se1LzxMM7lgMU4f4LI4-S97TiJ4kwF5auoMxbgeK-gRKYo1EhWi_8QLslmr1Qqwdw==",
-          "type": 302
-        },
-        {
-          "source": "/subscribe/",
-          "destination": "https://ae7a88d4.sibforms.com/serve/MUIFAA_lWAPb-F_p5C79rG1V1GiOWv6_IgEDmmEaQqJm2jeA5anGihTz69jZIzyslw5oKprAA0r9KT2uWaSchrhsEFnvLaY-dg7ACNNoY7EG2nFnQDVSKPSQiGv6n4UQjLi0k7UdVAm5DF_83Se1LzxMM7lgMU4f4LI4-S97TiJ4kwF5auoMxbgeK-gRKYo1EhWi_8QLslmr1Qqwdw==",
-          "type": 302
-        },
-        {
           "source": "/travel-costs",
           "destination": "/stories",
           "type": 301
@@ -582,16 +572,6 @@
         "gha-creds-*.json"
       ],
       "redirects": [
-        {
-          "source": "/subscribe",
-          "destination": "https://ae7a88d4.sibforms.com/serve/MUIFAA_lWAPb-F_p5C79rG1V1GiOWv6_IgEDmmEaQqJm2jeA5anGihTz69jZIzyslw5oKprAA0r9KT2uWaSchrhsEFnvLaY-dg7ACNNoY7EG2nFnQDVSKPSQiGv6n4UQjLi0k7UdVAm5DF_83Se1LzxMM7lgMU4f4LI4-S97TiJ4kwF5auoMxbgeK-gRKYo1EhWi_8QLslmr1Qqwdw==",
-          "type": 302
-        },
-        {
-          "source": "/subscribe/",
-          "destination": "https://ae7a88d4.sibforms.com/serve/MUIFAA_lWAPb-F_p5C79rG1V1GiOWv6_IgEDmmEaQqJm2jeA5anGihTz69jZIzyslw5oKprAA0r9KT2uWaSchrhsEFnvLaY-dg7ACNNoY7EG2nFnQDVSKPSQiGv6n4UQjLi0k7UdVAm5DF_83Se1LzxMM7lgMU4f4LI4-S97TiJ4kwF5auoMxbgeK-gRKYo1EhWi_8QLslmr1Qqwdw==",
-          "type": 302
-        },
         {
           "source": "/travel-costs",
           "destination": "/stories",

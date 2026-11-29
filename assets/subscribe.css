@@ -1,0 +1,86 @@
+/* A direct invitation, using the same postcard and type as the homepage. */
+body.layout-subscribe {
+  min-width: 280px;
+  background: var(--navy);
+  color: var(--navy);
+}
+
+.subscribe-page {
+  min-height: 100vh;
+  min-height: 100svh;
+  display: grid;
+  place-items: center;
+  padding: clamp(20px, 4vw, 56px);
+}
+
+.subscribe-card.trip-form-wrap {
+  width: min(100%, 680px);
+  min-width: 0;
+  margin: 0;
+  padding: clamp(24px, 5vw, 48px);
+}
+
+.subscribe-card .postcard-top {
+  min-height: 112px;
+  padding-right: 106px;
+}
+
+.subscribe-card .eyebrow {
+  padding-top: 8px;
+  font-size: 0.8125rem;
+  color: var(--deep-teal);
+}
+
+.subscribe-card h1 {
+  margin: 8px 0 24px;
+  font: 500 clamp(2.5rem, 6.5vw, 3.75rem)/1.06 var(--serif);
+  letter-spacing: -0.04em;
+}
+
+.subscribe-intro {
+  margin: 0 0 28px;
+  max-width: 49ch;
+  font-size: 1rem;
+  line-height: 1.8;
+}
+
+.subscribe-form {
+  border-top: 1px solid #133c4340;
+  padding-top: 24px;
+}
+
+.subscribe-form h2 {
+  margin: 0 0 14px;
+  font: 600 1.125rem/1.5 var(--sans);
+}
+
+.subscribe-card .postcards-frame {
+  min-height: 0;
+  margin: 0;
+}
+
+.subscribe-note {
+  border-top: 1px solid #133c4333;
+  padding-top: 18px;
+  margin: 18px 0 0;
+  font-size: 0.875rem;
+  line-height: 1.7;
+  color: #42565c;
+}
+
+@media (max-width: 440px) {
+  .subscribe-page { padding: 16px; }
+  .subscribe-card.trip-form-wrap { padding: 24px 20px; }
+  .subscribe-card .postcard-top { min-height: 100px; }
+  .subscribe-card .eyebrow { max-width: 15ch; font-size: 0.75rem; }
+  .subscribe-card .postcard-stamp { width: 68px; height: 84px; }
+  .subscribe-card .postcard-postmark { right: 41px; top: 26px; width: 110px; }
+  .subscribe-card h1 { font-size: clamp(2.125rem, 10.5vw, 2.75rem); }
+}
+
+@media (forced-colors: active) {
+  body.layout-subscribe { background: Canvas; color: CanvasText; }
+  .subscribe-card.trip-form-wrap { background: Canvas; color: CanvasText; box-shadow: none; }
+  .subscribe-card .eyebrow, .subscribe-note { color: CanvasText; }
+  .subscribe-form, .subscribe-note { border-color: CanvasText; }
+}
