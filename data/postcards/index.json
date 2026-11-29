@@ -2,6 +2,15 @@
   "schemaVersion": 1,
   "editions": [
     {
+      "id": "brevo-30",
+      "exportVersion": 3,
+      "title": "A desert with a very long memory.",
+      "sentAt": "2026-11-29T11:03:34.000+01:00",
+      "availableAt": "2026-11-29T10:03:34+00:00",
+      "photo": null,
+      "excerpt": "Peru’s history stretches far beyond Machu Picchu. Here are two little discoveries for your Sunday."
+    },
+    {
       "id": "brevo-39",
       "exportVersion": 3,
       "title": "From desert dunes to the Pacific",
