@@ -20,10 +20,20 @@
   <link rel="preload" href="/assets/fonts/playfair-display-latin.woff2" as="font" type="font/woff2" crossorigin=""/>
   <link rel="stylesheet" href="/assets/design-system.css"/>
   <link rel="stylesheet" href="/assets/subscribe.css"/>
+  <script defer src="/assets/site-ui.js"></script>
   <script defer src="/assets/postcards-frame.js"></script>
 </head>
 <body class="layout-subscribe">
+  {{include:header.html}}
   <main class="subscribe-page" id="main-content">
+    <div class="subscribe-page-top">
+      <nav class="subscribe-breadcrumb" aria-label="Breadcrumb">
+        <a href="/">Home</a><span aria-hidden="true">/</span><span aria-current="page">Postcards</span>
+      </nav>
+      <a class="subscribe-close" href="/" aria-label="Close sign-up and go to the homepage" title="Back to the homepage">
+        <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><path d="m6 6 12 12M18 6 6 18"/></svg>
+      </a>
+    </div>
     <section class="trip-form-wrap postcard-signup subscribe-card" aria-labelledby="postcard-title">
       <div class="postcard-top">
         <span class="eyebrow">Postcards from Dainyel</span>
@@ -40,7 +50,6 @@
         <iframe class="postcards-frame" src="/postcards-form" title="Sign up for Postcards from Dainyel" loading="eager" height="580" referrerpolicy="strict-origin-when-cross-origin"></iframe>
       </div>
       <p class="subscribe-note">Join instantly. No confirmation click needed. Unsubscribe at any time.</p>
-      <a class="subscribe-home-link" href="/">Visit the website</a>
     </section>
   </main>
 </body>
