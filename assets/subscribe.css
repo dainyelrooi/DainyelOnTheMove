@@ -6,17 +6,74 @@ body.layout-subscribe {
 }
 
 .subscribe-page {
-  min-height: 100vh;
-  min-height: 100svh;
-  display: grid;
-  place-items: center;
-  padding: clamp(20px, 4vw, 56px);
+  min-height: calc(100vh - 104px);
+  min-height: calc(100svh - 104px);
+  padding: 20px clamp(16px, 4vw, 56px) clamp(32px, 5vw, 64px);
+}
+
+.subscribe-page-top {
+  position: sticky;
+  top: 104px;
+  z-index: 30;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  width: min(100%, 680px);
+  margin: 0 auto 24px;
+  padding-block: 6px;
+  background: var(--navy);
+  color: var(--ivory);
+  --focus-ring: var(--gold);
+}
+
+.subscribe-breadcrumb {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 0.875rem;
+}
+
+.subscribe-breadcrumb a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  text-underline-offset: 4px;
+}
+
+.subscribe-breadcrumb [aria-current] { color: #d3dedf; }
+
+.subscribe-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex: 0 0 48px;
+  width: 48px;
+  height: 48px;
+  border: 1px solid #ffffff70;
+  border-radius: 50%;
+  background: var(--navy);
+  color: var(--ivory);
+}
+
+.subscribe-close:hover {
+  border-color: var(--gold);
+  background: var(--deep-teal);
+}
+
+.subscribe-close svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
 }
 
 .subscribe-card.trip-form-wrap {
   width: min(100%, 680px);
   min-width: 0;
-  margin: 0;
+  margin: 0 auto;
   padding: clamp(24px, 5vw, 48px);
 }
 
@@ -68,18 +125,9 @@ body.layout-subscribe {
   color: #42565c;
 }
 
-.subscribe-home-link {
-  display: inline-flex;
-  align-items: center;
-  min-height: 44px;
-  margin-top: 12px;
-  color: var(--deep-teal);
-  font-weight: 600;
-  text-underline-offset: 4px;
-}
-
 @media (max-width: 440px) {
   .subscribe-page { padding: 16px; }
+  .subscribe-page-top { top: 96px; margin-bottom: 16px; }
   .subscribe-card.trip-form-wrap { padding: 24px 20px; }
   .subscribe-card .postcard-top { min-height: 100px; }
   .subscribe-card .eyebrow { max-width: 15ch; font-size: 0.75rem; }
@@ -90,6 +138,8 @@ body.layout-subscribe {
 
 @media (forced-colors: active) {
   body.layout-subscribe { background: Canvas; color: CanvasText; }
+  .subscribe-page-top, .subscribe-close { background: Canvas; color: CanvasText; }
+  .subscribe-close { border-color: CanvasText; }
   .subscribe-card.trip-form-wrap { background: Canvas; color: CanvasText; box-shadow: none; }
   .subscribe-card .eyebrow, .subscribe-note { color: CanvasText; }
   .subscribe-form, .subscribe-note { border-color: CanvasText; }
