@@ -47,6 +47,21 @@ export function nextSharedLocation(previous,selection,stamp,year=new Date().getU
   }
   return {version:2,revision,city,country:country.name,countryCode:country.code,updatedAt:stamp,visits,...extra};
 }
+// An atlas check-in must not change the separately shared current place.
+export function nextSharedVisit(previous,countryCode,stamp,year=new Date().getUTCFullYear()){
+  const code=typeof countryCode==='string'?countryCode.trim().toUpperCase():'';
+  if(!byCode.has(code)||!Number.isSafeInteger(year)||year<1900||year>9999)throw Error('Choose a recognised country and a valid visit year');
+  if(previous&&'version'in previous&&previous.version!==2)throw Error('Refresh before editing this location');
+  const archive=previous?.version===2?publicVisits(previous):{revision:0,visits:{}};
+  const years=archive.visits[code]||[];
+  if(years.includes(year))return null;
+  if(years.length>=50||archive.revision>=1000000)throw Error('Review your existing visited destinations before adding more');
+  const city=previous?.city??'',country=previous?.country??'';
+  const currentCode=previous?.version===2?previous.countryCode:(country?countryFor(country)?.code??'':'');
+  if(country&&!currentCode)throw Error('Review the existing shared country before adding a visit');
+  const extra=previous?.stops?{stops:{...previous.stops},lastStopId:previous.lastStopId}:{};
+  return {version:2,revision:archive.revision+1,city,country,countryCode:currentCode,updatedAt:previous?.updatedAt??stamp,visits:{...archive.visits,[code]:[...years,year].sort((a,b)=>a-b)},lastVisitCode:code,...extra};
+}
 export function removeSharedVisit(previous,code,stamp){
   const visits=publicVisits(previous).visits;if(!Object.hasOwn(visits,code))throw Error('This automatic visit is not saved');delete visits[code];
   return {...previous,visits,revision:previous.revision+1,updatedAt:stamp,...(previous.countryCode===code?{city:'',country:'',countryCode:''}:{})};

@@ -221,20 +221,20 @@ service cloud.firestore {
         && data.updatedAt == request.time;
     }
     function isSharedLocation(data) {
-      return data.keys().hasOnly(['version','revision','city','country','countryCode','updatedAt','visits','stops','lastStopId'])
+      return data.keys().hasOnly(['version','revision','city','country','countryCode','updatedAt','visits','stops','lastStopId','lastVisitCode'])
         && data.keys().hasAll(['version','revision','city','country','countryCode','updatedAt','visits'])
         && data.version == 2 && data.revision is int && data.revision > 0 && data.revision <= 1000000
         && data.city is string && data.city.size() <= 60
         && data.country is string && data.country.size() <= 60
-        && data.updatedAt == request.time
+        && data.updatedAt is timestamp
+        && (!('lastVisitCode' in data) || recognisedCountry(data.lastVisitCode))
         && data.visits is map && data.visits.size() <= 300
         && ((data.city == '' && data.country == '' && data.countryCode == '')
           || (data.country.size() > 0 && recognisedCountry(data.countryCode)));
     }
-    function validVisitAddition(data, previous) {
-      let code = data.countryCode;
+    function validVisitAddition(data, previous, code) {
       let oldYears = previous.get(code, []);
-      let years = data.visits[code];
+      let years = data.visits.get(code, []);
       return recognisedCountry(code)
         && data.visits.diff(previous).affectedKeys().hasOnly([code])
         && years is list && years.size() > 0 && years.size() <= 50
@@ -242,24 +242,43 @@ service cloud.firestore {
         && years.hasAll(oldYears) && years.hasOnly(oldYears.concat([request.time.year()]))
         && request.time.year() in years;
     }
+    // Atlas-only writes append exactly one verified code for the current
+    // year. The separately shared location, its date and its stops stay intact.
+    function validAtlasVisitAddition(data, oldVisits) {
+      let code = data.get('lastVisitCode', '');
+      return recognisedCountry(code) && code in data.visits
+        && data.visits.diff(oldVisits).affectedKeys().size() == 1
+        && validVisitAddition(data, oldVisits, code);
+    }
     function validSharedLocationCreate(data) {
       return isSharedLocation(data) && data.revision == 1
+        && data.updatedAt == request.time
         && validSharedStops(data,{})
-        && ((data.countryCode == '' && data.visits.size() == 0)
-          || validVisitAddition(data, {}));
+        && ((!('lastVisitCode' in data) && ((data.countryCode == '' && data.visits.size() == 0)
+            || validVisitAddition(data, {}, data.countryCode)))
+          || (data.countryCode == '' && data.get('stops',{}) == {} && data.get('lastStopId','') == ''
+            && validAtlasVisitAddition(data, {})));
     }
     function validSharedLocationUpdate(data) {
-      let oldVisits = resource.data.get('visits', {});
-      let oldRevision = resource.data.get('revision', 0);
+      let old = resource.data;
+      let oldVisits = old.get('visits', {});
+      let oldRevision = old.get('revision', 0);
       return isSharedLocation(data) && data.revision == oldRevision + 1
-        && validSharedStops(data,resource.data.get('stops',{}))
-        && ((data.countryCode == '' && data.visits == oldVisits)
-          || validVisitAddition(data, oldVisits)
-          || (data.visits.keys().size() == oldVisits.keys().size()-1
-            && data.visits.diff(oldVisits).addedKeys().size() == 0
-            && data.visits.diff(oldVisits).changedKeys().size() == 0
-            && (data.countryCode == resource.data.countryCode && data.city == resource.data.city && data.country == resource.data.country && (data.countryCode == '' || data.countryCode in data.visits)
-              || (data.countryCode == '' && data.city == '' && data.country == '' && !(resource.data.countryCode in data.visits)))));
+        && ((data.updatedAt == old.updatedAt && data.city == old.city && data.country == old.country
+            && (!('version' in old) || data.countryCode == old.countryCode)
+            && data.get('stops',{}) == old.get('stops',{})
+            && data.get('lastStopId','') == old.get('lastStopId','')
+            && validAtlasVisitAddition(data, oldVisits))
+          || (data.updatedAt == request.time
+            && (!('lastVisitCode' in data) || data.lastVisitCode == old.get('lastVisitCode',''))
+            && validSharedStops(data,old.get('stops',{}))
+            && ((data.countryCode == '' && data.visits == oldVisits)
+              || validVisitAddition(data, oldVisits, data.countryCode)
+              || (data.visits.keys().size() == oldVisits.keys().size()-1
+                && data.visits.diff(oldVisits).addedKeys().size() == 0
+                && data.visits.diff(oldVisits).changedKeys().size() == 0
+                && (data.countryCode == old.countryCode && data.city == old.city && data.country == old.country && (data.countryCode == '' || data.countryCode in data.visits)
+                  || (data.countryCode == '' && data.city == '' && data.country == '' && !(old.countryCode in data.visits)))))));
     }
     function validSharedStops(data,previous) {
       let stops = data.get('stops',{});
