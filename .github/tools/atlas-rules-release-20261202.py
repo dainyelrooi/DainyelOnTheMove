@@ -1,7 +1,5 @@
 """Once-only, owner-authorized release of the reviewed atlas-only Firestore policy."""
 import hashlib
-import difflib
-import re
 import importlib.util
 import os
 from pathlib import Path
@@ -52,17 +50,12 @@ def main():
         print('The exact reviewed atlas rules were already active. No mutation.')
         return
     if active_block != old_block:
-        # Diagnostics for this public-source-shaped block only; don't print
-        # comments or quoted literals that do not already appear in repo.
-        literals = set(re.findall(r"'[^'\\n]*'|\"[^\"\\n]*\"", old_block + new_block))
-        def safe(s):
-            s = re.sub(r'//[^\\n]*', '', s)
-            s = re.sub(r"'[^'\\n]*'|\"[^\"\\n]*\"",lambda m:m[0] if m[0] in literals else "'<different literal>'",s)
-            return [line.strip() for line in s.splitlines() if line.strip()]
-        print(''.join(line+'\\n' for line in difflib.unified_diff(safe(old_block),safe(active_block),fromfile='reviewed base',tofile='deployed policy (sanitized)',n=2)))
-        raise RuntimeError('active-location-rules-differ-from-reviewed-baseline')
-    print('Reviewed baseline matches; diagnostic is read only.')
-    return
+        import re
+        pattern = r"""//[^\r\n]*|/\*[\s\S]*?\*/|'(?:\\.|[^'\\])*'|"(?:\\.|[^"\\])*"|[^\s]"""
+        def policy_tokens(value):
+            return tuple(m[0] for m in re.finditer(pattern, value) if not m[0].startswith(('//','/*')))
+        require(policy_tokens(active_block) == policy_tokens(old_block),'active-location-rule-tokens-differ-from-reviewed-baseline')
+        print('Confirmed active location policy differs only in formatting or comments.')
     candidate = source.replace(active_block,new_block,1)
     require(candidate != source and candidate.replace(new_block,active_block,1) == source,'unrelated-policy-change')
     digest = hashlib.sha256(source.encode()).hexdigest()
