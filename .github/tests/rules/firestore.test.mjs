@@ -363,6 +363,30 @@ test('shared country and visited years save atomically in isolated staging stora
   await assertFails(deleteDoc(path));
   await assertFails(setDoc(path,{city:'Old client',country:'Peru',updatedAt:serverTimestamp()}));
 });
+test('automatic atlas logging adds one country and preserves the independently shared location and date', async()=>{
+  const path='siteStatus/staging', ref=doc(owner,path), year=new Date().getUTCFullYear();
+  const stamp=Timestamp.fromMillis(Date.now()-86400000);
+  const id='PE-20261029', stops={[id]:{countryCode:'PE',date:Timestamp.fromMillis(0)}};
+  const previous={...sharedVisit(1,'PE',{PE:[year-1]}),city:'Broad place',updatedAt:stamp,stops,lastStopId:id};
+  await seed(path,previous);
+  const next={...previous,revision:2,lastVisitCode:'CO',visits:{PE:[year-1],CO:[year]}};
+  await assertFails(setDoc(doc(visitor,path),next));
+  for(const change of [{city:'Different place'},{lastStopId:''},{updatedAt:serverTimestamp()},
+    {lastVisitCode:'XX'},{visits:{PE:[year-1],CO:[year],CW:[year]}},{visits:{PE:[year-1],CO:[year-1]}},{latitude:0}]){
+    await assertFails(setDoc(ref,{...next,...change}));
+  }
+  await assertSucceeds(setDoc(ref,next));
+  const current=(await getDoc(ref)).data();
+  assert.equal(current.city,'Broad place'); assert.equal(current.country,'Peru');
+  assert.equal(current.updatedAt.toMillis(),stamp.toMillis());
+  assert.deepEqual(current.visits,{PE:[year-1],CO:[year]});
+});
+test('an initial atlas-only visit does not create a public current location',async()=>{
+  const year=new Date().getUTCFullYear(), ref=doc(owner,'siteStatus/staging');
+  const initial={...sharedVisit(1,'',{CO:[year]}),country:'',lastVisitCode:'CO'};
+  await assertSucceeds(setDoc(ref,initial));
+  assert.equal((await getDoc(ref)).data().country,'');
+});
 test('only verified owner with second factor can append a valid current-year country',async()=>{
   await assertFails(setDoc(doc(visitor,'siteStatus/staging'),sharedVisit()));
   const singleFactor=env.authenticatedContext('owner-without-totp',{email:ownerEmail,email_verified:true,firebase:{sign_in_provider:'google.com'}}).firestore();

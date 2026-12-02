@@ -6,7 +6,7 @@ import { initOwnerAuth } from '../assets/admin-auth.js';
 import {initCloudflareInbox,clearCloudflareInbox} from '../assets/cloudflare-admin.js';
 import {space, sharedDataReadOnly} from '../assets/site-environment.js';
 import {watchOwnerPage} from '../assets/owner-review-pages.js';
-import {countries,countryFor,nextSharedLocation,publicVisits,mergeDestinations,removeSharedVisit,removeSharedStop,sharedStops} from '../assets/visited-model.js?v=visits1';
+import {countries,countryFor,nextSharedLocation,nextSharedVisit,publicVisits,mergeDestinations,removeSharedVisit,removeSharedStop,sharedStops} from '../assets/visited-model.js?v=visits2';
 import {getDestinationArchive} from '../assets/visited-data.js?v=visits1';
 import {
   collection,
@@ -532,20 +532,22 @@ function getDeviceCoordinates() {
 }
 
 async function checkInFromDevice({ automatic = false } = {}) {
-  if (sharedDataReadOnly) {
-    setStatus(locationStatus, 'The shared live location is read-only here. Use the live admin for a real check-in.');
-    return;
-  }
+  if (space === 'unsupported' || locationDeviceButton.disabled) return;
   if (!navigator.geolocation) {
     setStatus(locationStatus, 'This browser cannot provide a device location. Enter the city and country manually.', true);
     return;
   }
+  const session = reviewSession;
+  const isCurrent = () => session === reviewSession;
+  const originalCity = locationCity.value;
+  const originalCountry = locationCountry.value;
   locationDeviceButton.disabled = true;
-  setStatus(locationStatus, automatic ? 'Checking your device location…' : 'Checking your device location…');
+  setStatus(locationStatus, 'Checking your device location…');
   try {
     const position = await getDeviceCoordinates();
-    // Coordinates are reduced to about one kilometre before the lookup and are
-    // never persisted. Firestore receives city and country only.
+    if (!isCurrent()) return;
+    // Rounded coordinates only for the lookup. Save only the country and its
+    // visit year in the atlas. The current place is shared separately.
     const latitude = Number(position.coords.latitude.toFixed(2));
     const longitude = Number(position.coords.longitude.toFixed(2));
     const lookup = new URL('https://nominatim.openstreetmap.org/reverse');
@@ -556,24 +558,33 @@ async function checkInFromDevice({ automatic = false } = {}) {
     const response = await fetch(lookup, { headers: { Accept: 'application/json' } });
     if (!response.ok) throw new Error('lookup-failed');
     const address = (await response.json()).address || {};
+    if (!isCurrent()) return;
+    const code = typeof address.country_code === 'string' ? address.country_code.toUpperCase() : '';
+    const country = countries.find(entry => entry.code === code) || (typeof address.country === 'string' && address.country.trim() ? countryFor(address.country) : null);
+    if (!country) throw new Error('place-not-found');
     const city = address.city || address.town || address.village || address.municipality || address.county || address.state_district;
-    const country = address.country;
-    if (typeof city !== 'string' || typeof country !== 'string' || !city || !country) {
-      throw new Error('place-not-found');
-    }
-    locationCity.value = city;
-    locationCountry.value = country;
-    setStatus(locationStatus, 'City and country filled in. Review them, then choose Save to share.');
+    const mayFill = (input, original) => input.value === original && (!automatic || !original);
+    if (mayFill(locationCity, originalCity) && typeof city === 'string' && city.length <= locationCity.maxLength) locationCity.value = city;
+    if (mayFill(locationCountry, originalCountry)) locationCountry.value = country.name;
+
+    await runTransaction(db, async transaction => {
+      const snapshot = await transaction.get(locationDocument);
+      if (!isCurrent()) return;
+      const visit = nextSharedVisit(snapshot.exists() ? snapshot.data() : null, country.code, serverTimestamp());
+      if (visit) transaction.set(locationDocument, visit);
+    }).catch(error => { throw new Error('visit-not-saved', { cause: error }); });
+    if (isCurrent()) setStatus(locationStatus, `${country.name} is in your visited atlas. Share your current location separately if you want it to appear on the site.`);
   } catch (error) {
+    if (!isCurrent()) return;
     if (error?.code === 1) {
       setStatus(locationStatus, 'Location permission was not granted. You can still enter a city and country manually.', true);
-    } else if (error?.message === 'unsupported') {
-      setStatus(locationStatus, 'This browser cannot provide a device location. Enter the city and country manually.', true);
+    } else if (error?.message === 'visit-not-saved') {
+      setStatus(locationStatus, 'Your place was found, but the atlas update could not be confirmed. Your input is kept.', true);
     } else {
-      setStatus(locationStatus, 'Your device location could not be turned into a city and country. Enter it manually or try again.', true);
+      setStatus(locationStatus, 'Your device location could not be turned into a country. Enter it manually or try again.', true);
     }
   } finally {
-    locationDeviceButton.disabled = false;
+    if (isCurrent()) locationDeviceButton.disabled = false;
   }
 }
 
@@ -756,8 +767,11 @@ initOwnerAuth({
       document.querySelectorAll('#dashboard button:not(#sign-out),#dashboard input,#dashboard select,#dashboard textarea').forEach(control => { control.disabled = true; });
       return;
     }
-    if(sharedDataReadOnly)locationDeviceButton.disabled=true;
     subscribeToQuestions();
+    if (!deviceLocationAttempted) {
+      deviceLocationAttempted = true;
+      void checkInFromDevice({ automatic: true });
+    }
     initCloudflareInbox(user).catch(()=>{});
     initContactInbox();
     initAdminOverview();
@@ -768,6 +782,10 @@ initOwnerAuth({
     initPinterestDesk();
   },
   onLock() {
+    deviceLocationAttempted = false;
+    locationDeviceButton.disabled = false;
+    locationForm.reset();
+    locationStatus.hidden = true;
     clearCloudflareInbox();
     clearContactInbox();
     clearAdminOverview();
