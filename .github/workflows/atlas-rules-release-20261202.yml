@@ -1,4 +1,4 @@
-name: Apply approved atlas rules
+name: Compare active atlas rules (read-only)
 on:
   push:
     branches: [release/atlas-location-rules-20261202]
@@ -22,5 +22,5 @@ jobs:
       - uses: google-github-actions/setup-gcloud@v2
         with:
           project_id: dainyelonthemove
-      - name: Apply only reviewed atlas rules and verify readback
+      - name: Compare active atlas rule block
         run: python3 .github/tools/atlas-rules-release-20261202.py
