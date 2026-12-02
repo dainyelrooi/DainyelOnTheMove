@@ -7,6 +7,8 @@ import {
   setPersistence, browserLocalPersistence, browserSessionPersistence, signOut
 } from 'https://www.gstatic.com/firebasejs/12.19.0/firebase-auth.js';
 import { auth } from '../js/firebase-auth.js';
+import { pairOwner, pairedOwner, unpairOwner } from './paired-atlas-preference.js';
+import { space } from './site-environment.js';
 
 const OWNER_EMAIL = 'dainyelr@gmail.com';
 // Owner approved the free Auth configuration and production release on 22 October 2026.
@@ -64,6 +66,38 @@ export function initOwnerAuth({ onUnlock, onLock }) {
   const trust = $('trust-browser');
   let resolver, totpSecret, unlockedUid, busy = false, revision = 0, tokenRevision = 0, secretTimer, enrolling = false;
   $('security-preview-notice').hidden = ENROLLMENT_ENABLED;
+
+  const pairButton = $('pair-home-atlas'), unpairButton = $('unpair-home-atlas');
+  const pairStatus = $('pair-home-atlas-status');
+  function showPairState(user) {
+    if (!pairButton || space === 'unsupported') return;
+    const paired = !!user && pairedOwner() === user.uid;
+    pairButton.hidden = !user || paired;
+    unpairButton.hidden = !paired;
+  }
+  pairButton?.addEventListener('click', async () => {
+    const user = auth.currentUser;
+    if (space === 'unsupported' || !user || unlockedUid !== user.uid || window.top !== window.self) return;
+    pairButton.disabled = true;
+    try {
+      const token = await getIdTokenResult(user);
+      if (auth.currentUser !== user || unlockedUid !== user.uid || token.claims.firebase?.sign_in_second_factor !== 'totp') return;
+      // The button explicitly asks to keep the existing owner session on this
+      // personal browser. No Firebase permissions or credentials are added.
+      await setPersistence(auth, browserLocalPersistence);
+      if (auth.currentUser !== user || unlockedUid !== user.uid) return;
+      if (!pairOwner(user.uid)) throw Error('Pairing storage unavailable');
+      showPairState(user);
+      message(pairStatus, 'This browser is paired. Open the homepage here and allow location if asked.');
+    } catch { message(pairStatus, 'This browser could not be paired. Use a regular browser tab on your own device.', true); }
+    finally { pairButton.disabled = false; }
+  });
+  unpairButton?.addEventListener('click', () => {
+    if (unpairOwner()) {
+      showPairState(auth.currentUser);
+      message(pairStatus, 'Homepage check-ins stopped for this browser. Your atlas and sign-in are unchanged.');
+    } else message(pairStatus, 'Could not remove the setting. You can also sign out or revoke location permission in this browser.', true);
+  });
 
   function provider() {
     const google = new GoogleAuthProvider();
@@ -174,6 +208,8 @@ export function initOwnerAuth({ onUnlock, onLock }) {
     challenge.reset();
     screen('start', true);
     message(status);
+    unpairOwner();
+    showPairState(null);
     // Signing out removes the actual persisted session, not merely a preference flag.
     try { await signOut(auth); }
     catch { message(status, 'Sign-out could not finish. Close this browser and try again.', true); }
@@ -301,6 +337,7 @@ export function initOwnerAuth({ onUnlock, onLock }) {
       $('link-google').hidden = user.providerData.some(item => item.providerId === 'google.com');
       if (unlockedUid !== user.uid) {
         unlockedUid = user.uid;
+        showPairState(user);
         onUnlock(user);
       }
     }).catch(() => {
