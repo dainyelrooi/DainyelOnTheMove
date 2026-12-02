@@ -2,6 +2,15 @@
   "schemaVersion": 1,
   "editions": [
     {
+      "id": "brevo-26",
+      "exportVersion": 3,
+      "title": "A little curiosity from Peru 🇵🇪",
+      "sentAt": "2026-12-02T12:10:23.000+01:00",
+      "availableAt": "2026-12-02T11:10:23+00:00",
+      "photo": null,
+      "excerpt": "The photographs show you what a place looks like. Sometimes, a small discovery gives you another reason to look closer."
+    },
+    {
       "id": "brevo-30",
       "exportVersion": 3,
       "title": "A desert with a very long memory.",
