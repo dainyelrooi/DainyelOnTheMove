@@ -24,3 +24,5 @@ jobs:
           project_id: dainyelonthemove
       - name: Compare active atlas rule block
         run: python3 .github/tools/atlas-rules-release-20261202.py
+
+# Run against the complete reviewed checkout.

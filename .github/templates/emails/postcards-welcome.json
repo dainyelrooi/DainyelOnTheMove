@@ -1,0 +1,10 @@
+{
+  "templateId": 6,
+  "name": "Postcards — welcome",
+  "subject": "You're in — thanks for coming along!",
+  "preview": "A little thank-you from the road.",
+  "senderName": "Dainyel on the Move",
+  "senderEmail": "postcards@dainyelonthemove.com",
+  "delivery": "Existing Brevo form simple confirmation; no additional automation",
+  "html": "postcards-welcome.html"
+}
