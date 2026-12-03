@@ -2,6 +2,15 @@
   "schemaVersion": 1,
   "editions": [
     {
+      "id": "brevo-45",
+      "exportVersion": 3,
+      "title": "A few days in Iquitos, then down the Amazon",
+      "sentAt": "2026-12-03T15:15:15.000+01:00",
+      "availableAt": "2026-12-03T14:15:15+00:00",
+      "photo": null,
+      "excerpt": "I flew from Lima to Iquitos with a hammock in my bag and a cargo boat in mind. Before I made it to the port, I met some very lively market snacks and ordered a plate of chicken fried rice that could’ve fed three people."
+    },
+    {
       "id": "brevo-43",
       "exportVersion": 3,
       "title": "Iquitos, from iron houses to forest mirrors.",
