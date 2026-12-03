@@ -19,7 +19,7 @@ PAGES = {
     'stories.html': ('Stories & Field Notes', 'Travel Stories & Field Notes'),
     'thailand.html': ('Thailand study exchange', 'Thailand Study Exchange: Three Months'),
     'bali.html': ('Bali', 'Bali Travel Story: Three Months in Denpasar'),
-    'thailand-solo.html': ('Thailand solo', 'Solo Thailand: An Eight-Day Journey'),
+    'thailand-solo.html': ('Thailand solo', 'Solo Thailand Trip: My 8-Day Route & First-Time Lessons'),
     'philippines.html': ('Philippines', 'Philippines Travel Story: Beneath the Philippine Blue'),
     'about.html': ('About Dainyel', 'About Dainyel | Dutch Travel Creator'),
     'videos.html': ('Travel films', 'Travel Films & Videos'),
