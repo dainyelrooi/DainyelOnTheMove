@@ -2,6 +2,15 @@
   "schemaVersion": 1,
   "editions": [
     {
+      "id": "brevo-40",
+      "exportVersion": 3,
+      "title": "Tunisia has a Roman surprise",
+      "sentAt": "2026-12-04T11:04:25.000+01:00",
+      "availableAt": "2026-12-04T10:04:25+00:00",
+      "photo": null,
+      "excerpt": "A little detour back to Tunisia today: El Jem is home to an enormous Roman amphitheatre from the third century, with room for an estimated 35,000 spectators. It is a reminder of how many layers of history sit behind a destination."
+    },
+    {
       "id": "brevo-45",
       "exportVersion": 3,
       "title": "A few days in Iquitos, then down the Amazon",
