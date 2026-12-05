@@ -115,7 +115,7 @@ export async function initAtlas() {
   initAtlasCheckin(map, (point, zoom) => setZoom(zoom, point), revision);
   initAtlasDetail(map, revision);
   const {initAtlasRoute}=await import(new URL('atlas-route.js'+revision,import.meta.url).href);
-  initAtlasRoute(map,(point,zoom)=>setZoom(zoom,point),revision);
+  initAtlasRoute(map,(point,zoom)=>setZoom(zoom,point),revision).catch(()=>{});
   const requested = new URLSearchParams(location.search).get('place');
   const place = visits.find(item => item.id === requested || item.name.toLowerCase() === requested?.toLowerCase());
   if (place) select(place);
