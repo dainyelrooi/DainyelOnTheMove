@@ -1,3 +1,4 @@
+import {factPhotograph} from '../../assets/fact-photographs.js';
 import {atlasHref,photoAlbumFor} from '../../assets/content-destinations.js';
 import {readingAction} from '../../assets/reading-labels.js';
 import test from 'node:test';
@@ -71,7 +72,7 @@ async function fixture({mode='detail',cache=cms(),type='all',merged=true,space='
   }
   const window={dispatchEvent(){},addEventListener:(type,fn)=>on('window',type,fn),removeEventListener:(type,fn)=>off('window',type,fn)},context=vm.createContext({document:d.document,window,parent:preview?{postMessage(){}}:window,location:{pathname:'/entry/'+id(1),hostname:'localhost',search:preview?'?website-preview=1':'',origin:'http://localhost'},URL,URLSearchParams,Intl,Date:ClockDate,Event,TextEncoder,crypto:{subtle:{digest:async(_,bytes)=>createHash('sha256').update(bytes).digest()}},publicLoadReady:()=>Promise.resolve(),setTimeout:schedule,clearTimeout:key=>timers.delete(key),requestAnimationFrame:fn=>fn(),MutationObserver:class{observe(){}},fixtures:null});
   const modelSource=sources[mode==='website'?'website-model':'publishing-model'].replace(/^import .*;\r?\n/gm,'').replace(/^export \{space(?: as siteSpace)?\} from .*;\r?\n/m,'').replace(/\bexport (?=(?:const|function|async function)\b)/g,'');
-  const modelContext=vm.createContext({atlasHref,photoAlbumFor,document:d.document,URL,crypto:globalThis.crypto});
+  const modelContext=vm.createContext({factPhotograph,atlasHref,photoAlbumFor,document:d.document,URL,crypto:globalThis.crypto});
   if(headerAnnouncement){sharedText.tagName='A';sharedText.dataset.headerAnnouncement='postcards';sharedText.setAttribute('href','/postcards');}
   const model=vm.runInContext(modelSource+'\n;({'+(mode==='website'?'sectionId,photoId,safeSiteImage,safeSiteLink,safeAnnouncementLink,siteText':'kinds,validId,entryUrl,element,renderArticle,entryContentKey')+'});',modelContext);
   if(serverHashed)root.dataset.serverContentHash=createHash('sha256').update(model.entryContentKey(entry(1))).digest('hex');
@@ -89,6 +90,8 @@ async function fixture({mode='detail',cache=cms(),type='all',merged=true,space='
   context.fixtures={model,firebase:connectionResponse||{db:{}},sdk,reader:{initPublishingReader:node=>{readerCalls.push(node);return ()=>{};}},snapshot};
   let source=sources[mode==='website'?'website-public':'publishing-public'];
   context.readingAction=readingAction;
+  context.factPhotograph=factPhotograph;
+  source=source.replace(/^import \{factPhotograph\} from '\.\/fact-photographs\.js';\r?\n/m,'');
   source=source.replace(/^import \{readingAction\} from '\.\/reading-labels\.js';\r?\n/m,'');
   source=source.replace(/^import \{publicLoadReady\} from '\.\/public-load\.js';\r?\n/m,'');
   source=source.replace(/^import \{([^}]+)\} from '\.\/(publishing-model|website-model)\.js(?:\?[^']*)?';/m,'const {$1}=fixtures.model;').replace(/^import \{([^}]+)\} from '\.\/publishing-reader\.js';/m,'const {$1}=fixtures.reader;').replace(/^import \{([^}]+)\} from '\.\/public-snapshot\.js';/m,'const {$1}=fixtures.snapshot;').replaceAll("import('../js/firebase.js')",connectFails?"Promise.reject(new Error('offline'))":'Promise.resolve(fixtures.firebase)').replaceAll("import('https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js')",'Promise.resolve(fixtures.sdk)');
@@ -150,7 +153,7 @@ test('CMS production requests its own namespace and the real loader rejects stag
 
 test('cached archive deduplicates IDs, sorts publication dates and preserves original static cards',async()=>{
   const one=entry(1),two=entry(2,'field-note','2026-10-26T12:00:00Z'),three=entry(3,'fact','2026-10-24T12:00:00Z'),f=await fixture({mode:'list',cache:cms([one,three,two,two])});await f.listeners[0].error();await flush();
-  assert.deepEqual(f.target.children.map(node=>node.href),['/entry/'+id(2),'/entry/'+id(1),'/entry/'+id(3),'/original-static-story']);assert.ok(f.target.children.includes(f.original));assert.equal(f.mediaReads.length,0);
+  assert.deepEqual(f.target.children.map(node=>node.href),['/entry/'+id(2),'/entry/'+id(1),'/original-static-story']);assert.ok(f.target.children.includes(f.original));assert.equal(f.mediaReads.length,0);
   assert.match(f.target.parentNode.textContent,/cached published entries/);
 });
 

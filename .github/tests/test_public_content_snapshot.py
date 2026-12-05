@@ -18,6 +18,49 @@ SPEC = importlib.util.spec_from_file_location('public_content_snapshot_test_work
 worker = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(worker)
 ROOT = worker.ROOT
+
+
+class FailureDiagnostics(unittest.TestCase):
+    def test_cold_copy_budget_covers_allowed_base64_photos_and_public_json(self):
+        photo_transport = (worker.MAX_TOTAL_IMAGE_BYTES * 4 + 2) // 3
+        self.assertGreaterEqual(worker.MAX_REST_BYTES, photo_transport + 3 * worker.MAX_JSON_BYTES)
+        self.assertEqual(worker.MAX_REST_RESPONSE_BYTES, 8 * 1024 * 1024)
+
+    def test_cold_copy_can_continue_after_eight_mib_but_retains_both_bounds(self):
+        store = object.__new__(worker.Store)
+        store.headers = {}
+        store.response_bytes = 8 * 1024 * 1024
+        with mock.patch.object(worker.helpers.budget, 'read_state', return_value=None), mock.patch.object(worker, 'bounded_request', return_value=b'{}') as read:
+            store.call(worker.DATABASE)
+            self.assertEqual(read.call_args.kwargs['maximum'], worker.MAX_REST_RESPONSE_BYTES)
+            store.response_bytes = worker.MAX_REST_BYTES - 100
+            store.call(worker.DATABASE)
+            self.assertEqual(read.call_args.kwargs['maximum'], 100)
+            store.response_bytes = worker.MAX_REST_BYTES
+            with self.assertRaises(worker.SnapshotError):
+                store.call(worker.DATABASE)
+            self.assertEqual(read.call_count, 2)
+
+    def test_remote_status_does_not_log_response_or_service_text(self):
+        error = worker.helpers.RemoteError('sensitive-service', 429, 'sensitive-message')
+        result = worker.failure_diagnostic(error)
+        self.assertEqual(result, {'category': 'remote', 'httpStatus': 429})
+        self.assertNotIn('sensitive', json.dumps(result))
+
+    def test_unexpected_exception_text_and_paths_are_not_exposed(self):
+        error = RuntimeError('private-body /private/secret.json owner@example.invalid')
+        self.assertEqual(worker.failure_diagnostic(error), {'category': 'unexpected'})
+
+    def test_validation_identifies_its_public_source_check_without_its_input(self):
+        try:
+            worker.text('sensitive-value', 1)
+        except worker.SnapshotError as error:
+            result = worker.failure_diagnostic(error)
+        self.assertEqual(result['category'], 'validation')
+        self.assertEqual(result['check'], 'text')
+        self.assertIsInstance(result['line'], int)
+        self.assertNotIn('sensitive', json.dumps(result))
+
 TIME = '2026-10-27T12:00:00.123456Z'
 OLD_TIME = '2026-10-26T12:00:00Z'
 NOW = datetime(2026, 10, 27, 12, 1, tzinfo=timezone.utc)
