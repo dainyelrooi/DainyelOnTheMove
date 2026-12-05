@@ -774,8 +774,25 @@ def main(argv=None):
     return {'status': 'PASS', 'space': args.space, 'generation': bundle['documents']['manifest.json']['generation']}
 
 
+def failure_diagnostic(error):
+    """Only fixed categories and this public source's check position, never exception text."""
+    result = {'category': 'validation' if isinstance(error, SnapshotError) else 'unexpected'}
+    if isinstance(error, helpers.RemoteError):
+        result['category'] = 'remote'
+        if type(error.status) is int and 100 <= error.status <= 599:
+            result['httpStatus'] = error.status
+    trace = error.__traceback__
+    while trace:
+        code = trace.tb_frame.f_code
+        if code.co_filename == __file__ and code.co_name not in {'require', '<module>'}:
+            result.update(check=code.co_name, line=trace.tb_lineno)
+        trace = trace.tb_next
+    return result
+
+
 if __name__ == '__main__':
     try: main()
-    except Exception:
+    except Exception as error:
         print('Public snapshot unavailable; prior complete copy retained. No private content or credentials logged.', file=sys.stderr)
+        print('Public snapshot diagnostic: ' + json.dumps(failure_diagnostic(error), sort_keys=True), file=sys.stderr)
         sys.exit(1)
