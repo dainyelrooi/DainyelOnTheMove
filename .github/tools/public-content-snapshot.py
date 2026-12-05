@@ -32,7 +32,9 @@ OUTPUT_ROOT = Path(__file__).resolve().parents[2]
 DOMAINS = {'qa': 'qa.json', 'cms': 'cms.json', 'website': 'website.json'}
 PAGE_SIZE, MAX_PAGES, MAX_ROWS, MAX_CALLS = 40, 25, 500, 400
 MAX_JSON_BYTES, MAX_IMAGE_BYTES, MAX_TOTAL_IMAGE_BYTES = 4 * 1024 * 1024, 144000, 32 * 1024 * 1024
-MAX_REST_BYTES, MAX_CDN_BYTES = 8 * 1024 * 1024, 16 * 1024 * 1024
+# A cold copy must fit the existing 32 MiB photo allowance after Base64 transport
+# plus bounded public JSON. Keep each individual response capped separately.
+MAX_REST_BYTES, MAX_REST_RESPONSE_BYTES, MAX_CDN_BYTES = 64 * 1024 * 1024, 8 * 1024 * 1024, 16 * 1024 * 1024
 CDN_HOSTS = {'staging': 'https://dainyelonthemove-staging.web.app', 'production': 'https://dainyelonthemove.com'}
 ENVELOPE = {'version', 'complete', 'space', 'generation', 'generatedAt'}
 CMS_FIELDS = {'version', 'kind', 'title', 'excerpt', 'body', 'place', 'sources', 'videoUrl', 'photoIds',
@@ -152,7 +154,8 @@ class Store(helpers.Firestore):
         require(method == 'GET' and path == DATABASE or
                 method == 'POST' and path.startswith(ROOT) and path.endswith((':runQuery', ':batchGet')),
                 'Read-only snapshot operation refused')
-        remaining = MAX_REST_BYTES - self.response_bytes
+        remaining = min(MAX_REST_RESPONSE_BYTES, MAX_REST_BYTES - self.response_bytes)
+        require(remaining > 0, 'Public REST byte bound reached')
         raw = bounded_request('https://firestore.googleapis.com/v1/' + path, self.headers, method, body, maximum=remaining)
         self.response_bytes += len(raw)
         return helpers.response_payload('Firestore', json.loads(raw))

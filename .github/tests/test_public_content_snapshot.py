@@ -21,6 +21,26 @@ ROOT = worker.ROOT
 
 
 class FailureDiagnostics(unittest.TestCase):
+    def test_cold_copy_budget_covers_allowed_base64_photos_and_public_json(self):
+        photo_transport = (worker.MAX_TOTAL_IMAGE_BYTES * 4 + 2) // 3
+        self.assertGreaterEqual(worker.MAX_REST_BYTES, photo_transport + 3 * worker.MAX_JSON_BYTES)
+        self.assertEqual(worker.MAX_REST_RESPONSE_BYTES, 8 * 1024 * 1024)
+
+    def test_cold_copy_can_continue_after_eight_mib_but_retains_both_bounds(self):
+        store = object.__new__(worker.Store)
+        store.headers = {}
+        store.response_bytes = 8 * 1024 * 1024
+        with mock.patch.object(worker.helpers.budget, 'read_state', return_value=None), mock.patch.object(worker, 'bounded_request', return_value=b'{}') as read:
+            store.call(worker.DATABASE)
+            self.assertEqual(read.call_args.kwargs['maximum'], worker.MAX_REST_RESPONSE_BYTES)
+            store.response_bytes = worker.MAX_REST_BYTES - 100
+            store.call(worker.DATABASE)
+            self.assertEqual(read.call_args.kwargs['maximum'], 100)
+            store.response_bytes = worker.MAX_REST_BYTES
+            with self.assertRaises(worker.SnapshotError):
+                store.call(worker.DATABASE)
+            self.assertEqual(read.call_count, 2)
+
     def test_remote_status_does_not_log_response_or_service_text(self):
         error = worker.helpers.RemoteError('sensitive-service', 429, 'sensitive-message')
         result = worker.failure_diagnostic(error)
