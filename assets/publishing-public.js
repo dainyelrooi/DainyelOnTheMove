@@ -3,6 +3,7 @@ import {initPublishingReader,initReadingPhotoGalleries} from './publishing-reade
 import {readPublicSnapshot,snapshotDocs,publicMediaSrc} from './public-snapshot.js';
 import {publicLoadReady} from './public-load.js';
 import {readingAction} from './reading-labels.js';
+import {factPhotograph} from './fact-photographs.js';
 
 let connection;
 const firstPaint=publicLoadReady();
@@ -29,7 +30,7 @@ function showEntry(id,entry,photos,cached,photosOnly=false){
   stopReader?.();renderArticle(root,entry,photos,{prefix:id});
   document.title=entry.title+' | Dainyel on the Move';setMeta('description',entry.excerpt);setMeta('robots',space==='staging'?'noindex,nofollow':'index,follow,max-image-preview:large');setMeta('og:title',entry.title,true);setMeta('og:description',entry.excerpt,true);
   const canonical='https://dainyelonthemove.com'+entryUrl(id);document.querySelector('link[rel=canonical]').href=canonical;setMeta('og:url',canonical,true);
-  const hero=photos.find(p=>p.id===entry.heroPhotoId)||photos[0];
+  const hero=photos.find(p=>p.id===entry.heroPhotoId)||photos[0]||factPhotograph({...entry,id});
   if(hero?.dataUrl?.startsWith('/assets/')){const image='https://dainyelonthemove.com'+hero.dataUrl;setMeta('og:image',image,true);setMeta('twitter:image',image);}
   const published=entry.publishedAt?.toDate?.();if(published)root.querySelector('.story-meta')?.append(element('span','Published '+new Intl.DateTimeFormat('en-GB',{dateStyle:'medium'}).format(published)));
   if(cached){const notice=element('p',(photosOnly?'Some photographs use the cached published copy, saved ':'Showing a cached published entry, saved ')+savedDate(cached)+(photosOnly?'. Live photographs are temporarily unavailable.':'. Live updates are temporarily unavailable.'),'search-help');notice.setAttribute('role','status');root.querySelector('.masthead-copy')?.append(notice);}
@@ -110,7 +111,7 @@ async function detail(){
     onSnapshot(doc(db,'cmsSpaces',space,'published',id),{includeMetadataChanges:true},receive,unavailable);
   }catch{await unavailable();}
 }
-function matchesKind(type,entry){return type==='all'||type==='notes'&&entry.kind==='field-note'||entry.kind===type;}
+function matchesKind(type,entry){return type==='all'?['blog','field-note'].includes(entry.kind):type==='notes'?entry.kind==='field-note':entry.kind===type;}
 async function lists(){
   const targets=[...document.querySelectorAll('[data-published-list]')];if(!targets.length)return;
   const api=connect();
