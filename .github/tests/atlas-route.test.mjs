@@ -5,15 +5,15 @@ import {routeStops,routeGeometry,routeInView,routeOverview} from '../../assets/a
 const data=JSON.parse(await readFile(new URL('../../data/atlas-route.json',import.meta.url),'utf8'));
 test('the owner-confirmed route preserves chronological return visits and only the two shared countries',()=>{
  const stops=routeStops(data);
- assert.deepEqual(stops.map(s=>s.label),['Lima','Cusco','Machu Picchu','Cusco','Arequipa','Colca Canyon','Arequipa','Lima','Huacachina','Paracas','Lima','Iquitos','Santa Rosa','Leticia']);
+ assert.deepEqual(stops.map(s=>s.label),['Lima','Cusco','Machu Picchu','Cusco','Arequipa','Colca Canyon','Arequipa','Lima','Huacachina','Paracas','Lima','Iquitos','Santa Rosa','Leticia','Cartagena']);
  assert.deepEqual([...new Set(stops.map(s=>s.country))],['PE','CO']);
  assert.equal(stops.filter(s=>s.label==='Lima').length,3);
  assert.equal(stops.filter(s=>s.label==='Cusco').length,2);
- assert.ok(stops.every(s=>s.story.startsWith('/entry/entry-')));
+ assert.ok(stops.slice(0,-1).every(s=>s.story.startsWith('/entry/entry-')));assert.equal(stops.at(-1).story,'');
 });
 test('return journeys remain separate curved legs; nearby coarse stops share a marker without invented detours',()=>{
  const stops=routeStops(data),model=routeGeometry(stops);
- assert.equal(model.legs.length,12);assert.equal(model.clusters.length,9);
+ assert.equal(model.legs.length,13);assert.equal(model.clusters.length,10);
  const lima=model.clusters.find(c=>c.stops[0].label==='Lima');assert.deepEqual(lima.visits,[1,8,11]);
  const crossing=model.clusters.find(c=>c.stops.some(s=>s.label==='Leticia'));assert.deepEqual(crossing.stops.map(s=>s.label),['Santa Rosa','Leticia']);assert.deepEqual(crossing.visits,[13,14]);
  const outbound=model.legs.find(l=>l.from==='stop-cusco-first'),inbound=model.legs.find(l=>l.from==='stop-machu-picchu');assert.ok(outbound&&inbound);assert.notEqual(outbound.d,inbound.d);

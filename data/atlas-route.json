@@ -141,6 +141,16 @@
         -4.2
       ],
       "story": "/entry/entry-82f6f0522a8a40598d50595d1e490627"
+    },
+    {
+      "id": "stop-cartagena",
+      "label": "Cartagena",
+      "country": "CO",
+      "point": [
+        -75.5,
+        10.4
+      ],
+      "story": ""
     }
   ],
   "references": [
