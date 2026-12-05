@@ -18,6 +18,29 @@ SPEC = importlib.util.spec_from_file_location('public_content_snapshot_test_work
 worker = importlib.util.module_from_spec(SPEC)
 SPEC.loader.exec_module(worker)
 ROOT = worker.ROOT
+
+
+class FailureDiagnostics(unittest.TestCase):
+    def test_remote_status_does_not_log_response_or_service_text(self):
+        error = worker.helpers.RemoteError('sensitive-service', 429, 'sensitive-message')
+        result = worker.failure_diagnostic(error)
+        self.assertEqual(result, {'category': 'remote', 'httpStatus': 429})
+        self.assertNotIn('sensitive', json.dumps(result))
+
+    def test_unexpected_exception_text_and_paths_are_not_exposed(self):
+        error = RuntimeError('private-body /private/secret.json owner@example.invalid')
+        self.assertEqual(worker.failure_diagnostic(error), {'category': 'unexpected'})
+
+    def test_validation_identifies_its_public_source_check_without_its_input(self):
+        try:
+            worker.text('sensitive-value', 1)
+        except worker.SnapshotError as error:
+            result = worker.failure_diagnostic(error)
+        self.assertEqual(result['category'], 'validation')
+        self.assertEqual(result['check'], 'text')
+        self.assertIsInstance(result['line'], int)
+        self.assertNotIn('sensitive', json.dumps(result))
+
 TIME = '2026-10-27T12:00:00.123456Z'
 OLD_TIME = '2026-10-26T12:00:00Z'
 NOW = datetime(2026, 10, 27, 12, 1, tzinfo=timezone.utc)
