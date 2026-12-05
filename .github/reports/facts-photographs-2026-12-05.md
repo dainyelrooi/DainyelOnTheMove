@@ -24,3 +24,9 @@ Browser and actual staging release evidence will be appended after verification.
 ## Recovery
 
 Canonical OneDrive website subfolder is absent. Fresh isolated checkout from remote main faba45f; source-before.zip outside OneDrive and local Git recovery branch backup/facts-photos-pre-20261205. No local OneDrive backup is claimed; no loose copies reintroduced into OneDrive Photos.
+
+## Additional verification
+
+- Main-based local Node suite:359passed; staging-based:360passed; no failures. Complete staging Python suite:261passed. PR regression47537705657succeeded (including disposable Rules checks).
+- Native desktop and390px browser review of the actual current25-fact projection:25cards with photos, six-card pagination/load-more works, the first four photo resources load, no horizontal overflow. The Amazon fact full page visibly shows its owner photo on desktop and390px; Stories markup has0fact cards. This uses a local preview of already-public content, not an authenticated staging CMS write.
+- Staging’s existing public reading-copy endpoint was404before this release. The snapshot workflow now follows changes to its shared server renderer/photo modules, so staging rebuilds its own approved public data with the existing exporter. No production namespace is copied into staging and no future/private entry is exported.
