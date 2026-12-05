@@ -9,9 +9,8 @@ function publishedDiscoveries(entries,kind,{country='',limit=500,now=Date.now()}
 export function factTitle(title){return String(title).replace(/^Did you know\?\s*/i,'');}
 export function readingPlan(rows,selection){
   const byDate=(a,b)=>Number(b.time||0)-Number(a.time||0)||Number(a.order||0)-Number(b.order||0);
-  const blogs=rows.filter(r=>r.kind==='blog').sort(byDate),notes=rows.filter(r=>r.kind==='field-note').sort(byDate),facts=rows.filter(r=>r.kind==='fact').sort(byDate);
-  const visible=selection==='notes'?notes:[...blogs];
-  if(selection!=='notes'&&facts.length)visible.splice(Math.min(2,visible.length),0,facts[0]);
+  const blogs=rows.filter(r=>r.kind==='blog').sort(byDate),notes=rows.filter(r=>r.kind==='field-note').sort(byDate);
+  const visible=selection==='notes'?notes:blogs;
   return {visible,ordered:[...visible,...rows.filter(r=>!visible.includes(r))]};
 }
 

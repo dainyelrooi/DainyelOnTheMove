@@ -41,12 +41,12 @@ test('public card images cannot carry external or private media paths',()=>{
  assert.deepEqual(catalogEntry({...e,secret:'private',coverPhoto:{src:'/assets/public-content/'+'a'.repeat(64)+'.webp',alt:'A real scene'}}).coverPhoto,{src:'/assets/public-content/'+'a'.repeat(64)+'.webp',alt:'A real scene'});
  assert.equal('secret'in catalogEntry({...e,secret:'private'}),false);
 });
-test('Field Notes stay separate and one discovery sits after two newest travel stories',()=>{
+test('Stories and Field Notes never mix standalone facts into their reading lists',()=>{
  const rows=[{kind:'fact',time:8,id:'f1'},{kind:'blog',time:3,id:'b1'},{kind:'blog',time:7,id:'b2'},{kind:'blog',time:4,id:'b3'},{kind:'fact',time:2,id:'f2'},{kind:'field-note',time:9,id:'n1'}];
- assert.deepEqual(readingPlan(rows,'blog').visible.map(r=>r.id),['b2','b3','f1','b1']);
+ assert.deepEqual(readingPlan(rows,'blog').visible.map(r=>r.id),['b2','b3','b1']);
  assert.deepEqual(readingPlan(rows,'notes').visible.map(r=>r.id),['n1']);
  assert.equal(new Set(readingPlan(rows,'blog').ordered).size,rows.length);
- assert.equal(readingPlan([{kind:'fact',id:'f'}],'blog').visible.length,1);
+ assert.equal(readingPlan([{kind:'fact',id:'f'}],'blog').visible.length,0);
 });
 test('country facts supplement their narrative and never replace it or add a destination',()=>{
  const story=entry(1,'blog','Curaçao, Caribbean',old),fact=entry(2,'fact','Curaçao, Caribbean'),pe=entry(3);
@@ -58,7 +58,7 @@ test('facts retain their canonical article and get separate crawlable hub/home c
  const e={...entry(1),body:'Opening with **a detail**.\n\n## A closer look\nSource-backed context.',sources:'https://example.invalid/source',videoUrl:'',photoIds:[],photoPlacements:[],heroPhotoId:'',heroLayout:'split',heroPosition:'center',storyLabel:'Did you know?',tripPeriod:'',photos:[]};
  const output=renderEntries({space:'staging',generatedAt:recent,entries:[e],summaries:[e]},'<html><head></head><body><main></main></body></html>');
  assert.match(output.facts,new RegExp('/entry/'+e.id));assert.match(output.homeFact,/fact-card--compact/);assert.equal(output.factCount,1);
- assert.match(output.cards,/data-cms-card hidden data-reading-kind="fact"/);
+ assert.equal(output.cards,'');
  assert.match(output.pages[e.id],/Explore all travel facts/);assert.match(output.pages[e.id],/\/did-you-know/);assert.match(output.pages[e.id],/\/atlas\?place=peru#map/);
  assert.equal(renderEntries({space:'staging',generatedAt:recent,entries:[],summaries:[]},'').factCount,0);
  const story={...e,id:'entry-'+'b'.repeat(32),kind:'blog',title:'A full journey',publishedAt:old};
@@ -92,7 +92,7 @@ test('country changes reset the batch, preserve the rest of the URL, and browser
 test('server and live reading actions use the content type without changing the publication or URL',()=>{
  for(const [kind,label] of [['blog','Read story →'],['field-note','Read Field Note →'],['fact','Read fact →']]){
   const e={...entry(1,kind),body:'An isolated public fixture.',sources:'',videoUrl:'',photoIds:[],photoPlacements:[],photos:[]};const output=renderEntries({space:'staging',generatedAt:recent,entries:[e],summaries:[e]},'');
-  assert.equal(readingAction(kind),label);assert.ok(output.cards.includes('<span>'+label+'</span>'));assert.ok(output.cards.includes('/entry/'+e.id));
+  assert.equal(readingAction(kind),label);const cards=kind==='fact'?output.facts:output.cards;assert.ok(cards.includes(label));assert.ok(cards.includes('/entry/'+e.id));
  }
 });
 test('fact expiration clears pagination too, and a late request cannot revive a page after leaving it',async()=>{
