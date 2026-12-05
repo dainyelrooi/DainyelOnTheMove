@@ -40,16 +40,17 @@ export function initAtlasDetail(map, revision) {
     const scale = box.width / width;
     const height = box.height / scale;
     const mapRect = map.getBoundingClientRect();
-    const occupied = [...checkin.querySelectorAll('.atlas-pin-shape,.atlas-pin-label')].map(node => {
+    const occupied = [...map.querySelectorAll('#checkin-layer .atlas-pin-shape,#checkin-layer .atlas-pin-label,#journey-route-layer .atlas-route-label')].filter(node=>node.getBoundingClientRect().width>0).map(node => {
       const rect = node.getBoundingClientRect();
       return [rect.left-mapRect.left-3, rect.top-mapRect.top-3, rect.right-mapRect.left+3, rect.bottom-mapRect.top+3];
     });
+    const routeNames=new Set([...map.querySelectorAll('#journey-route-layer [data-route-places]')].filter(node=>node.getAttribute('aria-hidden')!=='true'&&node.getBoundingClientRect().width>0).flatMap(node=>node.dataset.routePlaces.split('|')).map(name=>name.normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g,'')));
     const provinces = [];
     const cities = [];
     const cityDetail = zoom < 6 ? 4 : zoom < 10 ? 5 : zoom < 16 ? 6 : 7;
     for (const tile of visible) {
       provinces.push(...tile.provinces);
-      if (zoom >= 4) cities.push(...tile.cities.filter(row => row[3] <= cityDetail));
+      if (zoom >= 4) cities.push(...tile.cities.filter(row => row[3] <= cityDetail&&!routeNames.has(row[2].normalize('NFKD').toLowerCase().replace(/[^a-z0-9]/g,''))));
     }
     provinces.sort((a,b) => a[3] - b[3]);
     cities.sort((a,b) => a[3] - b[3] || b[4] - a[4]);
@@ -121,6 +122,9 @@ export function initAtlasDetail(map, revision) {
 
   new MutationObserver(queueDraw).observe(map, {attributes:true, attributeFilter:['viewBox']});
   new MutationObserver(queueDraw).observe(checkin, {subtree:true, childList:true, attributes:true, attributeFilter:['transform']});
+  new MutationObserver(queueDraw).observe(map, {childList:true});
+  const routeObserver=new MutationObserver(queueDraw);
+  new MutationObserver(()=>{const route=map.querySelector('#journey-route-layer');if(route)routeObserver.observe(route,{subtree:true,childList:true,attributes:true,attributeFilter:['transform','style']});}).observe(map,{childList:true});
   if ('ResizeObserver' in window) new ResizeObserver(queueDraw).observe(map);
   queueDraw();
 }

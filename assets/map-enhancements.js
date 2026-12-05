@@ -207,7 +207,7 @@ import {tripState, sharedPlaceLabel} from './journey-core.js';
         },{signal:tripEvents.signal});
       });
     });
-    if (segments.length) {
+    if (segments.length && map.dataset.sharedRoute !== 'true') {
       route = document.createElementNS(ns, 'path');
       route.classList.add('map-route');
       route.setAttribute('d', segments.join(' '));

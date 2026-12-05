@@ -1,0 +1,154 @@
+{
+  "version": 1,
+  "title": "The South America chapter",
+  "stops": [
+    {
+      "id": "stop-lima-first",
+      "label": "Lima",
+      "country": "PE",
+      "point": [
+        -77.1,
+        -12.0
+      ],
+      "story": "/entry/entry-db15fcd3aa1f4b2c8acb8961a194f74c"
+    },
+    {
+      "id": "stop-cusco-first",
+      "label": "Cusco",
+      "country": "PE",
+      "point": [
+        -72.0,
+        -13.5
+      ],
+      "story": "/entry/entry-b888e1dc935cf1b9e72a620d87e41a00"
+    },
+    {
+      "id": "stop-machu-picchu",
+      "label": "Machu Picchu",
+      "country": "PE",
+      "point": [
+        -72.5,
+        -13.2
+      ],
+      "story": "/entry/entry-b888e1dc935cf1b9e72a620d87e41a00"
+    },
+    {
+      "id": "stop-cusco-return",
+      "label": "Cusco",
+      "country": "PE",
+      "point": [
+        -72.0,
+        -13.5
+      ],
+      "story": "/entry/entry-b888e1dc935cf1b9e72a620d87e41a00"
+    },
+    {
+      "id": "stop-arequipa-first",
+      "label": "Arequipa",
+      "country": "PE",
+      "point": [
+        -71.5,
+        -16.4
+      ],
+      "story": "/entry/entry-fbccb90b0c63429ba59f47936a7bcd0c"
+    },
+    {
+      "id": "stop-colca",
+      "label": "Colca Canyon",
+      "country": "PE",
+      "point": [
+        -72.0,
+        -15.6
+      ],
+      "story": "/entry/entry-fbccb90b0c63429ba59f47936a7bcd0c"
+    },
+    {
+      "id": "stop-arequipa-return",
+      "label": "Arequipa",
+      "country": "PE",
+      "point": [
+        -71.5,
+        -16.4
+      ],
+      "story": "/entry/entry-fbccb90b0c63429ba59f47936a7bcd0c"
+    },
+    {
+      "id": "stop-lima-second",
+      "label": "Lima",
+      "country": "PE",
+      "point": [
+        -77.1,
+        -12.0
+      ],
+      "story": "/entry/entry-29b947fa0d4a42f0ad813a632c3b2b7c"
+    },
+    {
+      "id": "stop-huacachina",
+      "label": "Huacachina",
+      "country": "PE",
+      "point": [
+        -75.8,
+        -14.1
+      ],
+      "story": "/entry/entry-29b947fa0d4a42f0ad813a632c3b2b7c"
+    },
+    {
+      "id": "stop-paracas",
+      "label": "Paracas",
+      "country": "PE",
+      "point": [
+        -76.3,
+        -13.8
+      ],
+      "story": "/entry/entry-29b947fa0d4a42f0ad813a632c3b2b7c"
+    },
+    {
+      "id": "stop-lima-third",
+      "label": "Lima",
+      "country": "PE",
+      "point": [
+        -77.1,
+        -12.0
+      ],
+      "story": "/entry/entry-29b947fa0d4a42f0ad813a632c3b2b7c"
+    },
+    {
+      "id": "stop-iquitos",
+      "label": "Iquitos",
+      "country": "PE",
+      "point": [
+        -73.3,
+        -3.8
+      ],
+      "story": "/entry/entry-e3e5a40007f046efbec688366bbc54e3"
+    },
+    {
+      "id": "stop-santa-rosa",
+      "label": "Santa Rosa",
+      "country": "PE",
+      "point": [
+        -70.0,
+        -4.2
+      ],
+      "story": "/entry/entry-82f6f0522a8a40598d50595d1e490627"
+    },
+    {
+      "id": "stop-leticia",
+      "label": "Leticia",
+      "country": "CO",
+      "point": [
+        -70.0,
+        -4.2
+      ],
+      "story": "/entry/entry-82f6f0522a8a40598d50595d1e490627"
+    }
+  ],
+  "references": [
+    "https://www.naturalearthdata.com/downloads/10m-cultural-vectors/10m-populated-places/",
+    "https://whc.unesco.org/en/list/274/",
+    "https://consultasenlinea.mincetur.gob.pe/fichaInventario/index.aspx?cod_Ficha=617",
+    "https://alicia.concytec.gob.pe/vufind/Record/ANAI_0930145f6f8858b623f4ee27e308194f/Details",
+    "https://api.openstreetmap.org/api/0.6/way/148131510/full.json",
+    "https://www2.congreso.gob.pe/sicr/cendocbib/con4_uibd.nsf/CF22D385AB2CD25F0525811C0076C95F/$FILE/3.PLAN_DESARROLLO_CIUDADES_SOSTENIBLES_ZONAS_FRONTERA.pdf"
+  ]
+}
