@@ -4,7 +4,7 @@ export function routeStops(value){
   if(value?.version!==1||typeof value.title!=='string'||value.title.length>100||!Array.isArray(value.stops)||value.stops.length<2||value.stops.length>120)throw Error('Route unavailable');
   const seen=new Set();
   return value.stops.map(row=>{
-    if(!row||!/^stop-[a-z0-9-]{1,45}$/.test(row.id)||seen.has(row.id)||typeof row.label!=='string'||!row.label.trim()||row.label.length>80||/[\u0000-\u001f\u007f]/.test(row.label)||!southAmerica.has(row.country)||!/^\/entry\/entry-[a-f0-9]{32}$/.test(row.story))throw Error('Invalid shared stop');
+    if(!row||!/^stop-[a-z0-9-]{1,45}$/.test(row.id)||seen.has(row.id)||typeof row.label!=='string'||!row.label.trim()||row.label.length>80||/[\u0000-\u001f\u007f]/.test(row.label)||!southAmerica.has(row.country)||typeof row.story!=='string'||row.story!==''&&!/^\/entry\/entry-[a-f0-9]{32}$/.test(row.story))throw Error('Invalid shared stop');
     const p=row.point;
     if(!Array.isArray(p)||p.length!==2||!p.every(n=>Number.isFinite(n)&&Math.abs(n*10-Math.round(n*10))<1e-8)||p[0]<-90||p[0]>-30||p[1]<-60||p[1]>15)throw Error('Invalid approximate route area');
     seen.add(row.id);return {id:row.id,label:row.label,country:row.country,story:row.story,point:[...p],position:projectPlacePoint(p)};
