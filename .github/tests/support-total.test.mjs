@@ -61,7 +61,7 @@ function browser({count=1,reply=total()}={}){
   const root={hidden:false,querySelectorAll:()=>boxes,addEventListener(name,fn){docEvents[name]=fn;}};
   const view={setTimeout(fn,ms){timers.set(fn,ms);return fn;},clearTimeout(fn){timers.delete(fn);},addEventListener(name,fn){viewEvents[name]=fn;},IntersectionObserver:class{constructor(fn){observation=fn;}observe(){}}};
   const context={fixtures:{root,view,now:()=>current,getEndpoint:async()=>'https://fixture.workers.dev',fetcher:async(url,options)=>{requests++;assert.equal(url,'https://fixture.workers.dev/support-total');assert.equal(options.credentials,'omit');return Response.json(reply);}},Intl,Date,JSON,Number,Error,AbortSignal};
-  vm.createContext(context);vm.runInContext(browserSource.replace(/^import .*;\n/,'const getCloudflareConfig=undefined;\n').replaceAll('export function','function')+'\nstartSupportTotals(fixtures);globalThis.format=formatSupportTotal;',context);
+  vm.createContext(context);vm.runInContext(browserSource.replace(/^import .*;\r?\n/,'const getCloudflareConfig=undefined;\n').replaceAll('export function','function')+'\nstartSupportTotals(fixtures);globalThis.format=formatSupportTotal;',context);
   return{boxes,root,detail,timers,docEvents,viewEvents,format:context.format,get requests(){return requests;},advance(ms){current+=ms;},seen(){observation(boxes.map(target=>({target,isIntersecting:true})));},open(){detail.open=true;detailEvents.toggle();}};
 }
 const flush=()=>new Promise(resolve=>setImmediate(resolve));

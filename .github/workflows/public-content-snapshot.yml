@@ -4,6 +4,11 @@ on:
     branches: [staging]
     paths:
       - .github/tools/public-content-snapshot.py
+      - .github/tools/render-public-entries.mjs
+      - assets/publishing-model.js
+      - assets/fact-discovery-model.js
+      - assets/fact-discovery-view.js
+      - assets/fact-photographs.js
       - .github/tests/test_public_content_snapshot.py
       - .github/tests/test_public_visits.py
       - data/countries.json

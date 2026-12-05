@@ -1,5 +1,6 @@
 // Plain text is the source of truth. HTML supplied in an entry is never executed.
 import {atlasHref,photoAlbumFor} from './content-destinations.js';
+import {factPhotograph} from './fact-photographs.js';
 export const MAX_PHOTOS=12, MAX_IMAGE_BYTES=140*1024;
 export const kinds={blog:'Travel story','field-note':'Field Note',fact:'Did you know?',tip:'Travel tip'};
 export {space} from './site-environment.js';
@@ -73,15 +74,15 @@ export function renderBody(parent,text){
   }
 }
 export function renderArticle(target,value,photos=[],{prefix='entry',preview=false}={}){
-  const entry=normaliseEntry(value),chapters=chaptersFrom(entry.body),byId=new Map(photos.filter(Boolean).map((p,index)=>[p.id||entry.photoIds[index],p]));
+  const entry=normaliseEntry({...value,id:value.id||prefix}),chapters=chaptersFrom(entry.body),byId=new Map(photos.filter(Boolean).map((p,index)=>[p.id||entry.photoIds[index],p]));
   target.replaceChildren();target.classList.add('publishing-article','article-page','cms-story');target.dataset.heroLayout=entry.heroLayout;target.dataset.entryKind=entry.kind;
   const masthead=element('section',undefined,'story-masthead'),grid=element('div',undefined,'wrap masthead-grid'),copy=element('div',undefined,'masthead-copy'),title=element('h1',entry.title),meta=element('div',undefined,'story-meta');title.id=prefix+'-title';
   const byline=element('p',undefined,'story-byline'),author=element('a','Dainyel');author.href='/about';author.rel='author';
-  byline.append(document.createTextNode(entry.photoIds.length?'Words & photographs by ':'Words by '),author);
+  byline.append(document.createTextNode(entry.photoIds.length||factPhotograph(entry)?'Words & photographs by ':'Words by '),author);
   copy.append(element('span',entry.storyLabel||[kinds[entry.kind],entry.place].filter(Boolean).join(' · '),'eyebrow'),title,element('p',entry.excerpt),byline);
   if(entry.tripPeriod)meta.append(element('span',entry.tripPeriod));
   if(entry.place){const href=atlasHref(entry.place),place=element(href?'a':'span',entry.place);if(href)place.href=href;meta.append(place);}meta.append(element('span','Approx. '+readingMinutes(entry)+' min read'));copy.append(meta);grid.append(copy);
-  const hero=byId.get(entry.heroPhotoId);
+  const hero=byId.get(entry.heroPhotoId)||(entry.kind==='fact'&&byId.get(entry.photoIds[0]))||factPhotograph(entry);
   if(hero){const figure=element('figure',undefined,'masthead-photo'),image=element('img');image.src=hero.dataUrl;image.alt=hero.alt;image.width=hero.width;image.height=hero.height;image.decoding='async';image.style.objectPosition=entry.heroPosition;figure.append(image,element('figcaption',hero.alt));grid.append(figure);}else grid.classList.add('cms-no-banner');
   masthead.append(grid);target.append(masthead);
   const story=element('section',undefined,'story'),wrap=element('div',undefined,'wrap'),layout=element('div',undefined,'reading-layout'),rail=element('aside',undefined,'reading-rail'),toc=element('nav',undefined,'story-toc'),article=element('article',undefined,'story-article');
