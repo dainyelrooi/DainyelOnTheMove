@@ -2,6 +2,15 @@
   "schemaVersion": 1,
   "editions": [
     {
+      "id": "brevo-31",
+      "exportVersion": 3,
+      "title": "A little curiosity. Your turn next.",
+      "sentAt": "2026-12-06T11:05:13.000+01:00",
+      "availableAt": "2026-12-06T10:05:13+00:00",
+      "photo": null,
+      "excerpt": "South America is very good at making a simple question more interesting."
+    },
+    {
       "id": "brevo-40",
       "exportVersion": 3,
       "title": "Tunisia has a Roman surprise",
