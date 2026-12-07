@@ -2,6 +2,15 @@
   "schemaVersion": 1,
   "editions": [
     {
+      "id": "brevo-46",
+      "exportVersion": 3,
+      "title": "From Iquitos to Colombia, the slow way",
+      "sentAt": "2026-12-07T11:03:43.000+01:00",
+      "availableAt": "2026-12-07T10:03:43+00:00",
+      "photo": null,
+      "excerpt": "I brought my own bed, spent two nights in a hammock and watched the crew unload supplies at river stops all the way to Santa Rosa. What did I pay for my place on the boat and the meals? S/60."
+    },
+    {
       "id": "brevo-31",
       "exportVersion": 3,
       "title": "A little curiosity. Your turn next.",
