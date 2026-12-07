@@ -34,7 +34,7 @@
   }
   function hydrate(video, state) {
     hydratePoster(video);
-    if (state.hydrated || (video.hasAttribute('data-hero-video') && !state.heroReady) || needsGesture(state)) return;
+    if (state.hydrated || (state.auto && !state.heroReady) || (!state.auto && !state.manual) || needsGesture(state)) return;
     state.hydrated = true;
     const mobile = matchMedia('(max-width:700px)').matches;
     video.querySelectorAll('source[data-src]').forEach(source => { source.src = mobile && source.dataset.srcMobile ? source.dataset.srcMobile : source.dataset.src; });
@@ -51,7 +51,8 @@
     await new Promise(resolve => requestAnimationFrame(resolve));
     state.heroReady = true; start(video,state);
   }
-  function start(video, state) {
+  function start(video, state, deliberate = false) {
+    if (!state.auto && !deliberate) return;
     if (!state.inView || state.userPaused || document.hidden || needsGesture(state)) return;
     if (video.hasAttribute('data-hero-video') && !state.heroReady) { prepareHero(video,state); return; }
     hydrate(video,state);
@@ -65,11 +66,12 @@
   }
   function playDeliberately(video, state) {
     state.manual = true; state.userPaused = false; state.inView = true;
+    if (state.auto) state.heroReady = true;
     if (state.failed) state.hydrated = false;
     state.failed = false;
     if (state.status) state.status.hidden = true;
     // Stay inside the card/play-button gesture so mobile browsers can start immediately.
-    start(video, state); updateStart(video, state);
+    start(video, state, true); updateStart(video, state);
   }
   function playPanel(panel) {
     panel.querySelectorAll('.film-player video[data-autoplay-on-view]').forEach(video => {
@@ -85,10 +87,14 @@
     });
   }, {threshold:[0,.15]}) : null;
   const preload = 'IntersectionObserver' in window ? new IntersectionObserver(entries => {
-    entries.forEach(entry => { if (entry.isIntersecting) hydrate(entry.target,states.get(entry.target)); });
+    entries.forEach(({isIntersecting, target}) => {
+      if (!isIntersecting) return;
+      const state = states.get(target);
+      if (state.auto) hydrate(target, state); else hydratePoster(target);
+    });
   }, {rootMargin:saver ? '0px' : '220px 0px'}) : null;
   videos.forEach(video => {
-    const state = {hydrated:false,inView:false,userPaused:false,manual:false,automaticPause:false,heroReady:false,heroScheduled:false,failed:false,nativeControls:video.controls,background:video.getAttribute('aria-hidden')==='true'&&!video.controls}; states.set(video,state);
+    const state = {auto:video.hasAttribute('data-hero-video'),hydrated:false,inView:false,userPaused:false,manual:false,automaticPause:false,heroReady:false,heroScheduled:false,failed:false,nativeControls:video.controls,background:video.getAttribute('aria-hidden')==='true'&&!video.controls}; states.set(video,state);
     video.muted = true; video.defaultMuted = true; video.loop = true; video.playsInline = true; video.preload = 'none';
     const toggle = video.id && document.querySelector('[data-background-toggle][aria-controls="' + video.id + '"]');
     if (toggle) {
@@ -119,7 +125,8 @@
     const sources = video.querySelectorAll('source');
     if (sources.length === 1) sources[0].addEventListener('error', () => { if(state.hydrated)failed(video,state); });
     video.addEventListener('pause', () => { if (state.automaticPause) state.automaticPause=false; else if (state.inView && !document.hidden) state.userPaused=true; updateStart(video,state); });
-    playback?.observe(video); preload?.observe(video);
+    playback?.observe(video);
+    if (preload) preload.observe(video); else hydratePoster(video);
     if (!playback) { state.inView = true; start(video,state); }
   });
   document.addEventListener('visibilitychange', () => states.forEach((state,video) => { if(document.hidden)pause(video);else start(video,state); }));

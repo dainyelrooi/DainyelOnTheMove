@@ -3,9 +3,6 @@ let initialized = false;
 export function initHomeExperience() {
   if (initialized) return;
   initialized = true;
-  const reduced = matchMedia('(prefers-reduced-motion: reduce)');
-  const connection = navigator.connection;
-  const allowed = () => !reduced.matches && !connection?.saveData;
   const revision = new URL(import.meta.url).search;
   const mini = document.querySelector('[data-mini-atlas]');
   async function buildMiniAtlas() {
@@ -76,49 +73,4 @@ export function initHomeExperience() {
     const observer = new IntersectionObserver(entries => { if (entries.some(entry => entry.isIntersecting)) { observer.disconnect(); buildMiniAtlas(); } }, {rootMargin:'200px'});
     observer.observe(mini);
   } else buildMiniAtlas();
-
-  const coarse = matchMedia('(hover: none), (pointer: coarse)');
-  const previews = [...document.querySelectorAll('video[data-film-preview]')];
-  const state = new Map();
-  const activePanel = () => !!document.querySelector('.site-panel.is-open:not(#film-library)');
-  function stop(video, reset = true) {
-    video.pause(); video.classList.remove('is-previewing');
-    if (reset && video.readyState > 0) { try { video.currentTime = 0; } catch (_) {} }
-  }
-  function play(video) {
-    if (!allowed() || document.hidden || activePanel() || (coarse.matches && state.get(video)?.played)) return;
-    previews.forEach(other => { if (other !== video) stop(other); });
-    if (!video.src) { video.src = video.dataset.filmPreview; video.load(); }
-    if (coarse.matches) state.get(video).played = true;
-    video.muted = true; video.defaultMuted = true; video.playsInline = true;
-    video.play()?.catch(() => stop(video));
-  }
-  for (const video of previews) {
-    const card = video.closest('.film-card'); state.set(video, {visible:false, played:false});
-    video.addEventListener('playing', () => { if (!allowed() || document.hidden || activePanel()) stop(video); else video.classList.add('is-previewing'); });
-    video.addEventListener('ended', () => stop(video));
-    video.addEventListener('error', () => stop(video));
-    card.addEventListener('pointerenter', event => { if (event.pointerType === 'mouse') play(video); });
-    card.addEventListener('pointerleave', () => stop(video));
-    card.addEventListener('focus', () => { if (!coarse.matches) play(video); });
-    card.addEventListener('blur', () => stop(video));
-    card.addEventListener('click', () => previews.forEach(item => stop(item)));
-  }
-  if ('IntersectionObserver' in window) {
-    const observer = new IntersectionObserver(entries => {
-      for (const entry of entries) {
-        state.get(entry.target).visible = entry.isIntersecting && entry.intersectionRatio >= .65;
-        if (!state.get(entry.target).visible) { stop(entry.target); state.get(entry.target).played = false; }
-      }
-      if (coarse.matches) {
-        const visible = previews.filter(video => state.get(video).visible && !state.get(video).played);
-        if (visible.length && !visible.some(video => !video.paused)) play(visible[0]);
-      }
-    }, {threshold:[0,.65]});
-    previews.forEach(video => observer.observe(video));
-  }
-  const stopAll = () => previews.forEach(video => stop(video));
-  reduced.addEventListener?.('change', stopAll); connection?.addEventListener?.('change', stopAll);
-  document.addEventListener('visibilitychange', stopAll);
-  addEventListener('hashchange', () => { if (activePanel()) stopAll(); });
 }
