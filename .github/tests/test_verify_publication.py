@@ -28,6 +28,35 @@ class Fixture:
     def verify(self,previous=None,now=NOW):
         with patch.object(v.snapshot,'retain_snapshot',self.retain):return v.verify('staging',previous or {},now,self.reader)
 class Tests(unittest.TestCase):
+    def test_fact_requires_its_own_hub_after_standalone_facts_leave_stories(self):
+        f=Fixture();f.entries[0]['kind']='fact';f.html.pop('/stories')
+        f.html['/did-you-know']='<a href="/entry/'+ID+'">Published discovery</a>'
+        f.html['/entry/'+ID]='<main data-server-entry data-server-content-hash="'+v.entry_digest(f.entries[0])+'"></main>'
+        self.assertEqual(f.verify()['entries'],{ID:v.entry_digest(f.entries[0])})
+        self.assertNotIn('/stories',f.calls)
+        f.html['/did-you-know']='Missing published card'
+        self.assertEqual(f.verify()['entries'],{})
+    def test_failing_early_items_do_not_starve_later_entries_or_page_edits(self):
+        f=Fixture();f.entries=[];links=[]
+        for index in range(26):
+            entry=copy.deepcopy(ENTRY);entry['id']='entry-'+format(index,'032x');f.entries.append(entry)
+            path='/entry/'+entry['id'];f.html[path]='<main data-server-entry data-server-content-hash="'+v.entry_digest(entry)+'"></main>'
+            links.append('<a href="'+path+'">Fixture</a>')
+            if index<20:f.fail.add(path)
+        f.html['/stories']=''.join(links)
+        first=f.verify();self.assertEqual(first['entries'],{});self.assertEqual(first['pending'],27)
+        before=len(f.calls);second=f.verify(first)
+        self.assertEqual(set(second['entries']),{entry['id'] for entry in f.entries[20:]})
+        self.assertEqual(second['pages'],{SID:v.page_digest(PAGE)});self.assertEqual(second['pending'],20)
+        self.assertLessEqual(sum(path.startswith('/entry/') for path in f.calls[before:]),20)
+        f.fail.clear();third=f.verify(second)
+        self.assertEqual(third['state'],'complete');self.assertEqual(len(third['entries']),26);self.assertEqual(third['pending'],0)
+    def test_changed_generation_and_invalid_cursor_cannot_skip_unconfirmed_content(self):
+        for cursor in [-1,100000,'20',True,None]:
+            f=Fixture();proof=f.verify({'generation':'a'*32,'cursor':cursor})
+            self.assertEqual(proof['state'],'complete')
+        f=Fixture();proof=f.verify({'generation':'b'*32,'cursor':1})
+        self.assertEqual(proof['state'],'complete');self.assertEqual(proof['cursor'],0)
     def test_tip_requires_its_own_hub_card_and_does_not_need_a_story_card(self):
         f=Fixture();f.entries[0]['kind']='tip';f.html['/stories']='Other travel stories'
         f.html['/travel-tips']='<a href="/entry/'+ID+'">Practical tip</a>'
