@@ -2,6 +2,18 @@
   "schemaVersion": 1,
   "editions": [
     {
+      "id": "brevo-47",
+      "exportVersion": 3,
+      "title": "From the Amazon to Cartagena",
+      "sentAt": "2026-12-09T12:04:20.000+01:00",
+      "availableAt": "2026-12-09T11:04:20+00:00",
+      "photo": {
+        "src": "https://dainyelonthemove.com/assets/cartagena/cartagena-clock-tower-christmas-lights.webp",
+        "alt": ""
+      },
+      "excerpt": "After the slowboat from Iquitos and a few days in Leticia, I swapped the Amazon for Cartagena. Nearly €250 for the flight meant my budget noticed the change too. 😂"
+    },
+    {
       "id": "brevo-46",
       "exportVersion": 3,
       "title": "From Iquitos to Colombia, the slow way",
