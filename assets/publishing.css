@@ -41,3 +41,19 @@
 .cms-preview-phone .story-masthead,.cms-preview-phone .story{padding-block:32px}.cms-preview-phone nav.story-toc{display:grid;grid-template-columns:1fr 1fr}.cms-preview-phone .story-toc .story-toc-label{grid-column:1/-1}.cms-preview-phone .story-toc a{border:1px solid #b7c4bc;padding:10px 12px}.cms-preview-phone .article-prose p,.cms-preview-phone .article-prose li{font-size:1rem}@media(max-width:620px){.cms-story .article-prose p,.cms-story .article-prose li{font-size:1rem}}
 
 .owner-confirm{width:min(520px,calc(100vw - 28px));max-width:100%;padding:28px;border:1px solid #a3b6b6;border-radius:10px;background:#fdf9f2;color:#0c1b25;font:400 16px/1.7 "DM Sans",Arial,sans-serif}.owner-confirm::backdrop{background:#06121bcc}.owner-confirm p{margin:0 0 24px}.owner-confirm button{min-height:48px}
+
+/* Authored owner media stays poster-first; only a moving header may autoplay. */
+.cms-story .masthead-photo.cms-hero-media{min-width:0;padding:0}
+.cms-story .masthead-photo.cms-hero-media:before{display:none}
+.cms-story .cms-hero-stage{position:relative;overflow:hidden;height:clamp(260px,42vw,560px);background:var(--navy)}
+.cms-story .masthead-photo.cms-hero-media .cms-hero-stage>img{width:100%;height:100%;object-fit:cover}
+.cms-story .cms-hero-stage>video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;opacity:0;pointer-events:none}
+.cms-story .cms-hero-stage>video.is-playing{opacity:1}
+.cms-story .cms-native-film{padding:0;background:var(--navy)}
+.cms-story .cms-native-player{position:relative;background:var(--navy)}
+.cms-story .cms-native-player>video{display:block;width:100%;max-height:680px;aspect-ratio:var(--film-ratio,16/9);object-fit:contain;background:var(--navy)}
+.cms-story .cms-native-film>figcaption{margin:0;padding:14px 18px;background:var(--sand);font-size:.8rem;line-height:1.6}
+.cms-story .cms-film-start{position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);min-height:48px;padding:12px 22px;border:1px solid var(--ivory);border-radius:4px;background:var(--deep-teal);color:var(--ivory);font:600 .9rem var(--sans);cursor:pointer}
+.cms-story .cms-film-start[hidden]{display:none}
+@media(prefers-reduced-motion:reduce){.cms-story .cms-hero-stage>video{display:none}}
+@media print{.cms-story .cms-hero-stage>video,.cms-story .cms-film-start{display:none}}

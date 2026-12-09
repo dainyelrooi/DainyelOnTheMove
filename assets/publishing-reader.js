@@ -5,7 +5,8 @@ import {initStoryPhotoNotebooks} from './story-photo-notebook.js';
 
 export function initPublishingReader(root,{preview=false}={}){
   const controller=new AbortController(),options={signal:controller.signal},toc=root.querySelector('[data-cms-toc]');
-  if(!toc||!root.querySelector('h1')||!root.querySelector('[data-reading-body]'))return()=>controller.abort();
+  const stopMedia=initPublishingMedia(root);
+  if(!toc||!root.querySelector('h1')||!root.querySelector('[data-reading-body]'))return()=>{controller.abort();stopMedia();};
   const pairs=[...toc.querySelectorAll('a')].map(link=>({link,chapter:root.querySelector('#'+CSS.escape(link.hash.slice(1)))})).filter(pair=>pair.chapter),links=pairs.map(pair=>pair.link),chapters=pairs.map(pair=>pair.chapter),small=matchMedia('(max-width:900px)');
   const scrollHost=preview?root.closest('dialog'):window;
   const toggle=element('button','In this story · show chapters','toc-toggle');toggle.type='button';toggle.setAttribute('aria-expanded','false');toc.id=root.querySelector('h1').id+'-toc';toggle.setAttribute('aria-controls',toc.id);toc.before(toggle);
@@ -28,7 +29,50 @@ export function initPublishingReader(root,{preview=false}={}){
   const resize=new ResizeObserver(schedule);resize.observe(body);update();
   const stopPhotos=initReadingPhotoGalleries(root,{preview,onLayout:schedule});
   if(!preview)window.dispatchEvent(new Event('site:article-rendered'));
-  return ()=>{controller.abort();resize.disconnect();cancelAnimationFrame(frame);stopPhotos();};
+  return ()=>{controller.abort();resize.disconnect();cancelAnimationFrame(frame);stopPhotos();stopMedia();};
+}
+
+// CMS articles can be replaced after the page's global video driver has loaded.
+// Keep their playback scoped to this reader and release every listener/observer.
+export function initPublishingMedia(root){
+  const controller=new AbortController(),options={signal:controller.signal},reduce=matchMedia('(prefers-reduced-motion:reduce)'),records=new Map();let stopped=false;
+  const pause=video=>{video.pause();video.classList.remove('is-playing');};
+  const allowed=state=>!stopped&&state.inView&&!document.hidden&&(!state.hero||!reduce.matches);
+  function hydrate(video,state){
+    if(state.hydrated)return;state.hydrated=true;video.src=video.dataset.src;video.preload='none';video.load();
+  }
+  function play(video,state){
+    if(!allowed(state))return;hydrate(video,state);
+    const result=video.play();result?.catch(()=>{video.classList.remove('is-playing');if(state.button)state.button.hidden=false;});
+  }
+  function startHero(video,state){
+    if(!state.hero||!allowed(state)||state.waiting)return;
+    // Paint the still image before assigning a clip URL. Re-check visibility and
+    // motion preference after that paint, so deferred work never starts hidden.
+    const poster=video.parentElement.querySelector('img');state.waiting=true;
+    const ready=()=>{if(stopped)return;state.frame=requestAnimationFrame(()=>{state.frame=0;state.waiting=false;play(video,state);});};
+    if(poster&&!poster.complete){poster.addEventListener('load',ready,{...options,once:true});poster.addEventListener('error',ready,{...options,once:true});}else ready();
+  }
+  const observer='IntersectionObserver' in window?new IntersectionObserver(entries=>{
+    for(const entry of entries){const video=entry.target,state=records.get(video);state.inView=entry.isIntersecting&&entry.intersectionRatio>=.15;if(state.inView)startHero(video,state);else pause(video);}
+  },{threshold:[0,.15]}):null;
+  for(const video of root.querySelectorAll('video[data-cms-media]')){
+    if(!/^\/assets\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_.-]+\.mp4$/.test(video.dataset.src||''))continue;
+    const state={hero:video.dataset.cmsMedia==='hero',inView:false,hydrated:false,waiting:false,frame:0,button:video.parentElement.querySelector('[data-cms-film-start]')};records.set(video,state);
+    video.preload='none';video.playsInline=true;
+    if(state.hero){video.muted=true;video.defaultMuted=true;video.loop=true;}
+    else if(state.button){
+      video.controls=false;
+      state.button.addEventListener('click',()=>{if(stopped)return;state.inView=true;hydrate(video,state);video.controls=true;play(video,state);},options);
+    }
+    video.addEventListener('playing',()=>{if(!allowed(state)){pause(video);return;}video.classList.add('is-playing');if(state.button)state.button.hidden=true;},options);
+    video.addEventListener('pause',()=>video.classList.remove('is-playing'),options);
+    video.addEventListener('error',()=>{video.classList.remove('is-playing');if(state.button){state.button.hidden=false;state.button.textContent='Try film again';state.hydrated=false;}},options);
+    observer?.observe(video);
+  }
+  const refresh=()=>records.forEach((state,video)=>{if(!allowed(state))pause(video);else startHero(video,state);});
+  document.addEventListener('visibilitychange',refresh,options);reduce.addEventListener('change',refresh,options);
+  return()=>{stopped=true;controller.abort();observer?.disconnect();records.forEach((state,video)=>{cancelAnimationFrame(state.frame);pause(video);if(state.hero&&state.hydrated){video.removeAttribute('src');video.load();}});};
 }
 
 // The same photo controls can also serve a notebook on an overview page.

@@ -2,6 +2,7 @@
 import {atlasHref,photoAlbumFor} from './content-destinations.js';
 import {factPhotograph} from './fact-photographs.js';
 export const MAX_PHOTOS=12, MAX_IMAGE_BYTES=140*1024;
+export const MAX_STORY_MEDIA=40;
 export const kinds={blog:'Travel story','field-note':'Field Note',fact:'Did you know?',tip:'Travel tip'};
 export {space} from './site-environment.js';
 export const validId=value=>/^entry-[a-f0-9]{32}$/.test(value);
@@ -18,10 +19,42 @@ export function entryContentKey(value){
 }
 export function chaptersFrom(text){
   const chapters=[{title:'Opening',text:'',index:0}];
-  let fact=false;for(const line of text.split('\n')){if(/^:::fact\s/.test(line))fact=true;const heading=!fact&&line.match(/^##\s+(.+?)\s*$/);if(heading)chapters.push({title:heading[1],text:'',index:chapters.length});else chapters.at(-1).text+=line+'\n';if(line.trim()===':::')fact=false;}
+  let block=false;for(const line of text.replaceAll('\r\n','\n').split('\n')){if(/^:::(?:fact\s|gallery\b|film\b|hero-film\b)/.test(line))block=true;const heading=!block&&line.match(/^##\s+(.+?)\s*$/);if(heading)chapters.push({title:heading[1],text:'',index:chapters.length});else chapters.at(-1).text+=line+'\n';if(line.trim()===':::')block=false;}
   return chapters;
 }
-export function readingMinutes(entry){const text=[entry.excerpt,entry.body].join(' ').replace(/https:\/\/\S+/g,'').replace(/[:*#[\]()>_-]/g,' ');return Math.max(1,Math.ceil((text.match(/[\p{L}\p{N}]+(?:['’][\p{L}]+)*/gu)||[]).length/200));}
+// Directives remain plain text in the existing body field. Only these bounded,
+// explicitly validated media objects can become DOM; supplied HTML never can.
+export function articleBlocks(text){
+  const blocks=[],lines=String(text).replaceAll('\r\n','\n').split('\n');let prose=[];
+  const flush=()=>{if(prose.length)blocks.push({type:'text',text:prose.join('\n')});prose=[];};
+  for(let i=0;i<lines.length;i++){
+    const match=lines[i].match(/^:::(gallery|film|hero-film)([^\n]*)$/)||lines[i].match(/^:::(fact)[ \t]+(.+)$/);
+    if(!match){prose.push(lines[i]);continue;}
+    flush();const content=[];let closed=false;
+    while(++i<lines.length){if(/^:::[ \t]*$/.test(lines[i])){closed=true;break;}content.push(lines[i]);}
+    blocks.push({type:match[1],title:match[2].trim(),text:content.join('\n'),closed});
+  }
+  flush();return blocks;
+}
+function assetUrl(value,film=false){
+  if(typeof value!=='string'||value.length>500)return false;
+  try{const u=new URL(value);return u.href===value&&u.origin==='https://dainyelonthemove.com'&&!u.username&&!u.password&&!u.search&&!u.hash
+    &&(film?/^\/assets\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_.-]+\.mp4$/:/^\/assets\/(?:[a-zA-Z0-9_-]+\/)*[a-zA-Z0-9_.-]+\.(?:webp|jpg|jpeg)$/).test(u.pathname);}catch{return false;}
+}
+export function storyMedia(block){
+  if(!block.closed||block.title)throw Error('Close each media block with ::: and put its JSON on the following line.');
+  let value;try{value=JSON.parse(block.text);}catch{throw Error('Use valid JSON inside each media block.');}
+  const gallery=block.type==='gallery',items=gallery?value:[value];
+  if(!Array.isArray(items)||!items.length||items.length>MAX_STORY_MEDIA)throw Error('Use one to forty media items in a gallery.');
+  for(const item of items){
+    if(!item||typeof item!=='object'||Array.isArray(item)||Object.keys(item).some(key=>!(gallery?['src','alt','width','height']:block.type==='hero-film'?['src','poster','staticPoster','alt','width','height']:['src','poster','alt','width','height']).includes(key))
+      ||!assetUrl(item.src,!gallery)||typeof item.alt!=='string'||!item.alt.trim()||item.alt.length>400
+      ||!['width','height'].every(key=>Number.isInteger(item[key])&&item[key]>0&&item[key]<=20000)
+      ||(!gallery&&(!assetUrl(item.poster)||(item.staticPoster!==undefined&&!assetUrl(item.staticPoster)))))throw Error('Media needs a canonical HTTPS website asset, description and valid dimensions; films also need a poster.');
+  }
+  return gallery?items:value;
+}
+export function readingMinutes(entry){const prose=articleBlocks(entry.body).filter(block=>['text','fact'].includes(block.type)).map(block=>[block.type==='fact'?block.title:'',block.text].join(' ')).join(' '),text=[entry.excerpt,prose].join(' ').replace(/https:\/\/\S+/g,'').replace(/[:*#[\]()>_-]/g,' ');return Math.max(1,Math.ceil((text.match(/[\p{L}\p{N}]+(?:['’][\p{L}]+)*/gu)||[]).length/200));}
 export function element(tag,text,className){const e=document.createElement(tag);if(text!==undefined)e.textContent=text;if(className)e.className=className;return e;}
 export function safeLink(value){try{const u=new URL(value);return u.protocol==='https:'&&!u.username&&!u.password?u.href:null;}catch{return null;}}
 export function validateEntry(value,{complete=true}={}){
@@ -38,6 +71,9 @@ export function validateEntry(value,{complete=true}={}){
   const chapters=chaptersFrom(value.body);
   if(complete&&(chapters.length>25||chapters.some(c=>c.title.length>140)))throw Error('Use up to 24 chapters, with headings no longer than 140 characters.');
   if(complete&&value.photoPlacements.some(n=>n>=chapters.length))throw Error('A photo refers to a removed chapter. Choose a new position for that photo.');
+  let mediaCount=0,heroCount=0;
+  for(const block of articleBlocks(value.body).filter(block=>['gallery','film','hero-film'].includes(block.type))){const media=storyMedia(block);mediaCount+=Array.isArray(media)?media.length:1;if(block.type==='hero-film')heroCount++;}
+  if(mediaCount>MAX_STORY_MEDIA||heroCount>1)throw Error('Use up to forty story media items and one moving header.');
   if(complete)for(const block of value.body.matchAll(/^:::fact\s+(.+)\n([\s\S]*?)\n:::$/gm)){if(!block[2].match(/^Source:\s*(https:\/\/\S+)\s*$/m)||!safeLink(block[2].match(/^Source:\s*(https:\/\/\S+)\s*$/m)[1]))throw Error('Add a complete HTTPS source to each fact card.');}
   return value;
 }
@@ -73,8 +109,33 @@ export function renderBody(parent,text){
     else{const p=element('p');inline(p,part);p.style.whiteSpace='pre-line';parent.append(p);}
   }
 }
+function mediaImage(photo){
+  const image=element('img');image.src=new URL(photo.src).pathname;image.alt=photo.alt;image.width=photo.width;image.height=photo.height;image.loading='lazy';image.decoding='async';return image;
+}
+function mediaGallery(photos,id){
+  const gallery=element('div',undefined,'story-gallery cms-gallery');gallery.id=id;
+  for(const photo of photos){const figure=element('figure');figure.append(mediaImage(photo),element('figcaption',photo.alt));gallery.append(figure);}
+  return gallery;
+}
+function mediaFilm(film,{hero=false}={}){
+  const figure=element('figure',undefined,hero?'masthead-photo cms-hero-media':'cms-film cms-native-film'),video=element('video');
+  video.width=film.width;video.height=film.height;video.dataset.cmsMedia=hero?'hero':'film';video.dataset.src=new URL(film.src).pathname;
+  if(!hero)video.style.aspectRatio=film.width+'/'+film.height;
+  video.setAttribute('preload','none');video.setAttribute('playsinline','');video.setAttribute('poster',new URL(film.poster).pathname);
+  if(hero){
+    const stage=element('div',undefined,'cms-hero-stage'),image=mediaImage({...film,src:film.staticPoster||film.poster});
+    image.setAttribute('loading','eager');image.setAttribute('fetchpriority','high');
+    video.setAttribute('muted','');video.setAttribute('loop','');video.setAttribute('aria-hidden','true');video.setAttribute('tabindex','-1');stage.append(image,video);figure.append(stage,element('figcaption',film.alt));
+  }else{
+    video.setAttribute('controls','');video.setAttribute('aria-label',film.alt);
+    const player=element('div',undefined,'cms-native-player'),start=element('button','Play film','cms-film-start');start.setAttribute('type','button');start.dataset.cmsFilmStart='';start.setAttribute('aria-label','Play film: '+film.alt);player.append(video,start);
+    const caption=element('figcaption',undefined),link=element('a','Open the film ↗');link.href=new URL(film.src).pathname;caption.append(document.createTextNode(film.alt+' · '),link);figure.append(player,caption);
+  }
+  return figure;
+}
 export function renderArticle(target,value,photos=[],{prefix='entry',preview=false}={}){
   const entry=normaliseEntry({...value,id:value.id||prefix}),chapters=chaptersFrom(entry.body),byId=new Map(photos.filter(Boolean).map((p,index)=>[p.id||entry.photoIds[index],p]));
+  let heroFilm;const heroBlock=articleBlocks(entry.body).find(block=>block.type==='hero-film');if(heroBlock)try{heroFilm=storyMedia(heroBlock);}catch{/* Invalid saved media never becomes a URL or raw HTML. */}
   target.replaceChildren();target.classList.add('publishing-article','article-page','cms-story');target.dataset.heroLayout=entry.heroLayout;target.dataset.entryKind=entry.kind;
   const masthead=element('section',undefined,'story-masthead'),grid=element('div',undefined,'wrap masthead-grid'),copy=element('div',undefined,'masthead-copy'),title=element('h1',entry.title),meta=element('div',undefined,'story-meta');title.id=prefix+'-title';
   const byline=element('p',undefined,'story-byline'),author=element('a','Dainyel');author.href='/about';author.rel='author';
@@ -83,7 +144,7 @@ export function renderArticle(target,value,photos=[],{prefix='entry',preview=fal
   if(entry.tripPeriod)meta.append(element('span',entry.tripPeriod));
   if(entry.place){const href=atlasHref(entry.place),place=element(href?'a':'span',entry.place);if(href)place.href=href;meta.append(place);}meta.append(element('span','Approx. '+readingMinutes(entry)+' min read'));copy.append(meta);grid.append(copy);
   const hero=byId.get(entry.heroPhotoId)||(entry.kind==='fact'&&byId.get(entry.photoIds[0]))||factPhotograph(entry);
-  if(hero){const figure=element('figure',undefined,'masthead-photo'),image=element('img');image.src=hero.dataUrl;image.alt=hero.alt;image.width=hero.width;image.height=hero.height;image.decoding='async';image.style.objectPosition=entry.heroPosition;figure.append(image,element('figcaption',hero.alt));grid.append(figure);}else grid.classList.add('cms-no-banner');
+  if(heroFilm)grid.append(mediaFilm(heroFilm,{hero:true}));else if(hero){const figure=element('figure',undefined,'masthead-photo'),image=element('img');image.src=hero.dataUrl;image.alt=hero.alt;image.width=hero.width;image.height=hero.height;image.decoding='async';image.style.objectPosition=entry.heroPosition;figure.append(image,element('figcaption',hero.alt));grid.append(figure);}else grid.classList.add('cms-no-banner');
   masthead.append(grid);target.append(masthead);
   const story=element('section',undefined,'story'),wrap=element('div',undefined,'wrap'),layout=element('div',undefined,'reading-layout'),rail=element('aside',undefined,'reading-rail'),toc=element('nav',undefined,'story-toc'),article=element('article',undefined,'story-article');
   toc.dataset.cmsToc='';toc.setAttribute('aria-label','Story chapters');toc.append(element('span','In this story','story-toc-label'));rail.setAttribute('aria-label','Reading navigation');article.dataset.readingBody='';
@@ -94,8 +155,17 @@ export function renderArticle(target,value,photos=[],{prefix='entry',preview=fal
     const heading=element('h2',chapter.title);heading.id=section.id+'-title';section.setAttribute('aria-labelledby',heading.id);heading.tabIndex=-1;
     if(chapter.index)prose.append(element('span','Chapter '+chapter.index,'eyebrow'),heading);else heading.className='sr-only';
     if(!chapter.index)prose.append(heading);
-    const parts=chapter.text.split(/(^:::fact\s+[^\n]+\n[\s\S]*?\n:::\s*$)/gm);
-    for(const part of parts){const fact=part.match(/^:::fact\s+([^\n]+)\n([\s\S]*?)\n:::\s*$/);if(!fact)renderBody(prose,part);else{const card=element('aside',undefined,'island-fact'),source=fact[2].match(/^Source:\s*(https:\/\/\S+)\s*$/m);card.append(element('span','Did you know?','eyebrow'),element('h3',fact[1]));renderBody(card,fact[2].replace(/^Source:.*$/m,''));if(source&&safeLink(source[1])){const a=element('a','Source: '+new URL(source[1]).hostname+' ↗');a.href=safeLink(source[1]);a.target='_blank';a.rel='noopener noreferrer';card.append(a);}prose.append(card);}}
+    let galleryIndex=0;
+    for(const block of articleBlocks(chapter.text)){
+      if(block.type==='text'){renderBody(prose,block.text);continue;}
+      if(block.type==='hero-film')continue;
+      if(['gallery','film'].includes(block.type)){
+        try{const media=storyMedia(block);prose.append(block.type==='gallery'?mediaGallery(media,prefix+'-gallery-'+chapter.index+'-inline-'+(++galleryIndex)):mediaFilm(media));}catch{prose.append(element('p','This media is unavailable.','field-help'));}continue;
+      }
+      if(block.type==='fact'){
+        const card=element('aside',undefined,'island-fact'),source=block.text.match(/^Source:\s*(https:\/\/\S+)\s*$/m);card.append(element('span','Did you know?','eyebrow'),element('h3',block.title));renderBody(card,block.text.replace(/^Source:.*$/m,''));if(source&&safeLink(source[1])){const a=element('a','Source: '+new URL(source[1]).hostname+' ↗');a.href=safeLink(source[1]);a.target='_blank';a.rel='noopener noreferrer';card.append(a);}prose.append(card);
+      }
+    }
     section.append(prose);
     if(chapterPhotos.length){const gallery=element('div',undefined,'story-gallery cms-gallery');gallery.id=prefix+'-gallery-'+chapter.index;for(const {photo} of chapterPhotos){const figure=element('figure'),image=element('img');image.src=photo.dataUrl;image.alt=photo.alt;image.width=photo.width;image.height=photo.height;image.loading='lazy';image.decoding='async';figure.append(image,element('figcaption',photo.alt));gallery.append(figure);}section.append(gallery);}
     const link=element('a',chapter.title);link.href='#'+section.id;toc.append(link);article.append(section);
