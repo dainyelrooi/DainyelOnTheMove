@@ -4,6 +4,8 @@ import io
 from pathlib import Path
 import tempfile
 import unittest
+from unittest.mock import patch
+from types import SimpleNamespace
 
 spec=importlib.util.spec_from_file_location('site_videos',Path(__file__).parents[1]/'tools/site-videos.py')
 videos=importlib.util.module_from_spec(spec);spec.loader.exec_module(videos)
@@ -54,5 +56,23 @@ class PublicVideoReuse(unittest.TestCase):
         self.target.write_bytes(self.data)
         value=videos.restore(self.root,self.rows,lambda path:self.fail('redundant download'))
         self.assertEqual(value['reused'],1);self.assertEqual(self.target.read_bytes(),self.data)
+
+    def test_direct_git_mp4_uses_its_committed_bytes_as_the_reviewed_source(self):
+        content=b'\x00\x00\x00\x18ftypisom'+b'\x00'*1200
+        def git(args,**kwargs):
+            command=args[3:]
+            result=(self.path+'\0').encode() if command[0]=='ls-files' else str(len(content)).encode() if command[0]=='cat-file' and command[1]=='-s' else content
+            return SimpleNamespace(stdout=result)
+        with patch.object(videos.subprocess,'run',git):rows=videos.manifest(self.root)
+        self.assertEqual(rows,[(self.path,hashlib.sha256(content).hexdigest(),len(content))])
+        self.target.write_bytes(content)
+        self.assertEqual(videos.restore(self.root,rows,lambda path:self.fail('A directly committed new film needs no existing public copy'))['reused'],1)
+
+    def test_non_mp4_direct_git_content_is_rejected(self):
+        content=b'not a video'+b'x'*1200
+        def git(args,**kwargs):
+            command=args[3:]
+            return SimpleNamespace(stdout=(self.path+'\0').encode() if command[0]=='ls-files' else str(len(content)).encode() if command[1]=='-s' else content)
+        with patch.object(videos.subprocess,'run',git),self.assertRaisesRegex(videos.VideoError,'Invalid direct MP4'):videos.manifest(self.root)
 
 if __name__=='__main__':unittest.main()

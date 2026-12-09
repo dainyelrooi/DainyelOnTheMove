@@ -42,7 +42,14 @@ def manifest(root):
     for path in paths:
         if not VIDEO_PATH.fullmatch(path):raise VideoError('Unreviewed video path')
         ref='HEAD:'+path
-        if int(git('cat-file','-s',ref))>1024:raise VideoError('Expected a reviewed LFS pointer')
+        blob_size=int(git('cat-file','-s',ref))
+        # Small new films can be committed directly. Their Git bytes are the
+        # approved source; existing LFS films still reuse verified public bytes.
+        if blob_size>1024:
+            if blob_size>32*1024*1024:raise VideoError('Direct video size requires review')
+            content=git('cat-file','blob',ref)
+            if len(content)!=blob_size or content[4:8]!=b'ftyp':raise VideoError('Invalid direct MP4')
+            rows.append((path,hashlib.sha256(content).hexdigest(),blob_size));continue
         pointer=POINTER.fullmatch(git('cat-file','blob',ref).replace(b'\r\n',b'\n'))
         if not pointer:raise VideoError('Invalid video pointer')
         oid=pointer[1].decode();size=int(pointer[2])
