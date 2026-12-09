@@ -95,13 +95,6 @@ export function initAtlasCheckin(map, zoomTo, revision) {
     else note.textContent = 'This check-in has no mapped area.';
   }
   document.addEventListener('site:check-in', event => { show(event.detail); });
-  function start() {
-    if (window.siteSharedCheckin?.known) { show(window.siteSharedCheckin.value); return; }
-    Promise.resolve(window.publicTripReady).then(trip => {
-      // An authoritative withdrawal or update always beats the published fallback.
-      if (!window.siteSharedCheckin?.known) show(trip?.currentLocation);
-    }).catch(() => {});
-  }
-  if (window.publicTripReady || document.readyState !== 'loading') start();
-  else document.addEventListener('DOMContentLoaded', start, {once:true});
+  // Historical trip data must not briefly draw an obsolete current-location pin.
+  if (window.siteSharedCheckin?.known === true) show(window.siteSharedCheckin.value);
 }

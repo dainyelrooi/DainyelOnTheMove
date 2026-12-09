@@ -20,7 +20,7 @@ class Node extends Target{
   removeAttribute(name){this.attrs.delete(name);if(name==='hidden')this.hidden=false;}
   closest(name){return name==='li'?this.item:null;}
 }
-async function fixture({trip={currentLocation:{country:'Curaçao'}},shared,reduce=false,savedStill=false,storageThrows=false,hidden=false,readyState='complete',inlineCheckin=false}={}){
+async function fixture({trip={currentLocation:{country:'Peru'}},shared={known:true,value:{country:'Curaçao'}},reduce=false,savedStill=false,storageThrows=false,hidden=false,readyState='complete',inlineCheckin=false}={}){
   const document=new Target(),window=new Target(),root=new Node(),trigger=new Node(),current=new Node('Travel updates'),locationItem=new Node(),locationLabel=new Node(),checkbox=new Node(),control=new Node(),media=new Target();
   const links=[new Node('Postcards from the road'),new Node('Stories & Field Notes')];links.forEach((link,index)=>{link.dataset.headerAnnouncement=index?'stories':'postcards';link.setAttribute('href',index?'/stories':'/postcards');link.item=new Node();});
   const selectors=new Map([['[data-nav-updates-trigger]',trigger],['[data-nav-current]',current],['[data-nav-location]',locationItem],['[data-nav-location-label]',locationLabel],['[data-nav-still]',checkbox],['[data-nav-rotation-control]',control]]);
@@ -87,7 +87,7 @@ test('authoritative empty or invalid check-in cannot be resurrected by delayed s
 });
 
 test('updated shared announcements hide invalid panel links and recover without replacing editor-owned nodes',async()=>{
-  const f=await fixture({trip:null});f.links[0].hidden=true;f.links[1].setAttribute('href','mailto:owner@example.invalid');f.document.emit('website:updated');
+  const f=await fixture({trip:null,shared:{known:false}});f.links[0].hidden=true;f.links[1].setAttribute('href','mailto:owner@example.invalid');f.document.emit('website:updated');
   assert.equal(f.links[0].item.hidden,true);assert.equal(f.links[1].item.hidden,true);assert.equal(f.links[1].getAttribute('href'),null);assert.equal(f.current.textContent,'Travel updates');assert.equal(f.timers.size,0);
   const original=f.links[0];original.hidden=false;original.textContent='<A plain label, never HTML>';original.setAttribute('href','/stories#field-notes');f.document.emit('website:updated');assert.equal(f.links[0],original);assert.equal(original.item.hidden,false);assert.equal(f.current.textContent,'<A plain label, never HTML>');
   original.textContent='x'.repeat(61);f.document.emit('website:updated');assert.equal(original.item.hidden,true);assert.equal(f.current.textContent,'Travel updates');
@@ -106,8 +106,9 @@ test('Escape closes only the updates panel and returns focus; outside clicks clo
   f.root.emit('focusout',{relatedTarget:null});f.root.open=true;f.root.emit('toggle');f.document.emit('click',{target:{}});assert.equal(f.root.open,false);assert.equal(f.timers.size,1);assert.equal(f.trigger.getAttribute('href'),null);
 });
 
-test('bootstrap waits for two paint frames, handles later defer trip bootstrap and does not initialize twice',async()=>{
-  const f=await fixture({readyState:'interactive',trip:null});assert.equal(f.loadCalls(),0);f.frame();await settle();assert.equal(f.loadCalls(),0);f.frame();await settle();assert.equal(f.loadCalls(),1);
-  f.window.publicTripReady=Promise.resolve({currentLocation:{country:'Country from later bootstrap'}});f.document.emit('DOMContentLoaded');await settle();assert.equal(f.locationLabel.textContent,'Country from later bootstrap');
+test('bootstrap waits for two paint frames and the shared feed, without showing the historical country or initializing twice',async()=>{
+  const f=await fixture({readyState:'interactive',trip:null,shared:{known:false}});assert.equal(f.loadCalls(),0);f.frame();await settle();assert.equal(f.loadCalls(),0);f.frame();await settle();assert.equal(f.loadCalls(),1);
+  f.window.publicTripReady=Promise.resolve({currentLocation:{country:'Peru'}});f.document.emit('DOMContentLoaded');await settle();assert.equal(f.locationLabel.textContent,'');assert.equal(f.locationItem.hidden,true);assert.equal(f.current.textContent,'Postcards from the road');
+  f.document.emit('site:check-in',{detail:{city:'Cartagena',country:'Colombia'}});assert.equal(f.locationLabel.textContent,'Cartagena, Colombia');assert.equal(f.current.textContent,'Shared · Cartagena, Colombia');
   assert.equal(f.api.initNavUpdates(f.root),null);assert.equal(f.timers.size,1);
 });
