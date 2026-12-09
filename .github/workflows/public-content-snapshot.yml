@@ -4,6 +4,8 @@ on:
     branches: [staging]
     paths:
       - .github/tools/public-content-snapshot.py
+      - .github/tools/verify-publication.py
+      - .github/tests/test_verify_publication.py
       - .github/tools/render-public-entries.mjs
       - assets/publishing-model.js
       - assets/fact-discovery-model.js
