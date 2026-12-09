@@ -3,6 +3,8 @@ import assert from 'node:assert/strict';
 import {readFile} from 'node:fs/promises';
 import {runInNewContext} from 'node:vm';
 import {sharedPlacePoint, projectPlacePoint} from '../../assets/shared-place-point.js';
+import {sharedPlaceLabel} from '../../assets/journey-core.js';
+import {countryFor} from '../../assets/visited-model.js';
 
 const root = new URL('../../', import.meta.url);
 const countries = JSON.parse(await readFile(new URL('data/atlas-country-points.json', root), 'utf8'));
@@ -45,27 +47,69 @@ test('invalid city coordinates cannot displace the valid country reference', asy
 });
 
 const homeSource = await readFile(new URL('assets/home-checkin-map.js', root), 'utf8');
-async function bootHome({withdrawn = false} = {}) {
-  const node = () => ({textContent:'',attrs:new Map(),setAttribute(k,v){this.attrs.set(k,v);},removeAttribute(k){this.attrs.delete(k);}});
-  const pin=node(),name=node(),note=node(),map=node(),link={},events=new Map();
-  const selectors={'[data-home-checkin-pin]':pin,'a':link,'[data-home-checkin-name]':name,'[data-home-checkin-note]':note,'svg':map};
-  const container={dataset:{},querySelector:selector=>selectors[selector]},window={};
+const atlasSource = await readFile(new URL('assets/atlas-checkin.js', root), 'utf8');
+const settle=async()=>{for(let i=0;i<5;i++)await new Promise(resolve=>setImmediate(resolve));};
+class Node {
+  constructor(){this.textContent='';this.attrs=new Map();this.classes=new Set();this.children=[];this.hidden=false;this.events=new Map();this.classList={add:key=>this.classes.add(key),remove:key=>this.classes.delete(key)};}
+  setAttribute(key,value){this.attrs.set(key,value);}
+  removeAttribute(key){this.attrs.delete(key);}
+  addEventListener(type,callback){this.events.set(type,callback);}
+  append(...children){this.children.push(...children);for(const child of children){child.parent=this;child.isConnected=true;}}
+  remove(){if(this.parent)this.parent.children=this.parent.children.filter(child=>child!==this);this.isConnected=false;}
+}
+function environment(shared){
+  const events=new Map(),window={siteSharedCheckin:shared};
   const document={readyState:'interactive',querySelector:()=>null,addEventListener:(type,callback)=>events.set(type,callback)};
+  return{window,document,dispatch(value){window.siteSharedCheckin={known:true,value};events.get('site:check-in')({detail:value});},async history(){window.publicTripReady=Promise.resolve({currentLocation:{country:'Peru'}});events.get('DOMContentLoaded')?.();await settle();}};
+}
+function bootHome({shared,reference=lookup} = {}) {
+  const pin=new Node(),name=new Node(),note=new Node(),map=new Node(),link={},env=environment(shared);
+  const selectors={'[data-home-checkin-pin]':pin,'a':link,'[data-home-checkin-name]':name,'[data-home-checkin-note]':note,'svg':map};
+  const container={dataset:{},querySelector:selector=>selectors[selector]};
   const code=homeSource.replace(/^import .*;\r?\n/gm,'').replace('export function','function').replace('new URL(import.meta.url).search',"''");
-  const context={document,window,sharedPlaceLabel:location=>location?.country||'',pointLookup:()=>lookup,sharedPlacePoint,projectPlacePoint,encodeURIComponent,URL};
+  const context={document:env.document,window:env.window,sharedPlaceLabel,pointLookup:()=>reference,sharedPlacePoint,projectPlacePoint,encodeURIComponent,URL};
   runInNewContext(code+'\nglobalThis.start=initHomeCheckinMap;',context);
   context.start(container);
-  if(withdrawn){window.siteSharedCheckin={known:true,value:null};events.get('site:check-in')({detail:null});}
-  window.publicTripReady=Promise.resolve({currentLocation:{country:'Peru'}});
-  events.get('DOMContentLoaded')();
-  for(let i=0;i<5;i++)await new Promise(resolve=>setImmediate(resolve));
-  return{pin,name,note};
+  return{pin,name,note,map,link,...env};
+}
+function bootAtlas({shared,reference=lookup} = {}) {
+  const env=environment(shared),card=new Node(),layer=new Node(),label=new Node(),note=new Node(),button=new Node(),map=new Node(),zooms=[];
+  card.hidden=true;button.hidden=true;card.querySelector=selector=>({'[data-atlas-checkin-name]':label,'[data-atlas-checkin-note]':note,'button':button}[selector]);
+  map.viewBox={baseVal:{x:0,y:0,width:1000,height:500}};map.clientWidth=1000;map.querySelectorAll=()=>[];map.focus=()=>{};
+  env.document.querySelector=selector=>selector==='[data-atlas-checkin]'?card:null;env.document.getElementById=()=>layer;env.document.createElementNS=()=>new Node();
+  const context={document:env.document,window:env.window,MutationObserver:class{observe(){}},sharedPlaceLabel,countryFor,pointLookup:()=>reference,sharedPlacePoint,projectPlacePoint};
+  const code=atlasSource.replace(/^import .*;\r?\n/gm,'').replace('export function','function');
+  runInNewContext(code+'\nglobalThis.start=initAtlasCheckin;',context);
+  context.start(map,(...args)=>zooms.push(args),'');
+  return{card,layer,label,note,button,zooms,...env};
 }
 
-test('the home pin receives the static fallback when deferred trip bootstrap becomes ready later',async()=>{
-  const {pin,name,note}=await bootHome();assert.equal(name.textContent,'Peru');assert.match(note.textContent,/Country overview/);assert.equal(pin.attrs.has('hidden'),false);
+test('a slow check-in leaves the home map neutral until the confirmed city arrives, never showing historical Peru',async()=>{
+  const f=bootHome();await f.history();assert.equal(f.name.textContent,'Explore the shared journey');assert.equal(f.pin.attrs.has('hidden'),true);assert.equal(f.link.href,'/atlas#map');assert.doesNotMatch(f.note.textContent,/No current/);
+  f.dispatch({city:'Cartagena',country:'Colombia'});await settle();assert.equal(f.name.textContent,'Cartagena, Colombia');assert.equal(f.pin.attrs.has('hidden'),false);assert.equal(f.note.textContent,'Approximate city area');assert.match(f.link.href,/country-co/);
+  await f.history();assert.equal(f.name.textContent,'Cartagena, Colombia');
 });
 
-test('a withdrawn shared location stays hidden after the deferred static bootstrap',async()=>{
-  const {pin,name}=await bootHome({withdrawn:true});assert.equal(pin.attrs.has('hidden'),true);assert.equal(name.textContent,'Explore the shared journey');
+test('the home map consumes an already-confirmed check-in and respects a later withdrawal',async()=>{
+  const f=bootHome({shared:{known:true,value:{country:'Colombia'}}});await settle();assert.equal(f.name.textContent,'Colombia');assert.equal(f.note.textContent,'Country overview');assert.equal(f.pin.attrs.has('hidden'),false);
+  f.dispatch(null);await f.history();assert.equal(f.pin.attrs.has('hidden'),true);assert.equal(f.name.textContent,'Explore the shared journey');assert.match(f.note.textContent,/No current check-in/);
+  const empty=bootHome({shared:{known:true,value:null}});await empty.history();assert.equal(empty.pin.attrs.has('hidden'),true);assert.match(empty.note.textContent,/No current check-in/);
+});
+
+test('a delayed home coordinate lookup cannot restore a withdrawn pin',async()=>{
+  let release;const pending=new Promise(resolve=>{release=resolve;});const f=bootHome({reference:async kind=>{await pending;return lookup(kind);}});
+  f.dispatch({city:'Miraflores',country:'Peru'});f.dispatch(null);release();await settle();assert.equal(f.pin.attrs.has('hidden'),true);assert.equal(f.name.textContent,'Explore the shared journey');assert.equal(f.link.href,'/atlas#map');
+});
+
+test('the Atlas waits for the same confirmed feed, then retains city zoom and removes withdrawn pins',async()=>{
+  const f=bootAtlas();await f.history();assert.equal(f.card.hidden,true);assert.equal(f.layer.children.length,0);
+  f.dispatch({city:'Cartagena',country:'Colombia'});await settle();assert.equal(f.card.hidden,false);assert.equal(f.label.textContent,'Cartagena, Colombia');assert.equal(f.layer.children.length,1);assert.equal(f.button.hidden,false);
+  f.button.events.get('click')();assert.deepEqual(f.zooms[0],[projectPlacePoint(cities.CO.cartagena),18]);
+  f.dispatch(null);await f.history();assert.equal(f.card.hidden,true);assert.equal(f.layer.children.length,0);assert.equal(f.button.hidden,true);
+});
+
+test('the Atlas uses an already-confirmed country but cannot revive it after a withdrawal during lookup',async()=>{
+  const known=bootAtlas({shared:{known:true,value:{country:'Colombia'}}});await settle();assert.equal(known.label.textContent,'Colombia');assert.equal(known.layer.children.length,1);assert.match(known.note.textContent,/country/);
+  let release;const pending=new Promise(resolve=>{release=resolve;});const f=bootAtlas({reference:async kind=>{await pending;return lookup(kind);}});
+  f.dispatch({city:'Miraflores',country:'Peru'});f.dispatch(null);release();await settle();assert.equal(f.card.hidden,true);assert.equal(f.layer.children.length,0);assert.equal(f.button.hidden,true);
 });
