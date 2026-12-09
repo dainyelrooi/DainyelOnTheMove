@@ -19,9 +19,8 @@ export function initNavUpdates(root,{loadLocation=()=>import('../js/location-liv
   root.dataset.navReady='true';
   const inlineCheckin=!!document.querySelector('main [data-home-checkin-map], main [data-atlas-checkin]');
   const lifetime=new AbortController(),signal=lifetime.signal,media=window.matchMedia('(prefers-reduced-motion: reduce)');
-  let stopped=false,away=false,hovered=false,focused=root.contains(document.activeElement),rotationTimer,fadeTimer,index=0,items=[],tripPromise;
-  let authoritative=window.siteSharedCheckin?.known===true;
-  let locationValue=authoritative?window.siteSharedCheckin.value:null;
+  let stopped=false,away=false,hovered=false,focused=root.contains(document.activeElement),rotationTimer,fadeTimer,index=0,items=[];
+  let locationValue=window.siteSharedCheckin?.known===true?window.siteSharedCheckin.value:null;
   let still=false;
   try{still=window.localStorage.getItem(STILL_KEY)==='1';}catch{}
   const listen=(target,event,handler,options={})=>target.addEventListener(event,handler,{...options,signal});
@@ -55,17 +54,7 @@ export function initNavUpdates(root,{loadLocation=()=>import('../js/location-liv
     const preserved=preferLocation&&shared?0:items.findIndex(item=>item.key===previous);
     index=preserved<0?0:preserved;current.textContent=items[index]?.label||'Travel updates';schedule();
   }
-  function checkin(event){authoritative=true;locationValue=event.detail;rebuild(true);}
-  function connectTrip(){
-    const ready=window.publicTripReady;if(!ready||typeof ready.then!=='function'||ready===tripPromise)return;tripPromise=ready;
-    ready.then(trip=>{
-      if(stopped)return;
-      // A delayed static trip must not resurrect a withdrawn live check-in.
-      if(window.siteSharedCheckin?.known===true){authoritative=true;locationValue=window.siteSharedCheckin.value;}
-      else if(!authoritative)locationValue=trip?.currentLocation||null;
-      rebuild(true);
-    }).catch(()=>{});
-  }
+  function checkin(event){locationValue=event.detail;rebuild(true);}
   listen(root,'pointerenter',event=>{if(event.pointerType==='touch')return;hovered=true;schedule();});
   listen(root,'pointerleave',()=>{hovered=false;schedule();});
   listen(root,'focusin',()=>{focused=true;schedule();});
@@ -86,7 +75,6 @@ export function initNavUpdates(root,{loadLocation=()=>import('../js/location-liv
   const motionChange=()=>preference();
   if(media.addEventListener)listen(media,'change',motionChange);else media.addListener(motionChange);
   root.querySelector('[data-nav-rotation-control]')?.removeAttribute('hidden');
-  connectTrip();if(document.readyState!=='complete')listen(document,'DOMContentLoaded',connectTrip,{once:true});
   rebuild(true);preference();
   publicLoadReady().then(()=>{if(!stopped)loadLocation().catch(()=>{});});
   return{destroy(){if(stopped)return;stopped=true;stopTimers();lifetime.abort();if(!media.addEventListener)media.removeListener(motionChange);delete root.dataset.navReady;}};

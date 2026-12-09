@@ -8,13 +8,13 @@ export function initHomeCheckinMap(root) {
   const name = root.querySelector('[data-home-checkin-name]'), note = root.querySelector('[data-home-checkin-note]');
   const map = root.querySelector('svg'), lookup = pointLookup(new URL(import.meta.url).search);
   let active = false, request = 0, authoritative = window.siteSharedCheckin?.known === true;
-  let location = authoritative ? window.siteSharedCheckin.value : null, tripPromise;
+  let location = authoritative ? window.siteSharedCheckin.value : null;
   const clear = () => { pin.setAttribute('hidden', ''); pin.setAttribute('display', 'none'); };
   async function show() {
     const run = ++request, value = location, place = sharedPlaceLabel(value);
     clear();
     name.textContent = place || 'Explore the shared journey';
-    note.textContent = place ? 'Open the Atlas for the shared places.' : 'No current check-in has been shared.';
+    note.textContent = authoritative && !place ? 'No current check-in has been shared.' : 'Open the Atlas for the shared places.';
     link.href = '/atlas#map';
     map.setAttribute('aria-label', 'Map of Latin America. Open the travel Atlas.');
     if (!active || !place) return;
@@ -35,19 +35,7 @@ export function initHomeCheckinMap(root) {
     map.setAttribute('aria-label', 'Last shared check-in: ' + place + '. ' + precision + '.');
   }
   document.addEventListener('site:check-in', event => { authoritative = true; location = event.detail; show(); });
-  function connectTrip() {
-    const ready = window.publicTripReady;
-    if (!ready || typeof ready.then !== 'function' || ready === tripPromise) return;
-    tripPromise = ready;
-    ready.then(trip => {
-      if (window.siteSharedCheckin?.known === true) { authoritative = true; location = window.siteSharedCheckin.value; }
-      else if (!authoritative) location = trip?.currentLocation || null;
-      show();
-    }).catch(() => {});
-  }
-  connectTrip();
-  // Head modules may run while deferred trip-data.js has not set its promise.
-  if (document.readyState !== 'complete') document.addEventListener('DOMContentLoaded', connectTrip, {once:true});
+  // Historical trip data is not the current check-in. Wait for the shared feed.
   if ('IntersectionObserver' in window) {
     const observer = new IntersectionObserver(entries => {
       if (!entries.some(entry => entry.isIntersecting)) return;
