@@ -75,7 +75,7 @@ class PublicContentTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 pages.load_editions(root)
 
-    def test_current_place_and_home_totals_match_the_actual_public_destinations(self):
+    def test_home_totals_preserve_visited_destinations_without_presenting_history_as_a_current_checkin(self):
         trip = json.loads((ROOT / 'data/trip.json').read_text(encoding='utf-8'))
         model = json.loads((ROOT / 'data/journey.json').read_text(encoding='utf-8'))
         ids = [place['id'] for place in model['destinations']]
@@ -87,7 +87,9 @@ class PublicContentTests(unittest.TestCase):
         visible_text = re.sub(r'<[^>]*>', '', home)
         self.assertIn(str(len(ids)) + ' destinations', visible_text)
         self.assertIn(str(len(ids)) + ' visited destinations', visible_text)
-        self.assertIn('Latest shared place: '+country+'.', home)
+        self.assertIn('<strong data-home-checkin-name>Explore the shared journey</strong>', home)
+        self.assertNotIn('Latest shared place: '+country+'.', home)
+        self.assertRegex(home, r'data-home-checkin-pin hidden display="none"')
 
     def test_explicit_website_cover_replaces_email_branding_without_rewriting_the_export(self):
         with TemporaryDirectory() as path:
