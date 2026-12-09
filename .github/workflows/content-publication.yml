@@ -4,6 +4,8 @@ on:
     branches: [staging]
     paths:
       - .github/tools/content-publication.py
+      - .github/tools/verify-publication.py
+      - .github/tests/test_verify_publication.py
       - .github/workflows/content-publication.yml
   workflow_dispatch:
     inputs:
@@ -70,6 +72,7 @@ jobs:
           mode="$REQUESTED_MODE"
           space="$REQUESTED_SPACE"
           if [[ "$EVENT_NAME" == 'schedule' ]]; then mode='process'; space='production'; fi
+          if [[ "$EVENT_NAME" == 'push' ]]; then mode='verify'; space='staging'; fi
           echo "mode=$mode" >> "$GITHUB_OUTPUT"
           echo "space=$space" >> "$GITHUB_OUTPUT"
           if [[ "$mode" != 'verify' ]]; then

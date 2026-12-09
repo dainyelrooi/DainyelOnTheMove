@@ -55,37 +55,45 @@ def verify(space,previous,now,reader):
         cms=json.loads((Path(folder)/'data/public-content/cms.json').read_text(encoding='utf-8'))
         website=json.loads((Path(folder)/'data/public-content/website.json').read_text(encoding='utf-8'))
     if cms['generation']!=manifest['generation'] or website['generation']!=manifest['generation']:raise RuntimeError('public-copy-changed')
-    entries,pages={},{};pending=0;checked=0;htmls={}
+    entries,pages={},{};checked=0;htmls={};items=[]
     def html(path):
         if path not in htmls:htmls[path]=reader(host+path,maximum=2*1024*1024).decode('utf-8')
         return htmls[path]
-    stories=html('/stories') if cms['entries'] else ''
     for entry in cms['entries']:
-        identifier=entry['id'];key=entry_digest(entry)
-        if previous.get('entries',{}).get(identifier)==key and now-delivery.date(previous.get('checkedAt',now.isoformat()))<timedelta(hours=12):entries[identifier]=key;continue
-        if checked>=20:pending+=1;continue
-        checked+=1
-        try:
-            page=html('/entry/'+identifier)
-            listing=html('/travel-tips') if entry['kind']=='tip' else stories
-            if 'data-server-entry' not in page or 'data-server-content-hash="'+key+'"' not in page or 'href="/entry/'+identifier+'"' not in listing:raise RuntimeError('public-entry-not-current')
-            hero=entry['heroPhotoId'] or next(iter(entry['photoIds']),'')
-            visible={identifier for index,identifier in enumerate(entry['photoIds']) if identifier==hero or entry['photoPlacements'][index]>=0}
-            if any(photo['src'] not in page for photo in entry['photos'] if photo['id'] in visible):raise RuntimeError('public-photo-reference')
-            entries[identifier]=key
-        except Exception:pending+=1
+        items.append(('entries',entry['id'],entry_digest(entry),entry))
     for section in website['sections']:
-        identifier=section['id'];key=page_digest(section)
-        if previous.get('pages',{}).get(identifier)==key and now-delivery.date(previous.get('checkedAt',now.isoformat()))<timedelta(hours=12):pages[identifier]=key;continue
-        if checked>=20:pending+=1;continue
+        items.append(('pages',section['id'],page_digest(section),section))
+    proofs={'entries':entries,'pages':pages}
+    recent=now-delivery.date(previous.get('checkedAt',now.isoformat()))<timedelta(hours=12)
+    for kind,identifier,key,_ in items:
+        if recent and previous.get(kind,{}).get(identifier)==key:proofs[kind][identifier]=key
+    # A failing early page must not consume every batch forever. Resume the
+    # bounded scan after its last attempt, without treating skipped items as proof.
+    cursor=previous.get('cursor',0)
+    if previous.get('generation')!=manifest['generation'] or type(cursor) is not int or not 0<=cursor<len(items):cursor=0
+    next_cursor=cursor
+    for offset in range(len(items)):
+        index=(cursor+offset)%len(items);kind,identifier,key,value=items[index]
+        if identifier in proofs[kind]:continue
+        if checked>=20:break
         checked+=1
+        next_cursor=(index+1)%len(items)
         try:
-            page=html('/' if section['pageId'] in {'index','shared'} else '/'+section['pageId'])
-            if 'data-site-field="'+identifier+'/' not in page or 'website-public.js' not in page:raise RuntimeError('public-section-not-current')
-            pages[identifier]=key
-        except Exception:pending+=1
+            if kind=='entries':
+                page=html('/entry/'+identifier)
+                listing=html({'fact':'/did-you-know','tip':'/travel-tips'}.get(value['kind'],'/stories'))
+                if 'data-server-entry' not in page or 'data-server-content-hash="'+key+'"' not in page or 'href="/entry/'+identifier+'"' not in listing:raise RuntimeError('public-entry-not-current')
+                hero=value['heroPhotoId'] or next(iter(value['photoIds']),'')
+                visible={photo_id for index,photo_id in enumerate(value['photoIds']) if photo_id==hero or value['photoPlacements'][index]>=0}
+                if any(photo['src'] not in page for photo in value['photos'] if photo['id'] in visible):raise RuntimeError('public-photo-reference')
+            else:
+                page=html('/' if value['pageId'] in {'index','shared'} else '/'+value['pageId'])
+                if 'data-site-field="'+identifier+'/' not in page or 'website-public.js' not in page:raise RuntimeError('public-section-not-current')
+            proofs[kind][identifier]=key
+        except Exception:pass
+    pending=len(items)-len(entries)-len(pages)
     return {'version':1,'source':'public-cdn','space':space,'state':'partial' if pending else 'complete','generation':manifest['generation'],
-        'checkedAt':now.isoformat(),'generatedAt':manifest['generatedAt'],'entries':entries,'pages':pages,'pending':pending}
+        'checkedAt':now.isoformat(),'generatedAt':manifest['generatedAt'],'entries':entries,'pages':pages,'pending':pending,'cursor':next_cursor if pending else 0}
 
 def run(store,space,now,reader):
     path=delivery.ROOT+'/adminOperations/'+space+'/status/publicReading';old=store.optional(path)
