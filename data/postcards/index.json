@@ -2,6 +2,15 @@
   "schemaVersion": 1,
   "editions": [
     {
+      "id": "brevo-41",
+      "exportVersion": 3,
+      "title": "A postcard back to Curaçao",
+      "sentAt": "2026-12-11T11:11:10.000+01:00",
+      "availableAt": "2026-12-11T10:11:10+00:00",
+      "photo": null,
+      "excerpt": "Curaçao was the first stop of this chapter, and a return to my roots and family. Today, a little look beyond the familiar waterfront of Willemstad."
+    },
+    {
       "id": "brevo-47",
       "exportVersion": 3,
       "title": "From the Amazon to Cartagena",
