@@ -2,6 +2,15 @@
   "schemaVersion": 1,
   "editions": [
     {
+      "id": "brevo-33",
+      "exportVersion": 3,
+      "title": "A small postcard from the kitchen.",
+      "sentAt": "2026-12-13T11:03:10.000+01:00",
+      "availableAt": "2026-12-13T10:03:10+00:00",
+      "photo": null,
+      "excerpt": "Some of South America’s most interesting stories are sitting on the dinner table."
+    },
+    {
       "id": "brevo-41",
       "exportVersion": 3,
       "title": "A postcard back to Curaçao",
