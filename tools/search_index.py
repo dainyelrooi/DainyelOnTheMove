@@ -25,11 +25,17 @@ def build(root):
     manifest=root/'.github/content-routes.json'
     if manifest.exists():
         names.update(name.removesuffix('.html') for name in json.loads(manifest.read_text(encoding='utf-8')) if re.fullmatch(r'postcard-[a-z0-9-]+[.]html',name))
+    guide_index=root/'.github/content/travel-guides.json'
+    guide_slugs=set()
+    if guide_index.exists():
+        names.add('travel-guides')
+        guide_slugs={guide['slug'] for guide in json.loads(guide_index.read_text(encoding='utf-8'))['guides']}
+        names.update(guide_slugs)
     items=[]
     for name in sorted(names):
         file=root/(name+'.html')
         if not file.exists(): continue
         page=Page(file.read_text(encoding='utf-8'));title=''.join(page.title).split(' | ')[0]
-        kind='Travel Story' if name in {'thailand','thailand-solo','bali','philippines'} else 'Field Note' if name.startswith('note-') else 'Postcard' if name.startswith('postcard-') else 'Page'
+        kind='Travel Guide' if name in guide_slugs else 'Travel Story' if name in {'thailand','thailand-solo','bali','philippines'} else 'Field Note' if name.startswith('note-') else 'Postcard' if name.startswith('postcard-') else 'Page'
         items.append({'title':title,'url':'/' if name=='index' else '/'+name,'type':kind,'text':page.description[:400],'keywords':re.sub(r'\s+',' ',' '.join(page.words))[:45000]})
     (root/'data/site-search.json').write_text(json.dumps(items,ensure_ascii=False,indent=2)+'\n',encoding='utf-8')

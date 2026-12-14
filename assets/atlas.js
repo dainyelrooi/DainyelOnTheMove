@@ -1,6 +1,7 @@
 import {watchDestinations,getDestinationArchive} from './visited-data.js?v=visits1';
 import {renderCountryFacts,renderCountryTips} from './fact-discovery-view.js';
 import {photoAlbumFor} from './content-destinations.js';
+import {renderCountryGuides} from './destination-guides.js';
 let initialized = false;
 export async function initAtlas() {
   if (initialized) return;
@@ -41,6 +42,7 @@ export async function initAtlas() {
       link.textContent = place.storyLink || 'Read the story →'; link.hidden = false;
     }
     const detail = document.getElementById('selected-place');
+    renderCountryGuides(document.getElementById('place-guides'),place);
     renderCountryFacts(document.getElementById('place-facts'),place);
     renderCountryTips(document.getElementById('place-tips'),place);
     const bounds = detail.getBoundingClientRect();
