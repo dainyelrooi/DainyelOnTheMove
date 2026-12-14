@@ -57,6 +57,7 @@ These instructions apply to every future Codex session in this repository.
 - Keep `/admin.html` and `/studio` non-indexed and protected by headers/robots configuration.
 - For every new public indexable page, add a unique title, meta description, canonical URL, social metadata and a sitemap entry. Do not add private/admin pages to the sitemap.
 - Retain the existing `robots.txt` restrictions and update only when required by a reviewed routing change.
+- Travel guides are authored in `.github/content/travel-guides.json` and composed by `tools/travel_guides.py`, registered through `journey_content.prepare` before generated-route pruning. Keep this registration when refreshing Postcards so guide pages, search and sitemap survive. They use only already-public journeys; an Atlas-only visit does not establish specific activities. Retain source links, honest photo captions and the distinction between a city and separate excursions. `dateModified` is the actual guide review date; do not invent historical publication dates or promise rankings.
 
 ## Implementation and release routine
 

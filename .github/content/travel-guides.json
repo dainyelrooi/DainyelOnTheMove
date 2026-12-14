@@ -1,0 +1,991 @@
+{
+  "reviewed": "2026-12-14",
+  "guides": [
+    {
+      "slug": "things-to-do-in-cusco",
+      "place": "Cusco",
+      "country": "PE",
+      "countryName": "Peru",
+      "title": "Things to do in Cusco: city walks and day trips I tried",
+      "seoTitle": "Things to Do in Cusco: Walks & Day Trips",
+      "description": "My Cusco picks beyond Machu Picchu: Saqsaywaman, Cristo Blanco, San Pedro Market, Sapantiana, quad biking and the Maras salt terraces.",
+      "photo": "/assets/optimized/peru/cusco-square-fountain-800.webp",
+      "alt": "The fountain and illuminated buildings around Cusco's main square at night.",
+      "caption": "Cusco after dark, from my Peru photo notebook.",
+      "intro": "Cusco deserved more than the nights either side of Machu Picchu. My extra days brought quad bikes, mountain lakes, enormous stone walls and a walk through small streets I would probably have missed on my own. These are the activities I actually tried, with the city stops separated from excursions that take you further out.",
+      "quick": "For a first city walk, combine the centre with San Pedro Market. Give Saqsaywaman and the viewpoints their own unhurried outing. The lakes and Maras belong to a separate excursion; the Inca Trail is a different trip again.",
+      "activities": [
+        [
+          "Look closely at the stonework at Saqsaywaman",
+          "I returned to Saqsaywaman for a fuller tour after first walking around the area above Cusco. The enormous fitted stone blocks made much more sense when I stood beside them, and the views gave the city a different scale. This is an archaeological visit as well as a viewpoint, so check the current admission arrangements before setting out."
+        ],
+        [
+          "Walk towards Cristo Blanco, then down through Sapantiana",
+          "A person I met in Cusco showed me this side of the city: the rooftops from Cristo Blanco, the stone arches of Sapantiana and the flower-filled lanes around Calle Siete Borreguitos. I liked the change from an organised tour to a day with time to stop. There are slopes and steps; treat it as a walk through the hills rather than a flat shortcut across town."
+        ],
+        [
+          "Spend time in San Pedro Market",
+          "Fruit, dried goods, souvenirs and places to eat gave me plenty to look at in Mercado Central de San Pedro. What interested me most was the everyday shopping around us. Leave room to browse instead of treating it as a quick photograph stop, and ask before photographing people at work."
+        ],
+        [
+          "Ride out towards Huaypo and Piuray",
+          "Our quad-bike outing took us into the countryside around Chinchero, passing farmland and stopping at the lakes. At Piuray we even saw flamingos, an unexpected moment rather than something a tour can promise. Confirm the actual route, riding instruction, equipment and what is included with the operator: different excursions use similar names but do not necessarily visit the same places."
+        ],
+        [
+          "See the working salt landscape at Maras",
+          "We continued to the Salineras de Maras after the lakes and enjoyed the view from the lookout. The pools form a patchwork across the mountainside, and learning how salty spring water is channelled through them made the scene more interesting. Keep to the visitor areas and leave the salt-producing spaces to the people who work there."
+        ],
+        [
+          "Make room for the evening city",
+          "I enjoyed Cusco's bars and the chance to meet local people as well as other travellers. Even without a club night, the lit buildings and streets gave familiar places a different atmosphere. My favourite approach was to leave the evening flexible, rather than add another fixed excursion after an already full day."
+        ]
+      ],
+      "planning": "My order is a way to group activities, not a timed itinerary I expect everyone to copy. The city walks, the quad-bike excursion and the two-day Inca Trail were different days. Cusco is high in the Andes, so consider the demands of each activity when arranging your trip and seek appropriate professional advice about altitude if you need it. For Machu Picchu, read my separate account of the Short Inca Trail and check current tickets and routes with the official provider before booking.",
+      "questions": [
+        [
+          "Is Cusco worth time beyond Machu Picchu?",
+          "For me, yes. The viewpoints, market, small streets and countryside excursion gave the city its own place in the trip. I would not use Cusco only as a bed before and after the famous hike."
+        ],
+        [
+          "Can I combine the lakes and Maras?",
+          "Our organised outing did combine the quad-bike route around Huaypo and Piuray with Maras afterwards. Ask the operator to confirm the specific stops and admissions rather than assuming every similarly named tour follows that route."
+        ]
+      ],
+      "stories": [
+        [
+          "/entry/entry-092ea89f8e4b0437594e5238ec40fea8",
+          "My last days in Cusco"
+        ],
+        [
+          "/entry/entry-b888e1dc935cf1b9e72a620d87e41a00",
+          "My two-day Short Inca Trail experience"
+        ]
+      ],
+      "sources": [
+        [
+          "https://www.peru.travel/stories/sacsayhuaman-an-imposing-jewel-of-pre-hispanic-engineering",
+          "Peru Travel: Saqsaywaman"
+        ],
+        [
+          "https://consultasenlinea.mincetur.gob.pe/fichaInventario/index.aspx?cod_Ficha=13645",
+          "MINCETUR: Sapantiana"
+        ],
+        [
+          "https://www.peru.travel/es/inspirate/salineras-de-maras-minas-de-sal-mas-antiguas-que-el-tahuantisuyo",
+          "Peru Travel: the Maras salt terraces"
+        ]
+      ],
+      "width": 600,
+      "height": 800
+    },
+    {
+      "slug": "things-to-do-in-lima",
+      "place": "Lima",
+      "country": "PE",
+      "countryName": "Peru",
+      "title": "Things to do in Lima: Barranco, Miraflores and a pre-Inca surprise",
+      "seoTitle": "Things to Do in Lima: Barranco & Miraflores",
+      "description": "A personal Lima guide to Huaca Pucllana, time in Barranco and Miraflores nightlife, with honest impressions and practical lessons from my visits.",
+      "photo": "/assets/optimized/peru/lima-pacific-sunset-800.webp",
+      "alt": "The Pacific coast at sunset during my time in Lima.",
+      "caption": "A quieter view of Lima from my own photographs.",
+      "intro": "Lima became our unofficial base between different parts of Peru. We first stayed in Barranco, went looking for history in Miraflores and kept finding reasons to return for the nightlife. This is a focused guide to the parts I experienced, rather than a claim to have explored every corner of a very large capital.",
+      "quick": "Choose a neighbourhood-based day: time in Barranco, a separate visit to Huaca Pucllana in Miraflores, then an evening that suits your energy. Leave space for journeys between areas and for a slow start after a late arrival.",
+      "activities": [
+        [
+          "Visit Huaca Pucllana in Miraflores",
+          "The adobe archaeological complex standing among modern city buildings was our first proper outing. It predates the Inca Empire: the municipal visitor site dates its main Lima-culture construction to roughly 450–650 AD. The contrast with the surrounding streets is striking even before you start learning about its history."
+        ],
+        [
+          "Decide whether the guided museum visit suits you",
+          "Our visit included a guided tour lasting about an hour. I found the structures impressive, but the explanation felt rather long for my own taste. Someone interested in archaeology may feel differently. Read the visitor information and decide whether you want a detailed historical visit, rather than booking it only for a quick photograph."
+        ],
+        [
+          "Use Barranco as a neighbourhood to spend time in",
+          "Our first apartment was in Barranco, which gave the arrival a more comfortable ending after a long night of travel. We returned to Barranco and Miraflores on later Lima weekends too. I would start by choosing the kind of neighbourhood stay you want, then explore around that base instead of trying to cross the whole city in one day."
+        ],
+        [
+          "Experience Miraflores after dark",
+          "Pasaje San Ramón was a memorable first night out for us: restaurants, bars, music and plenty of people inviting you inside. That lively scene was much more my pace than the long museum explanation. It is one option for travellers who enjoy nightlife; it does not have to be the centre of a Lima visit if you prefer quieter evenings."
+        ],
+        [
+          "Leave time for an ordinary city afternoon",
+          "Between arrivals, outings and nights out, we also needed time to rest and get organised. On our later visits I stayed in a hostel while friends chose an apartment. Those pauses made Lima useful as a base as well as a destination. My photo notebook collects the city scenes and coastal light between the bigger activities."
+        ]
+      ],
+      "planning": "Our arrival, an apartment share and our nights out reflect one trip, not a current Lima price guide. Accommodation, transport and going out added up more quickly than I expected, so compare today's options instead of assuming Peru will automatically be cheap. I would check the actual accommodation address, arrange an arrival plan and group nearby activities. Huaca Pucllana's official visitor page has the current opening and booking information; check it before travelling across the city.",
+      "questions": [
+        [
+          "Would you choose Barranco or Miraflores?",
+          "I stayed in Barranco and spent time in both districts, particularly on evenings out. My experience supports considering either as a base, but the exact accommodation, location and the pace you want matter more than my preference for one night out."
+        ],
+        [
+          "Was Huaca Pucllana worth visiting?",
+          "I liked seeing the archaeological structures in a modern neighbourhood. The guided explanation was longer than I personally wanted, which is useful to know if you mainly enjoy looking around. Visitors with a strong interest in history may appreciate that part much more."
+        ]
+      ],
+      "stories": [
+        [
+          "/entry/entry-db15fcd3aa1f4b2c8acb8961a194f74c",
+          "My first Lima visit"
+        ],
+        [
+          "/entry/entry-29b947fa0d4a42f0ad813a632c3b2b7c",
+          "Returning to Lima before the coast"
+        ],
+        [
+          "/atlas?place=peru#peru-lima",
+          "My Lima photo notebook"
+        ]
+      ],
+      "sources": [
+        [
+          "https://visitamiraflores.com/en/lugares/huaca-pucllana-site-museum/",
+          "Visita Miraflores: Huaca Pucllana visitor information"
+        ],
+        [
+          "https://munibarranco.gob.pe/portal/turismo/",
+          "Municipality of Barranco: tourism"
+        ]
+      ],
+      "width": 600,
+      "height": 800
+    },
+    {
+      "slug": "things-to-do-in-arequipa",
+      "place": "Arequipa & Colca Canyon",
+      "country": "PE",
+      "countryName": "Peru",
+      "title": "Things to do in Arequipa, with a separate Colca Canyon adventure",
+      "seoTitle": "Things to Do in Arequipa & Colca Canyon",
+      "description": "My Arequipa city walk: Plaza de Armas, Yanahuara, Mundo Alpaca and San Camilo Market, plus what my two-day Colca Canyon trip involved.",
+      "photo": "/assets/guide-photos/arequipa.webp",
+      "alt": "An Andean condor gliding beside the rock walls of Colca Canyon.",
+      "caption": "Colca Canyon, on my two-day excursion from Arequipa. It is a separate journey from the city walk.",
+      "intro": "Arequipa was a solo detour I was very glad I made. I gave myself a fairly relaxed city day before travelling into the mountains for Colca Canyon. That split worked well: a square, a viewpoint, textiles and a market first; highland scenery, a night in Chivay and condors on the separate excursion.",
+      "quick": "For a city day, start around Plaza de Armas, consider Yanahuara and Mundo Alpaca, then make time for San Camilo Market. Plan Colca separately; my visit involved an overnight stay and did not follow a full canyon trekking route.",
+      "activities": [
+        [
+          "Start around Plaza de Armas",
+          "The square, surrounding arches and cathedral gave me an easy introduction to Arequipa. I enjoyed stopping for a drink and watching the city rather than rushing straight to another attraction. It was also a useful place to return to while finding my way around the central streets."
+        ],
+        [
+          "Walk to the Yanahuara viewpoint",
+          "The stone arches and the view towards Misti were a highlight of my city walk. Peru Travel identifies the viewpoint as a place to see the city and surrounding volcanoes. I continued through town via Puente Grau afterwards. Treat that as the route I took, with time to stop for photographs, rather than a promise of a short walk for everyone."
+        ],
+        [
+          "Learn about alpaca fibre at Mundo Alpaca",
+          "I had already seen plenty of alpacas in Peru, but this visit helped connect the animals with weaving, fibre preparation and the clothing sold around the country. It was free when I visited. Check the centre's own visitor information for current arrangements, and allow time to look at the process rather than treating it only as an animal photograph stop."
+        ],
+        [
+          "Eat and browse at Mercado San Camilo",
+          "Fresh fruit, food stalls and everyday shopping made San Camilo more interesting to me than another restaurant aimed mainly at visitors. After eating, I wandered along Calle Mercaderes and back towards the main square. It was a gentle afternoon, which was exactly what I wanted before the mountain excursion."
+        ],
+        [
+          "Try a dinner with a different kind of conversation",
+          "At Alaseña I discovered an ordering experience connected with Peruvian Sign Language and employment for deaf people. I enjoyed the burger, but learning to communicate differently was what made it memorable. Read my separate Field Note for the full story, and check the restaurant's current location and opening before making a special trip."
+        ],
+        [
+          "Give Colca Canyon its own time",
+          "My two-day outing included highland stops, an overnight stay in Chivay, thermal bathing, Cruz del Cóndor and a short walk near the canyon. That is different from a multi-day trek to the canyon floor. I loved the scenery and we did see condors, but wildlife sightings are never guaranteed and operators' routes vary."
+        ]
+      ],
+      "planning": "Ask a Colca operator for the actual route, walking involved, overnight location, transport and included admissions. Do not book a sightseeing excursion expecting a demanding canyon trek, or the other way around. Mountain conditions and the pace will differ from a city day. I kept my first Arequipa afternoon relatively quiet and checked the following morning's pickup before going out for dinner; that small bit of organisation made the solo detour much easier.",
+      "questions": [
+        [
+          "Can I visit Arequipa and Colca in one city day?",
+          "Not on the trip I describe. My Arequipa walk was one day and the Colca excursion took two more, with a night in Chivay. They belong to different parts of the plan."
+        ],
+        [
+          "Did you hike to the bottom of Colca Canyon?",
+          "No. My published story describes a sightseeing trip with a short hike and viewpoints. It should not be used as a review of a full canyon-floor trek."
+        ]
+      ],
+      "stories": [
+        [
+          "/entry/entry-fbccb90b0c63429ba59f47936a7bcd0c",
+          "My Arequipa and Colca Canyon story"
+        ],
+        [
+          "/entry/entry-e4e529cd0b314fc7958924e29e9373a4",
+          "A Dinner Without Words"
+        ]
+      ],
+      "sources": [
+        [
+          "https://www.peru.travel/es/atractivos/mirador-de-yanahuara",
+          "Peru Travel: Mirador de Yanahuara"
+        ],
+        [
+          "https://mundoalpaca.com.pe/mundoalpaca-arequipa",
+          "Mundo Alpaca: Arequipa"
+        ],
+        [
+          "https://www.peru.travel/attractions/colca-canyon",
+          "Peru Travel: Colca Canyon"
+        ]
+      ],
+      "width": 675,
+      "height": 900
+    },
+    {
+      "slug": "huacachina-paracas-itinerary",
+      "place": "Huacachina & Paracas",
+      "country": "PE",
+      "countryName": "Peru",
+      "title": "Huacachina and Paracas: dunes, sandboarding and the Pacific coast",
+      "seoTitle": "Huacachina & Paracas: My Desert-Coast Route",
+      "description": "Plan a Huacachina and Paracas trip from Lima using my experience: Ica transfers, an oasis stay, buggy riding, sandboarding and the national reserve.",
+      "photo": "/assets/guide-photos/huacachina-paracas.webp",
+      "alt": "Standing on the Huacachina dunes at sunset after sandboarding.",
+      "caption": "The quieter part of our buggy and sandboarding afternoon: sunset over the dunes.",
+      "intro": "This trip took us from Lima to an oasis between enormous dunes, then out to a desert coast beside the Pacific. Huacachina and Paracas looked completely different despite both involving a lot of sand. Here is how the stops fitted together for us, including a booking mistake I would happily help someone else avoid.",
+      "quick": "Our order was Lima → Ica → Huacachina → Paracas/Pisco → Lima. We stayed overnight rather than squeezing the whole loop into one day. The sandboarding afternoon and the reserve excursion were separate outings.",
+      "activities": [
+        [
+          "Arrive through Ica and settle beside the oasis",
+          "We travelled from Lima to Ica with Cruz del Sur, then continued by taxi to Huacachina. Seeing the lagoon, palms and small buildings surrounded by dunes was a lovely arrival after the journey. We kept that first day simple: settling into the hostel, finding food and enjoying the evening instead of immediately adding a tour."
+        ],
+        [
+          "Try a buggy and sandboarding outing",
+          "My first sandboarding attempt was not elegant, but it was memorable. We went out in a group buggy, stopped at several slopes and were collected below them. I would have appreciated more explanation before the first descent. If you are a beginner too, ask about instruction, riding position, equipment and the option to skip a slope before agreeing to the outing."
+        ],
+        [
+          "Stay for the changing light over the dunes",
+          "Our afternoon finished with sunset photographs, a small campfire and a marshmallow before the buggy journey back. I liked that slower ending after the noise and nervous moments on the slopes. That was our operator's particular experience, not a list of inclusions to expect from every Huacachina booking."
+        ],
+        [
+          "See where the desert meets the sea at Paracas",
+          "Our separate reserve outing involved driving buggies ourselves, with stops at coastal viewpoints, beaches and rock formations. It was a different experience from the large group buggy in Huacachina. We were there for the scenery and another sunset; my account is not a review of a Ballestas Islands boat tour."
+        ],
+        [
+          "Choose your overnight address carefully",
+          "We thought our next apartment was in Paracas, but it was actually in Pisco. That added more car journeys than we had expected. The listing's exact location mattered more than the destination name we had in mind. In Huacachina, having working air conditioning at our hostel also felt like a very welcome part of the stay."
+        ]
+      ],
+      "planning": "Use this as a sequence of places rather than a fixed bus timetable. Check today's connections, the Ica-to-oasis transfer, the accommodation map pin and the actual route of each excursion. Paracas National Reserve is a protected area, so follow the visitor rules and authorised routes. I would leave some slack between activities: packing up, changing accommodation and sorting transport took time even when the distances looked manageable on a map.",
+      "questions": [
+        [
+          "Is Huacachina the same place as Ica?",
+          "Huacachina was the oasis we visited after arriving in Ica. Our bus stopped in Ica and we needed another transfer to reach our accommodation by the dunes."
+        ],
+        [
+          "Did you take a Ballestas Islands cruise?",
+          "The published trip describes a land-based Paracas reserve outing, not a Ballestas cruise. Keep those activities separate when comparing tours and deciding what you want to book."
+        ]
+      ],
+      "stories": [
+        [
+          "/entry/entry-29b947fa0d4a42f0ad813a632c3b2b7c",
+          "The full Huacachina and Paracas story"
+        ]
+      ],
+      "sources": [
+        [
+          "https://www.cruzdelsur.com.pe/en/",
+          "Cruz del Sur: current bus services"
+        ],
+        [
+          "https://www.peru.travel/es/atractivos/area-de-conservacion-laguna-huacachina",
+          "Peru Travel: Huacachina"
+        ],
+        [
+          "https://visitaareasnaturales.sernanp.gob.pe/anps/reserva-nacional-de-paracas/",
+          "SERNANP: Paracas National Reserve visitor information"
+        ]
+      ],
+      "width": 1600,
+      "height": 1200
+    },
+    {
+      "slug": "things-to-do-in-iquitos",
+      "place": "Iquitos",
+      "country": "PE",
+      "countryName": "Peru",
+      "title": "Things to do in Iquitos before the slowboat to Colombia",
+      "seoTitle": "Things to Do in Iquitos Before the Slowboat",
+      "description": "My Iquitos city stops before travelling to Leticia: Bellavista Nanay, Belén Market, Plaza de Armas, local food and lessons about cash and boat departures.",
+      "photo": "/assets/fact-photos/iquitos-square.webp",
+      "alt": "An illuminated city sign and square in Iquitos at night.",
+      "caption": "An Iquitos evening from my own city photographs.",
+      "intro": "Iquitos was more than somewhere to wait for a boat. I arrived by air, moved around by mototaxi and spent a few days exploring before taking the slowboat towards Santa Rosa and Leticia. Markets, a square after dark and the river at the edge of daily life made this a very different stop from Lima or Cusco.",
+      "quick": "Keep a city stay separate from a jungle-lodge itinerary. My own stops were Bellavista Nanay, a short visit to Belén and evenings near Plaza de Armas. Leave flexibility around a cargo-boat departure; our stated leaving time was not the whole story.",
+      "activities": [
+        [
+          "See Bellavista Nanay and its river setting",
+          "I went to Bellavista Nanay in Punchana for a look around the food stalls and the water. There were large fish, unfamiliar fruit and little trays of larvae that appeared to be suri. I chose chicken rather than trying those that day. It was a good reminder that a market visit can be interesting without needing to taste everything or turn somebody's lunch into a spectacle."
+        ],
+        [
+          "Take a considered look around Belén Market",
+          "On my last day I visited Belén for about half an hour. Fruit, fish, vegetables, spices and the strength of the smells made an impression. My driver advised me to stay uphill. Belén is a working neighbourhood beside a river, not a staged attraction, so get current local guidance about the area and the conditions before deciding where to go."
+        ],
+        [
+          "Spend an evening around Plaza de Armas",
+          "I went out near the square on both my Iquitos nights. The Casa de Fierro, facing Plaza de Armas, connects the city scene with the rubber-boom era. Seeing the streets after dark was part of my own stay, although the energy could change quickly. Decide on transport and your return to accommodation rather than assuming every evening will feel the same."
+        ],
+        [
+          "Make room for an ordinary local meal",
+          "A plate of arroz chaufa was one of my memorable meals: far more chicken fried rice than I could finish. It belongs to Peru's Chinese-Peruvian chifa tradition. That meal, the guesthouse welcome and the little journeys between places mattered as much to me as any individual sight. My story includes what I paid then, not a promise of today's menu prices."
+        ],
+        [
+          "Prepare for the river journey without rushing the city",
+          "I carried my bags to the port, discovered the departure would be later and carried them back again. Fortunately, the guesthouse let me leave them while I went out. For the slowboat I brought my own hammock. Read the separate journey account before copying the plan: it explains the cargo-boat stay and the smaller river crossing after Santa Rosa."
+        ]
+      ],
+      "planning": "Get the cash you expect to need before heading to the markets, and keep enough mobile data for the errands and transport you are arranging. I managed to run short of both during one outing. Confirm the right boat and port locally, keep onward plans flexible and check current border requirements through official channels if continuing to Colombia. The city experiences here do not stand in for a jungle tour, an animal-rescue visit or a border-crossing instruction sheet.",
+      "questions": [
+        [
+          "Can I drive to Iquitos from Lima?",
+          "Iquitos has roads locally, including the route towards Nauta, but it is not connected to Lima by a through-road route. I flew in and left by river. Plan the actual arrival connection rather than a normal intercity road transfer."
+        ],
+        [
+          "How long did your slowboat take?",
+          "My published account describes three days in a hammock before the smaller crossing towards Leticia. Cargo departures and journey times can vary, so I would not build a tight flight connection around that single experience."
+        ]
+      ],
+      "stories": [
+        [
+          "/entry/entry-e3e5a40007f046efbec688366bbc54e3",
+          "My Iquitos city story"
+        ],
+        [
+          "/entry/entry-82f6f0522a8a40598d50595d1e490627",
+          "Iquitos to Leticia by slowboat"
+        ],
+        [
+          "/entry/entry-32037312c7ec4b5eb2610e84d1123dbb",
+          "My Iquitos cash lesson"
+        ]
+      ],
+      "sources": [
+        [
+          "https://consultasenlinea.mincetur.gob.pe/fichaInventario/index.aspx?cod_Ficha=152",
+          "MINCETUR: Belén"
+        ],
+        [
+          "https://consultasenlinea.mincetur.gob.pe/fichaInventario/index.aspx?cod_Ficha=290",
+          "MINCETUR: Casa de Fierro"
+        ],
+        [
+          "https://consultasenlinea.mincetur.gob.pe/fichaInventario/index.aspx?cod_Ficha=5035",
+          "MINCETUR: Bellavista Nanay river connections"
+        ]
+      ],
+      "width": 1200,
+      "height": 1600
+    },
+    {
+      "slug": "things-to-do-in-cartagena",
+      "place": "Cartagena",
+      "country": "CO",
+      "countryName": "Colombia",
+      "title": "Things to do in Cartagena, Colombia: old walls and Caribbean evenings",
+      "seoTitle": "Things to Do in Cartagena, Colombia",
+      "description": "My Cartagena picks: the walled city, Getsemaní, Plaza de la Trinidad, Parque Centenario and Castillo San Felipe, with honest advice from my stay.",
+      "photo": "/assets/cartagena/cartagena-colonial-street.webp",
+      "alt": "Colourful colonial buildings along a street in Cartagena, Colombia.",
+      "caption": "One of the Cartagena streets I kept stopping to photograph.",
+      "intro": "Cartagena gave me colourful streets, lively evenings and a completely different setting after the Amazon. Most of our time centred on the historic city and Getsemaní, with a small park and a large fortress adding two very different outings. These are my city picks; they do not assume you also booked an island cruise or beach excursion.",
+      "quick": "Group the historic streets, Parque Centenario and Getsemaní together. Give Castillo San Felipe its own outing, and leave space for heat, meals and a quieter afternoon. In my own story I also explain why our longer stay felt more than I needed.",
+      "activities": [
+        [
+          "Wander through the historic streets and squares",
+          "Cartagena often felt like an open-air museum to me, with doors, colourful buildings and little squares worth pausing over. I enjoyed discovering the details between places instead of only moving from one landmark to the next. The UNESCO-listed heritage covers the port, fortifications and monuments, which is useful context for seeing why the city and its defences belong together."
+        ],
+        [
+          "Spend an evening around Plaza de la Trinidad",
+          "This square in Getsemaní became one of our regular meeting points. Street performers, food carts and people out for the evening gave it a lively atmosphere. We generally arrived late before moving on elsewhere; someone wanting a calmer look at the neighbourhood may prefer a different rhythm. The square is outside the inner walled centre, so use Getsemaní when looking for it on a map."
+        ],
+        [
+          "Look into the canopy at Parque Centenario",
+          "We found monkeys, sloths and birds in this small park between the centre and Getsemaní. It was a surprising pause in the city, not a guaranteed wildlife show. Watch quietly and from a distance: the animals are not props for touching, feeding or close-up photographs. Even a short walk between other stops can leave room for simply looking up."
+        ],
+        [
+          "Visit Castillo San Felipe de Barajas",
+          "The fortress was a very different setting from our nights around the squares. I enjoyed the scale of the defences and the views across Cartagena; the opening film in my full story comes from there. Check the operator's current admission and visitor information rather than relying on an old ticket price, and leave enough time to explore the setting instead of treating it only as a panorama stop."
+        ],
+        [
+          "Follow a local food recommendation",
+          "The tattoo studio recommended Restaurante Espíritu Santo, where I had a generous lunch. That is one meal I enjoyed on this stay, not a ranking of Cartagena's restaurants. I liked how a conversation about something entirely different led to a place to eat. Check the current address and hours before following a restaurant recommendation from an older travel story."
+        ]
+      ],
+      "planning": "Choose accommodation by its actual location as well as the destination label, and check the room features that matter to you. Working air conditioning made a real difference for our group. Cartagena's centre was lively, with persistent selling and some uncomfortable encounters described in my story; use current local guidance and an arrival/return transport plan. Leave the evening open enough to step away when an atmosphere does not suit you. My stay was city-focused, so allow separate research and time if you want the islands.",
+      "questions": [
+        [
+          "Is Getsemaní inside Cartagena's walled centre?",
+          "Plaza de la Trinidad is in Getsemaní, outside the inner walled centre. We spent time in both areas, but they should not be treated as the same square or neighbourhood when planning accommodation and walks."
+        ],
+        [
+          "Did you visit the Rosario Islands?",
+          "The Cartagena story behind this guide focuses on the city, Getsemaní, the park and the fortress. It does not provide a personal review of a Rosario Islands tour."
+        ]
+      ],
+      "stories": [
+        [
+          "/entry/entry-390d12af111446528517a44aed887166",
+          "My full Cartagena story and photographs"
+        ]
+      ],
+      "sources": [
+        [
+          "https://whc.unesco.org/en/list/285/",
+          "UNESCO: Port, Fortresses and Group of Monuments, Cartagena"
+        ],
+        [
+          "https://fortificacionescartagena.com.co/",
+          "Fortificaciones Cartagena: current fortress visitor information"
+        ]
+      ],
+      "width": 1440,
+      "height": 1920
+    },
+    {
+      "slug": "things-to-do-in-curacao",
+      "place": "Curaçao",
+      "country": "CW",
+      "countryName": "Curaçao",
+      "title": "Things to do in Curaçao: beaches, Willemstad and one sweaty climb",
+      "seoTitle": "Things to Do in Curaçao: My Island Picks",
+      "description": "My Curaçao activities after an eight-night visit: Willemstad and Otrobanda, Plasa Bieu, Porto Mari, Cas Abao and Christoffel Mountain.",
+      "photo": "/assets/optimized/atlas/curacao-beach.webp",
+      "alt": "Clear blue water beside the coast of Curaçao, photographed on my travels.",
+      "caption": "Curaçao, from my own travel photographs.",
+      "intro": "Curaçao was a mix of beach days, family visits, local food and nights that kept changing plans. I had eight nights on this visit, which let me combine slow afternoons with Willemstad and a climb that was considerably sweatier than I expected. Here are the places I would use to build a varied island stay from my own experience.",
+      "quick": "Combine a Willemstad day with local food and Otrobanda's streets. Choose a beach outing on a different day. Keep the Christoffel climb as a distinct activity, with its own preparation and current park conditions, rather than an easy extra after lunch.",
+      "activities": [
+        [
+          "Eat at Plasa Bieu in Willemstad",
+          "Our lunch was stobá di kabritu, a slow-cooked goat stew, at the old market food court also called Marshe Bieu. It was a good introduction to another side of the island beyond beach bars. The tourist board describes the market and Krioyo food tradition, which gives some background to the dishes you will see rather than turning one meal into a complete island food guide."
+        ],
+        [
+          "Walk around Willemstad and Otrobanda",
+          "We spent time around the centre and the painted streets of Otrobanda. Murals and colourful facades kept making me stop for photographs. Willemstad's UNESCO heritage is broader than its famous waterfront, so give the neighbourhoods time as places in their own right rather than only looking for one postcard view."
+        ],
+        [
+          "Spend a beach afternoon at Porto Mari",
+          "I enjoyed the clear water and relaxed time at Playa Porto Mari. Pigs were wandering around during our visit, but I would not make an animal encounter the purpose of going or expect a particular number to appear. Give them space and keep food and bags secure. Check today's beach access arrangements before driving out."
+        ],
+        [
+          "Keep Cas Abao for a slower day",
+          "We took supplies, filled a cooler and spent several hours swimming and relaxing at Cas Abao. After busy evenings, doing very little beside the water was a welcome part of the trip. Managed beaches have their own facilities and access rules; compare those with what you actually want from a beach day."
+        ],
+        [
+          "Plan the Christoffel Mountain climb properly",
+          "I underestimated this climb before leaving the apartment. The view was worth it, but the effort and heat were very real. The mountain rises to 372 metres, and the park's current hiking conditions, start restrictions and guidance are more useful for planning than my old walking time. Read those before setting out and decide whether the climb fits your ability and conditions."
+        ],
+        [
+          "Choose one evening by the beach",
+          "Mambo Beach, Jan Thiel and Cabana were part of our changing evening plans, and I enjoyed a fish dinner at De Visserij too. Those are personal stops rather than a promise of a particular event or party schedule. I would pick the atmosphere you want and check what is happening during your own dates."
+        ]
+      ],
+      "planning": "A rental car was part of how we got around on this visit. That does not make every beach or hike an easy add-on to the same day: group nearby stops, check current opening/access rules and leave room for slower island time. The story's accommodation and festival details belong to our 2026 visit. For something date-sensitive, follow the current operator information rather than assuming the exact event or price repeats.",
+      "questions": [
+        [
+          "Is Curaçao only a beach destination?",
+          "Not in my experience. Willemstad, Otrobanda, local food and the Christoffel climb gave us very different days alongside swimming, family visits and evenings out."
+        ],
+        [
+          "Would you treat Christoffel as an easy short walk?",
+          "No. I went in more confidently than I should have and found it very sweaty. Use the park's current guidance, the conditions and your own ability when deciding how to approach it."
+        ]
+      ],
+      "stories": [
+        [
+          "/entry/entry-949ccca4d79948739645d2539a0fd611",
+          "My eight-night Curaçao story"
+        ],
+        [
+          "/entry/entry-b3ad9f58ab03439fad94e4bba61d58fc",
+          "The Christoffel Mountain Field Note"
+        ]
+      ],
+      "sources": [
+        [
+          "https://www.curacao.com/en/activity/marsche-bieuw",
+          "Curaçao Tourist Board: Marshe Bieuw"
+        ],
+        [
+          "https://www.christoffelpark.org/",
+          "Christoffel Park: current visitor and hiking information"
+        ],
+        [
+          "https://casabaobeach.com/",
+          "Cas Abao Beach visitor information"
+        ]
+      ],
+      "width": 1280,
+      "height": 720
+    },
+    {
+      "slug": "things-to-do-in-bangkok",
+      "place": "Bangkok",
+      "country": "TH",
+      "countryName": "Thailand",
+      "title": "Things to do in Bangkok: follow the food, then change the viewpoint",
+      "seoTitle": "Things to Do in Bangkok: My First-Hand Picks",
+      "description": "Bangkok ideas from my exchange and solo return: Chinatown food, Wat Arun after dark, MahaNakhon and a separate Ancient City outing in Samut Prakan.",
+      "photo": "/assets/optimized/bangkok-chinatown.webp",
+      "alt": "Busy signs and street activity in Bangkok's Chinatown.",
+      "caption": "Chinatown was a place I returned to during my Thailand journeys.",
+      "intro": "Bangkok was both a regular change of scene during my exchange in Nonthaburi and a familiar landing place on my first solo Thailand trip. What stayed with me was the variety: food stalls, temple visits, the city from above and evenings that could feel completely different depending on where I went. These picks draw on those two journeys.",
+      "quick": "Keep a central-city food and sightseeing day separate from Ancient City in Samut Prakan. Give yourself a gentle arrival if you have come off a long flight, and allow time for moving between areas rather than filling every gap on the map.",
+      "activities": [
+        [
+          "Head to Chinatown with time to browse",
+          "The colour, food stalls and street activity made Chinatown a highlight during my exchange, and I returned for food on the solo trip too. I enjoyed familiar dishes as well as some unusual bites. Leave room to choose what actually appeals to you; a food outing need not become a challenge to eat something only because it looks unusual in a photograph."
+        ],
+        [
+          "See Wat Arun's riverside setting",
+          "Wat Arun glowing beside the river after dark gave Bangkok a different mood from the traffic and busy daytime streets. Seeing it lit from the riverside is not the same as entering the temple complex at night. If an interior visit is part of your plan, check the temple's current visitor hours separately."
+        ],
+        [
+          "Change scale at MahaNakhon",
+          "One of my September entries took me from temples to the view from MahaNakhon. It was a useful contrast: street-level details first, then the city as a much larger landscape. Check the operator's current admission, weather arrangements and what the ticket includes before building your day around the viewpoint."
+        ],
+        [
+          "Give Ancient City a separate outing",
+          "I explored this large open-air museum by golf cart during my exchange. Ancient City is in Samut Prakan, outside central Bangkok, so it belongs to a different outing from a casual Chinatown walk. The Tourism Authority of Thailand explains that its buildings and exhibits represent architecture from different regions; they are not all ancient monuments standing in their original locations."
+        ],
+        [
+          "Let the social side happen at its own pace",
+          "On the solo trip, several meetings with friends in Bangkok happened by chance. A later hostel stay gave me another kind of day before I travelled north. I liked having plans without making every evening a fixed group activity. A meal, a conversation and a little room to recover were useful parts of the journey too."
+        ]
+      ],
+      "planning": "My Bangkok experiences came from different visits, not one tightly timed day. Choose a base that works for your arrival and the areas you want to explore, then compare current transport connections. The exchange journal's food prices describe what I paid then; this guide does not turn them into a current budget promise. For viewpoints and temple interiors, check the relevant operator's visitor information before committing to a time slot.",
+      "questions": [
+        [
+          "Is Ancient City in central Bangkok?",
+          "No. The outing I describe is to Ancient City in Samut Prakan. It needs its own transport plan, rather than being treated as another stop on a short walk through the central neighbourhoods."
+        ],
+        [
+          "Was Bangkok your first time travelling alone?",
+          "My later Thailand route was my first solo trip, after an earlier exchange. Familiar places and friends helped me settle in, so that experience is different from arriving in the country for the first time."
+        ]
+      ],
+      "stories": [
+        [
+          "/thailand",
+          "My three-month Thailand exchange"
+        ],
+        [
+          "/thailand-solo#solo-bangkok",
+          "Bangkok on my first solo trip"
+        ]
+      ],
+      "sources": [
+        [
+          "https://www.tourismthailand.org/Articles/the-adventure-through-bangkok-s-chinatown",
+          "Tourism Authority of Thailand: Chinatown"
+        ],
+        [
+          "https://www.tourismthailand.org/Attraction/ancient-city",
+          "Tourism Authority of Thailand: Ancient City"
+        ]
+      ],
+      "width": 1080,
+      "height": 1920
+    },
+    {
+      "slug": "things-to-do-in-chiang-rai",
+      "place": "Chiang Rai",
+      "country": "TH",
+      "countryName": "Thailand",
+      "title": "Things to do in Chiang Rai: temples, a clock tower and an easy evening",
+      "seoTitle": "Things to Do in Chiang Rai: My Solo Stop",
+      "description": "My Chiang Rai solo-travel stop: Wat Rong Khun, Wat Rong Suea Ten, the Clock Tower and the Night Bazaar, with room for conversations along the way.",
+      "photo": "/assets/optimized/thailand-monks-temple.webp",
+      "alt": "Monks and visitors gathered before a Buddha image during my Thailand journey.",
+      "caption": "A temple moment from my solo Thailand photo notebook; the Chiang Rai stops are described below.",
+      "intro": "A small favour at the airport became the start of a travel friendship in Chiang Rai. I met the same French traveller again while visiting temples, and we ended up sharing food and an evening at the Night Bazaar. The sights mattered, but the freedom to stop and talk was just as much a part of this city visit.",
+      "quick": "My main stops were the White Temple, the Blue Temple, the Clock Tower and the Night Bazaar. Check the locations and transport between them: this is a set of places from my stay, not four attractions all on one short walking circuit.",
+      "activities": [
+        [
+          "Visit Wat Rong Khun, the White Temple",
+          "Wat Rong Khun was one of the places I explored during my Chiang Rai stop, and where I crossed paths again with the traveller from the airport. Give the visit time in its own right, rather than only taking a photograph and moving on. Check current visitor arrangements, appropriate dress and any restrictions on photography before entering."
+        ],
+        [
+          "See Wat Rong Suea Ten, the Blue Temple",
+          "The Blue Temple gave our day another temple setting, and we ate nearby afterwards. I enjoyed the way a simple sightseeing plan could turn into lunch and a conversation. Compare its location with your other stops so you are not assuming a city-centre walking distance that the map does not support."
+        ],
+        [
+          "Pause by Chiang Rai's Clock Tower",
+          "We also spent time around the golden Clock Tower. It works as a city landmark between other plans, rather than an excursion needing the whole day. The tourism authority's listing explains its design and lighting; check that current information if a timed display is what you want to see instead of relying on a showtime copied between travel blogs."
+        ],
+        [
+          "Keep the Night Bazaar evening simple",
+          "We met again at the Chiang Rai Night Bazaar for food, a beer and a game of pool. It was a relaxed way to spend the evening after the temple visits. My memory is of an easy social stop, not a checklist of specific stalls that I can promise will still be in the same places when you arrive."
+        ],
+        [
+          "Leave a little space between the famous places",
+          "The most personal part of Chiang Rai was not an extra landmark. It was recognising someone I had helped, exchanging contacts and saying yes to spending time together. That is why I would leave some room around sightseeing plans: a solo trip can still be social without committing to a large group tour every day."
+        ]
+      ],
+      "planning": "Chiang Rai and Chiang Mai were separate stops on my eight-day route. If you want both, plan a transfer between them instead of treating the names as interchangeable. For Chiang Rai itself, group the visits around actual locations, check opening information and choose transport that suits the day. My story records how it worked for me, not a claim that an eight-day, multi-stop route is the right pace for everyone's first visit to Thailand.",
+      "questions": [
+        [
+          "Did you visit Chiang Rai or Chiang Mai?",
+          "Both, on different parts of the solo route. This guide covers the Chiang Rai temples and evening stops. My Chiang Mai experience has its own guide."
+        ],
+        [
+          "Is it easy to meet people while travelling alone?",
+          "One friendship on my trip began with helping someone at an airport and meeting him again by chance. That is my experience rather than a guarantee, but leaving space for a conversation made a real difference."
+        ]
+      ],
+      "stories": [
+        [
+          "/thailand-solo#solo-chiang-rai",
+          "The Chiang Rai chapter of my solo trip"
+        ]
+      ],
+      "sources": [
+        [
+          "https://www.tourismthailand.org/Attraction/chalermphrakiat-clock-tower",
+          "Tourism Authority of Thailand: Chiang Rai Clock Tower"
+        ]
+      ],
+      "width": 1050,
+      "height": 1400
+    },
+    {
+      "slug": "things-to-do-in-chiang-mai",
+      "place": "Chiang Mai",
+      "country": "TH",
+      "countryName": "Thailand",
+      "title": "Things to do in Chiang Mai: temples and time to follow my own pace",
+      "seoTitle": "Things to Do in Chiang Mai: Temples & Solo Time",
+      "description": "My Chiang Mai temple stops on a solo Thailand trip: Wat Phra Singh, Wat Chedi Luang and Doi Suthep, plus the practical choices behind the visit.",
+      "photo": "/assets/optimized/thailand-banner-temple.webp",
+      "alt": "Dainyel walking beside ornate temple architecture during a Thailand journey.",
+      "caption": "From my Thailand photo notebook. The Chiang Mai route draws on my published solo-travel chapter.",
+      "intro": "Chiang Mai was the last stop of my first solo Thailand journey before I flew to meet friends in the Philippines. I stayed at Mad Monkey, but I was interested in finding my own rhythm rather than joining every group plan. Temples, getting out during the day and small encounters became the thread through that part of the trip.",
+      "quick": "Begin with the city temple visits that interest you most, then plan Doi Suthep as a separate journey into the hills. Leave time for transport and a quieter meal between outings. My short stay was one part of a longer Thailand route.",
+      "activities": [
+        [
+          "Make time for Wat Phra Singh",
+          "Wat Phra Singh was one of the temples I visited while exploring from my Chiang Mai base. I liked being able to set my own pace instead of needing to keep up with a group at every stop. It is a place of worship as well as somewhere travellers visit, so follow the site's dress, behaviour and photography guidance."
+        ],
+        [
+          "Visit Wat Chedi Luang on a city outing",
+          "Wat Chedi Luang was another of my Chiang Mai stops. I would choose the temples you actually want to spend time at rather than collect as many names as possible in one day. Giving each visit room makes more sense than assuming that every temple stop will feel identical or require the same amount of time."
+        ],
+        [
+          "Plan the journey to Wat Phra That Doi Suthep",
+          "Doi Suthep took me out of the central-city setting for another temple visit. The tourism authority describes the hilltop location and its views over Chiang Mai. Plan the transport as part of the outing, and check current visitor arrangements rather than using a remembered fare or opening time from my trip."
+        ],
+        [
+          "Use your accommodation as a base, not a whole itinerary",
+          "I stayed at a social hostel, yet still spent much of the day exploring independently. I also met the French traveller from Chiang Rai again for drinks and pool. Staying somewhere lively does not mean every activity has to become a hostel group plan; choose the mix that makes the trip enjoyable for you."
+        ],
+        [
+          "Leave room for local conversations",
+          "A conversation with a caretaker became one of the most memorable personal encounters of my stay, including an invitation for food. The full story explains that day. I would keep that memory separate from booking advice: a special welcome on one visit does not establish an operator's current animal-welfare standards or guarantee the same experience for another visitor."
+        ]
+      ],
+      "planning": "I used a rented scooter on the trip, which describes how I travelled then rather than an automatic recommendation for everyone. Choose transport according to your ability, the conditions, the vehicle requirements and your insurance, and check the relevant official guidance if riding is part of your plan. You can enjoy the temple visits without trying to reproduce every detail of my route. I would make the last day flexible enough to deal comfortably with an onward flight.",
+      "questions": [
+        [
+          "Which Chiang Mai temples did you actually visit?",
+          "My published solo chapter records Wat Phra Singh, Wat Chedi Luang and Wat Phra That Doi Suthep. Those are the temple stops behind this guide."
+        ],
+        [
+          "Do I have to rent a scooter to copy these visits?",
+          "No. A scooter was my transport choice on that journey. Arrange a suitable local transport option and check the route and current visitor information for each place rather than treating my choice as a requirement."
+        ]
+      ],
+      "stories": [
+        [
+          "/thailand-solo#solo-chiang-mai",
+          "My Chiang Mai solo-travel chapter"
+        ]
+      ],
+      "sources": [
+        [
+          "https://www.tourismthailand.org/Attraction/wat-phra-that-doi-suthep",
+          "Tourism Authority of Thailand: Doi Suthep"
+        ],
+        [
+          "https://www.tourismthailand.org/Articles/a-vivid-night-out-in-chiang-mai",
+          "Tourism Authority of Thailand: Chiang Mai's old quarter"
+        ]
+      ],
+      "width": 1013,
+      "height": 1800
+    },
+    {
+      "slug": "things-to-do-in-khao-sok",
+      "place": "Khao Sok",
+      "country": "TH",
+      "countryName": "Thailand",
+      "title": "Things to do in Khao Sok: a lake stay and room to breathe",
+      "seoTitle": "Things to Do in Khao Sok: Lake & Jungle",
+      "description": "My four-day Khao Sok experience: a lake overnight, kayaking, sunrise, jungle walks and waterfalls, with the village and lake parts kept distinct.",
+      "photo": "/assets/optimized/responsive/khao-sok-lake-1280.webp",
+      "alt": "Boats on a lake beneath the forested limestone hills around Khao Sok.",
+      "caption": "The lake was a different pace from the cities on my Thailand exchange.",
+      "intro": "After Bangkok's energy, Khao Sok was the part of Thailand that slowed everything down. My four days included river tubing, jungle time and an overnight lake stay. For roughly half of that visit I had no internet, and being present with the people and landscape turned out to be one of my favourite parts.",
+      "quick": "My visit had both a jungle-side stay and a separate boat journey to an overnight lake stay. Check which part an accommodation or tour actually covers before booking. A photograph of floating lodges does not tell you where all four days will be spent.",
+      "activities": [
+        [
+          "Take the boat journey out onto the lake",
+          "Moving between forested hills by boat was a big change of scene from the rest of my exchange. It was not simply a transfer I wanted to get through quickly. My notes describe going out to stay overnight, which gave the journey a different rhythm from a brief day visit followed by an immediate return."
+        ],
+        [
+          "Stay overnight for a slower lake experience",
+          "The floating-lodge setting gave us time beside the water, with no need to move straight on to another city. That is the part of Khao Sok I picture when I think about the trip. Check the operator's actual accommodation, facilities, transfers and inclusions: the view in one traveller's photograph does not mean every lake package is the same."
+        ],
+        [
+          "Go kayaking when conditions and the operator allow",
+          "Kayaking was one of the activities during our lake stay. Being closer to the water gave me another way to take in the scenery after the boat journey. Follow the local arrangements and guidance on the day, and ask what equipment and supervision are included before choosing an outing."
+        ],
+        [
+          "Leave time for sunrise on the water",
+          "We got up early for sunrise during the lake part of the visit. After busy weeks and city evenings, that quieter start was exactly what I needed. Weather and light are part of the experience rather than something a booking can guarantee, so I would not judge the whole stay by whether one morning produces a perfect photograph."
+        ],
+        [
+          "Give the jungle walks their own attention",
+          "Our trip also included tubing, a jungle walk on the first evening, waterfalls and a longer morning hike after returning from the lake. These belonged to different parts of the four days. Ask for the precise walking route, demands and current access conditions instead of assuming every package with 'jungle' in the name contains the same activities."
+        ]
+      ],
+      "planning": "I travelled via Phuket before and after the Khao Sok section, then continued towards Phi Phi. That is my route, not a claim that it is the best connection from every starting point. Confirm your actual pickup, the place you sleep each night and the journey back before booking onward transport. Download the details you need in advance: I enjoyed being disconnected, but having the booking information available without a signal is a very different matter from needing a constant internet connection.",
+      "questions": [
+        [
+          "Was your Khao Sok visit just a lake day trip?",
+          "No. My exchange notes describe four days with jungle stays and a separate overnight on the lake. Those parts should be distinguished when comparing accommodation and excursion descriptions."
+        ],
+        [
+          "Did having little internet spoil the stay?",
+          "For me it did the opposite. Around half of the visit was without internet, and I enjoyed the break from notifications. That is my own experience, so plan ahead if you need connectivity for work or onward travel."
+        ]
+      ],
+      "stories": [
+        [
+          "/thailand",
+          "The Khao Sok part of my exchange journal"
+        ],
+        [
+          "/note-room-to-breathe",
+          "Room to breathe: the Field Note"
+        ]
+      ],
+      "sources": [
+        [
+          "https://www.tourismthailand.org/Attraction/khao-sok-national-park",
+          "Tourism Authority of Thailand: Khao Sok National Park"
+        ]
+      ],
+      "width": 1280,
+      "height": 721
+    },
+    {
+      "slug": "things-to-do-in-bali",
+      "place": "Bali",
+      "country": "ID",
+      "countryName": "Indonesia",
+      "title": "Things to do in Bali: my honest picks after three months",
+      "seoTitle": "Things to Do in Bali: My Honest Experience",
+      "description": "Bali ideas from my three-month stay: Tegallalang, Mount Batur, Ubud, Alas Kedaton and nearby islands, with honest thoughts about crowds and travel time.",
+      "photo": "/assets/optimized/bali-island-cliffs.webp",
+      "alt": "Cliffs and bright blue water on Nusa Penida, an island off Bali.",
+      "caption": "Nusa Penida, on one of our trips away from the main island of Bali.",
+      "intro": "Bali gave me good friends, a local hangout I returned to almost daily and memorable trips into the surrounding islands. It also gave me traffic and crowds that changed how I felt about a longer stay. My useful starting point is that mix: the places I enjoyed, the practical friction and the fact that the nearby islands are separate journeys.",
+      "quick": "Choose a small number of areas rather than moving across the island repeatedly. Keep the Ubud and Tegallalang outings distinct from a Mount Batur plan or an island transfer. My photographs of Nusa Penida do not describe a beach beside my Denpasar accommodation.",
+      "activities": [
+        [
+          "See the rice-terrace landscape at Tegallalang",
+          "Tegallalang was one of the places I visited while based on Bali. It made a very different outing from the beach clubs and the streets near where I lived. I would make time to look at the landscape itself, check the visitor areas on arrival and avoid assuming that every advertised photo activity is part of the same experience."
+        ],
+        [
+          "Consider Mount Batur as a separate activity",
+          "Hiking Mount Batur was another part of my stay. It should have its own plan, with current access conditions and an operator or arrangement that fits the outing you intend to do. My brief mention in the journal is proof of my visit, not a detailed review of every sunrise-hike package sold on the island."
+        ],
+        [
+          "Visit the forest settings thoughtfully",
+          "I visited Ubud Monkey Forest and filmed the large fruit bats at Alas Kedaton. Those were different wildlife stops. Keep space between yourself and animals, follow the site's current guidance and do not seek handling or feeding for a photograph. The film in my story shows what I saw, rather than a promise of a particular encounter on another visit."
+        ],
+        [
+          "Leave room for a familiar local café",
+          "Warunk WOW, close to my hotel, became my favourite regular stop: somewhere for coffee or lunch and later music and familiar faces. The reason I loved it was the people, not a claim that every traveller needs the same night out. Check current opening information if you want to visit, or leave time to find a place that becomes your own routine."
+        ],
+        [
+          "Plan a real side trip to the nearby islands",
+          "Our trips included Nusa Lembongan, Nusa Ceningan, Nusa Penida, Lombok and the Gilis. Some of the coastlines I loved most were there, rather than on Bali itself. They need their own transfers and time. In particular, Lombok and the Gili Islands should not be presented as places you are already visiting just because your accommodation is on Bali."
+        ]
+      ],
+      "planning": "Traffic, crowding and pollution in the areas I experienced were real drawbacks for me. I would group nearby activities and be careful about planning a day from distance alone: short-looking journeys could take much longer than I expected. My guide keeps those impressions alongside the good memories instead of promising an empty-island version of Bali. If you want a beach or island-focused trip, compare the actual place you intend to stay with the photographs that made you want to go.",
+      "questions": [
+        [
+          "Would you return to Bali for another long stay?",
+          "My published story is honest about having some regret over a three-month stay because of crowds, traffic and pollution. I value the people and experiences I had, but that does not make a long stay my automatic recommendation."
+        ],
+        [
+          "Are the Gili Islands part of Bali?",
+          "No. They were a separate trip during our time in the region, as were Lombok and our outings to the Nusa islands. Give each transfer its own place in the plan rather than treating all of those photographs as one Bali neighbourhood."
+        ]
+      ],
+      "stories": [
+        [
+          "/bali",
+          "My complete Bali exchange story"
+        ],
+        [
+          "/note-a-local-place-became-a-ritual",
+          "Why Warunk WOW became a ritual"
+        ]
+      ],
+      "sources": [
+        [
+          "https://www.indonesia.travel/gb/en/destination/bali-nusa-tenggara",
+          "Wonderful Indonesia: Bali & Nusa Tenggara"
+        ]
+      ],
+      "width": 1440,
+      "height": 1920
+    },
+    {
+      "slug": "things-to-do-in-el-nido",
+      "place": "El Nido",
+      "country": "PH",
+      "countryName": "Philippines",
+      "title": "Things to do in El Nido: Tour A, kayaking and a change of plans",
+      "seoTitle": "Things to Do in El Nido: Tour A & Kayaking",
+      "description": "El Nido activities I tried with friends: Tour A island hopping, kayaking, the zipline and canopy walk, plus the weather lesson that changed our plans.",
+      "photo": "/assets/optimized/responsive/philippines-2025-el-nido-lagoon-cliffs-1280.webp",
+      "alt": "Limestone cliffs rising above the water during my El Nido island outing.",
+      "caption": "The islands and water around El Nido, from our Philippines journey.",
+      "intro": "El Nido brought the kind of blue water I kept trying to photograph: a boat outing, time in a kayak and islands that looked different from every angle. It also brought the typhoon that changed our route. Both belong in a useful guide, because the activities we wanted to do and the ones possible on a particular day are not always the same thing.",
+      "quick": "Our main island-hopping outing was Tour A. The zipline and later canopy/climbing activities were separate experiences. Keep weather and local closures ahead of a fixed checklist, and leave breathing room before onward travel.",
+      "activities": [
+        [
+          "Choose an island-hopping route for what you want to see",
+          "We took Tour A and spent the day travelling between beautiful places, laughing together and enjoying the scenery. That is the specific trip behind my recommendation; I did not personally compare every El Nido lettered tour. Ask for the current stops, permits, environmental fees and inclusions rather than assuming every listing with the same letter is identical."
+        ],
+        [
+          "See the water from a kayak",
+          "Kayaking was one of my favourite changes of perspective during the island day. The boat made the cliffs seem enormous; in the kayak the water felt closer and the pace slowed down. Check whether a kayak, its cost and any access arrangements are included in the particular outing you are booking."
+        ],
+        [
+          "Try the El Nido Zipline if it suits you",
+          "We headed to the zipline quite early in our El Nido stay. Going with friends and seeing the sea and islands below made it a memorable shared activity. It was separate from the boat tour. Check current operation, conditions and participation requirements with the operator before building your day around it."
+        ],
+        [
+          "Look at the bay from the canopy route",
+          "When our broader travel plans changed, my best friend and I also tried a climbing activity, and the canopy walk and cloudy bay views became another part of the story. They gave me a different side of El Nido from the sunny boat photographs. That memory is not advice to continue an outdoor activity during a weather warning: current local closures and guidance come first."
+        ],
+        [
+          "Leave time between the outings",
+          "Evenings at Amigos and time back at our rented villa were part of our stay too. I enjoyed the mix of activities and being with friends instead of treating every free hour as another tour slot. For photographers, the same coast can feel very different from a boat, a kayak and a shore-side viewpoint; those changes of scale were what I kept coming back to."
+        ]
+      ],
+      "planning": "A typhoon left us unable to continue the original route from El Nido. Eventually we travelled by public bus to Puerto Princesa and flew to Manila. That is what happened on our trip, not a guaranteed backup connection or a current timetable. Check official weather information, transport operation and cancellation arrangements before fixing onward travel. My drone footage is a memory of the trip; flying your own camera needs separate checks of current permissions and local restrictions.",
+      "questions": [
+        [
+          "Which island-hopping tour did you take?",
+          "Tour A. My personal account includes kayaking and the island scenery on that outing, not a first-hand ranking of Tours A, B, C and D."
+        ],
+        [
+          "Can you promise the same route in bad weather?",
+          "No. Our own Philippines plans changed because of a typhoon. Follow current official weather information and local operating decisions rather than a fixed itinerary from a past visit."
+        ]
+      ],
+      "stories": [
+        [
+          "/philippines#el-nido",
+          "My Philippines story: El Nido and the islands"
+        ],
+        [
+          "/philippines",
+          "The complete Philippines route"
+        ]
+      ],
+      "sources": [
+        [
+          "https://bagong.pagasa.dost.gov.ph/tropical-cyclone-bulletin-iframe",
+          "PAGASA: current tropical-cyclone information"
+        ],
+        [
+          "https://elnido.gov.ph/",
+          "Municipality of El Nido"
+        ]
+      ],
+      "width": 1280,
+      "height": 1463
+    },
+    {
+      "slug": "things-to-do-in-tunisia",
+      "place": "Tunisia",
+      "country": "TN",
+      "countryName": "Tunisia",
+      "title": "Things to do in Tunisia: the places between Tunis and Djerba",
+      "seoTitle": "Things to Do in Tunisia: Tunis to Djerba",
+      "description": "My Tunisia route with a friend: Tunis Medina, Carthage, Sidi Bou Saïd, Sousse, Monastir, El Jem and Djerba, with lessons about planning the connections.",
+      "photo": "/assets/optimized/atlas/tunisia-rooftops.webp",
+      "alt": "Rooftops and a tower above a Tunisian city, photographed during my travels.",
+      "caption": "From my Tunisia photographs, on a trip with my best friend in January 2024.",
+      "intro": "My first trip to Africa was a January journey through Tunisia with my best friend. Cities, ruins, trains, shared transport and an island stay made it much more varied than a single resort holiday. These are the stops I would use as a starting point for planning, while keeping our rather busy old route separate from the time you may want to spend there now.",
+      "quick": "Think in sections: Tunis with Carthage and Sidi Bou Saïd; the Sousse/Monastir/El Jem part; then a separate journey towards Djerba. Our missed connection is a good reason to check actual transport and leave more slack than a line on a map suggests.",
+      "activities": [
+        [
+          "Wander through the Medina of Tunis",
+          "The old town was one of the highlights of our first days: narrow streets, shops and the feeling of finding a different corner each time we turned. UNESCO recognises the medina's historic urban fabric. I would give it room for wandering rather than only use it as a quick stop between museums and the next train."
+        ],
+        [
+          "Give Carthage and Sidi Bou Saïd their own outing",
+          "We went towards the coast for Carthage's archaeological setting and the blue-and-white streets of Sidi Bou Saïd. They offered different reasons to pause: historical remains in one place and the atmosphere and views of a coastal town in the other. Check the actual sites you want to enter rather than assuming one place name means a single visitor gate."
+        ],
+        [
+          "Use Sousse and Monastir as distinct stops",
+          "We travelled south to Sousse, then took a taxi to Monastir. The mausoleum of Habib Bourguiba and the fortress setting were part of the Monastir visit. They are different cities, even when both appear in the same day's photographs. Compare the current travel options before choosing where to stay and how much to combine."
+        ],
+        [
+          "See El Jem's amphitheatre",
+          "The amphitheatre was one of the major sights on our route after Monastir. We reached that part of the trip using shared local transport, an experience in itself. The UNESCO listing supplies the historical background; current admission and getting there need their own checks. Allow time to enjoy the scale of the building rather than only stopping for the famous exterior view."
+        ],
+        [
+          "Explore a different side of Djerba",
+          "After travelling via Gabès, we stayed on Djerba and spent time exploring beyond the resort. Religious heritage, street art and a day with a local driver made the island more interesting than I had expected. The generous invitation we received belongs to our personal story; it is not a service or meal somebody can book from this guide."
+        ],
+        [
+          "Treat the travel days as real parts of the plan",
+          "Some connections worked smoothly and others did not. A missing train forced us to find another way to Sfax, and our return journey had its own difficulties. Those moments are why I would check today's services and leave spare time rather than sell our entire route as a perfectly reproducible one-week formula."
+        ]
+      ],
+      "planning": "The budget in my original story was what I spent in January 2024, including travelling out of season. It is not a current package price or a promise that a later trip will cost the same. Recheck transport, accommodation, opening/access arrangements and current travel advice for your own dates. I would use the city groupings here to choose what matters most, then give the trip the time those choices actually need.",
+      "questions": [
+        [
+          "Does your old €700 total still apply?",
+          "It describes my own January 2024 holiday, not a current quote. Today's flights, stays and travel choices need a fresh budget; the title of an older story should not be mistaken for a package available to book."
+        ],
+        [
+          "Do I have to copy the whole Tunis-to-Djerba route?",
+          "No. The main sections can help you choose a shorter trip too. Our itinerary was busy and included connection problems, so fewer stops with more room may suit you better."
+        ]
+      ],
+      "stories": [
+        [
+          "/entry/entry-b6a746158bdd45689041a71ad2018421",
+          "My full Tunisia journey"
+        ]
+      ],
+      "sources": [
+        [
+          "https://whc.unesco.org/en/list/36/",
+          "UNESCO: Medina of Tunis"
+        ],
+        [
+          "https://whc.unesco.org/en/list/37/",
+          "UNESCO: Carthage"
+        ],
+        [
+          "https://whc.unesco.org/en/list/38/",
+          "UNESCO: Amphitheatre of El Jem"
+        ],
+        [
+          "https://whc.unesco.org/en/list/1640/",
+          "UNESCO: Djerba's settlement heritage"
+        ]
+      ],
+      "width": 1280,
+      "height": 592
+    }
+  ]
+}
