@@ -126,6 +126,10 @@ def prepare():
     tree=ET.parse(ROOT/'sitemap-static.xml' if (ROOT/'sitemap-static.xml').exists() and '<sitemapindex ' in sitemap.read_text() else sitemap); root=tree.getroot()
     for loc in root.findall('{'+ns+'}url/{'+ns+'}loc'): loc.text=clean_url(loc.text)
     existing={n.text for n in root.findall('{'+ns+'}url/{'+ns+'}loc')}
+    # Register guides with the same generated-route owner before pruning old pages.
+    # Otherwise a later postcard refresh would delete valid guide pages.
+    from travel_guides import prepare as prepare_guides
+    generated.extend(prepare_guides(ROOT))
     manifest=ROOT/'.github/content-routes.json'
     old=json.loads(manifest.read_text()) if manifest.exists() else []
     for obsolete in set(old)-set(generated):
