@@ -33,7 +33,7 @@ export function initPreparedGuide(host,current,signal){
         tx.set(target,{version:1,entryId:id,blogHash:hash,guideJson,state,revision:(old.data()?.revision||0)+1,draftRevision:context.revision,updatedAt:serverTimestamp()});
         tx.set(doc(db,'cmsSpaces',space,'siteChanges','current'),{version:1,updatedAt:serverTimestamp()});
       });
-      if(!signal.aborted&&current().id===id)status.textContent=state==='prepared'?'Guide prepared. It follows only this saved blog text and the chosen photograph. The existing publication checks handle release; no email is sent.':'Guide release disabled. The blog and its email schedule are unchanged.';
+      if(!signal.aborted&&current().id===id)status.textContent=state==='prepared'?'Guide prepared. It follows only this saved blog text and the chosen photograph. The existing publication checks handle release; no email is sent.':'Guide release for this saved version disabled. An earlier published guide may remain. The blog and its email schedule are unchanged.';
     }catch(error){if(!signal.aborted&&current().id===id)status.textContent=error.code==='permission-denied'?'The guide storage is not enabled for this test release yet.':error.message||'Guide preparation could not be confirmed.';}
     finally{busy=false;refresh();}
   }
