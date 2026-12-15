@@ -50,6 +50,27 @@ async function saveDraft(data = draft()) {
   await assertSucceeds(b.commit());
 }
 
+test('prepared guides are staging-only private owner/TOTP records bound to a saved blog version',async()=>{
+ await saveDraft();const hash='c'.repeat(64),id=entryId+'-'+hash.slice(0,32),path='cmsSpaces/staging/guideReleases/'+id;
+ const data=()=>({version:1,entryId,blogHash:hash,guideJson:'x'.repeat(150),state:'prepared',revision:1,draftRevision:1,updatedAt:serverTimestamp()});
+ await assertSucceeds(setDoc(doc(owner,path),data()));await assertSucceeds(getDoc(doc(owner,path)));
+ await assertFails(getDoc(doc(visitor,path)));await assertFails(setDoc(doc(visitor,path),data()));
+ const noMfa=env.authenticatedContext('guide-no-mfa',{email:ownerEmail,email_verified:true,firebase:{sign_in_provider:'google.com'}}).firestore();
+ await assertFails(getDoc(doc(noMfa,path)));await assertFails(setDoc(doc(noMfa,path),data()));
+ await assertFails(getDocs(query(collection(owner,'cmsSpaces/staging/guideReleases'),limit(20))));
+ await assertFails(deleteDoc(doc(owner,path)));
+ await assertSucceeds(updateDoc(doc(owner,path),{state:'disabled',revision:2,updatedAt:serverTimestamp()}));
+ await assertFails(setDoc(doc(owner,'cmsSpaces/production/guideReleases/'+id),data()));
+ await assertFails(getDoc(doc(owner,'cmsSpaces/production/guideReleases/'+id)));
+ for(const change of [{revision:4},{draftRevision:2},{guideJson:'x'.repeat(45001)},{provider:{state:'sent'}},{state:'published'},{updatedAt:Timestamp.fromMillis(0)},{blogHash:'f'.repeat(64)}])await assertFails(setDoc(doc(owner,path),{...data(),revision:3,...change}));
+ await assertFails(setDoc(doc(owner,'cmsSpaces/staging/guideReleases/'+entryId+'-'+'d'.repeat(32)),data()));
+ const nextHash='d'.repeat(64),nextPath='cmsSpaces/staging/guideReleases/'+entryId+'-'+nextHash.slice(0,32);
+ await assertSucceeds(setDoc(doc(owner,nextPath),{...data(),blogHash:nextHash}));
+ await assertSucceeds(getDoc(doc(owner,path))); // Preparing a revision does not overwrite its predecessor.
+ await seed('cmsSpaces/staging/drafts/'+entryId,{...draft(),kind:'field-note'});
+ await assertFails(setDoc(doc(owner,nextPath),{...data(),blogHash:nextHash,revision:2}));
+});
+
 test('Travel tips retain exact owner/TOTP draft, schedule and publication boundaries',async()=>{
  const data={...draft(),kind:'tip',photoIds:[],photoPlacements:[],heroPhotoId:'',heroLayout:'split',heroPosition:'center',storyLabel:'',tripPeriod:''};await saveDraft(data);
  const path='cmsSpaces/staging',saved=(await getDoc(doc(owner,path+'/drafts/'+entryId))).data();
