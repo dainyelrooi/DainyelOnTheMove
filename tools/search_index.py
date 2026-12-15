@@ -31,6 +31,11 @@ def build(root):
         names.add('travel-guides')
         guide_slugs={guide['slug'] for guide in json.loads(guide_index.read_text(encoding='utf-8'))['guides']}
         names.update(guide_slugs)
+    public_guides=root/'data/destination-guides.json'
+    if public_guides.exists():
+        released=json.loads(public_guides.read_text(encoding='utf-8'))
+        guide_slugs.update(g['slug'] for g in released['guides'] if re.fullmatch(r'[a-z][a-z0-9-]{5,79}',g['slug']))
+        names.update(guide_slugs)
     items=[]
     for name in sorted(names):
         file=root/(name+'.html')

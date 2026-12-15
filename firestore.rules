@@ -613,6 +613,30 @@ service cloud.firestore {
       allow delete: if cmsSpace(space) && isOwner();
     }
 
+    // Staging-only companion copy: never publicly readable, never a send request.
+    function validGuideRelease(data,space,id) {
+      let draft = get(/databases/$(database)/documents/cmsSpaces/$(space)/drafts/$(data.entryId)).data;
+      return data.keys().hasAll(['version','entryId','blogHash','guideJson','state','revision','draftRevision','updatedAt'])
+        && data.keys().hasOnly(['version','entryId','blogHash','guideJson','state','revision','draftRevision','updatedAt'])
+        && data.version == 1 && cmsId(data.entryId) && draft.kind == 'blog'
+        && data.blogHash is string && data.blogHash.matches('^[a-f0-9]{64}$')
+        && id.matches('^'+data.entryId+'-[a-f0-9]{32}$')
+        && data.blogHash.matches('^'+id.split('-')[2]+'[a-f0-9]{32}$')
+        && data.guideJson is string && data.guideJson.size() >= 100 && data.guideJson.size() <= 45000
+        && data.state in ['prepared','disabled'] && data.updatedAt == request.time
+        && data.revision is int && data.revision > 0 && data.revision <= 1000000
+        && data.draftRevision == draft.revision;
+    }
+    match /cmsSpaces/{space}/guideReleases/{releaseId} {
+      allow get: if space == 'staging' && isOwner() && releaseId.matches('^entry-[a-f0-9]{32}-[a-f0-9]{32}$');
+      allow list: if false;
+      allow create: if space == 'staging' && isOwner()
+        && validGuideRelease(request.resource.data,space,releaseId) && request.resource.data.revision == 1;
+      allow update: if space == 'staging' && isOwner()
+        && request.resource.data.entryId == resource.data.entryId && request.resource.data.blogHash == resource.data.blogHash
+        && validGuideRelease(request.resource.data,space,releaseId) && request.resource.data.revision == resource.data.revision + 1;
+      allow delete: if false;
+    }
     match /cmsSpaces/{space}/drafts/{entryId} {
       allow get: if cmsSpace(space) && isOwner();
       allow list: if cmsSpace(space) && isOwner() && request.query.limit <= 100;
@@ -953,6 +977,18 @@ service cloud.firestore {
     }
 
     // Every path not listed above stays closed, including automation outboxes.
+    // BEGIN owner-approved private production guide extension
+    // Same verified owner/TOTP boundary and exact saved-blog validator as staging.
+    match /cmsSpaces/{space}/guideReleases/{releaseId} {
+      allow get: if space == 'production' && isOwner() && releaseId.matches('^entry-[a-f0-9]{32}-[a-f0-9]{32}$');
+      allow list,delete: if false;
+      allow create: if space == 'production' && isOwner()
+        && validGuideRelease(request.resource.data,space,releaseId) && request.resource.data.revision == 1;
+      allow update: if space == 'production' && isOwner()
+        && request.resource.data.entryId == resource.data.entryId && request.resource.data.blogHash == resource.data.blogHash
+        && validGuideRelease(request.resource.data,space,releaseId) && request.resource.data.revision == resource.data.revision + 1;
+    }
+    // END owner-approved private production guide extension
     match /{document=**} {
       allow read, write: if false;
     }
