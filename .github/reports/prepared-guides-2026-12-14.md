@@ -8,6 +8,7 @@ The owner requests automatic release of an already-reviewed companion guide when
 - Match displayed content, not mutable scheduling/publication timestamps. Changed text waits for renewed guide review. The original entry, URL, text, publication date, schedules and campaigns are not rewritten.
 - Use the existing already-public CMS snapshot and rendered article as the release gate. Resolve the actual blog cover, then compose the guide, hub, Atlas metadata, search, canonical/social metadata, sitemap and reciprocal blog link in one Hosting release.
 - Repeated refreshes retain the exact eligible guide without duplicates. Withdrawing the only source removes an ephemeral new guide or restores the original authored guide at the same URL. Preparing another version does not withdraw its predecessor.
+- Multiple published blogs about the same destination keep one guide URL. The newest eligible blog's reviewed guide wins deterministically; earlier matching blogs retain reciprocal links. Preparing a future blog cannot replace it early. If that newer publication is withdrawn, the earlier reviewed guide is restored.
 - The staging admin imports a reviewed guide file under its blog. It requires a saved, unchanged blog and explicit guide review. Disable applies to that saved version. No raw private guide listing or visitor access is provided.
 - Guide binding uses at most100 private records per staging scan, import45KB, at most10 activities, existing bounded source/snapshot/media limits. A limit or invalid source fails safely; this is not an unlimited content service.
 
@@ -26,6 +27,8 @@ The owner requests automatic release of an already-reviewed companion guide when
 
 ## Acceptance still in progress
 
-The test publication and its summary have been removed using exact fixture identity and update-time preconditions, retaining the private saved draft/history/media/guide for recovery and owner-import acceptance. The existing snapshot is refreshing to verify withdrawal. The browser owner-import flow still needs a real staging owner sign-in; the staging admin currently shows its normal Google/Authenticator gate. Do not claim that browser save/re-read flow has been verified yet. Staging refresh is an explicit existing snapshot run/push; it does not introduce or claim a staging cron. The eventual production path will reuse its existing background clock after a separately approved release.
+The test publication and its summary have been removed using exact fixture identity and update-time preconditions, retaining the private saved draft/history/media/guide for recovery and owner-import acceptance. A third successful snapshot attempt confirms guide404, empty release registry, all14original guides and no test entry in CMS/hub/search/sitemap. The one-time Rules apply workflow is retired.
+
+The browser owner-import flow still needs a real staging owner sign-in; the staging admin currently shows its normal Google/Authenticator gate. Do not claim that browser save/re-read flow has been verified yet. Staging refresh is an explicit existing snapshot run/push; it does not introduce or claim a staging cron. The eventual production path will reuse its existing background clock after a separately approved release.
 
 The marked test fixture and pre-change backups live outside Git and OneDrive Photos under Documents/Codex. No real journey, new destination, campaign or subscriber message is used for this test.
