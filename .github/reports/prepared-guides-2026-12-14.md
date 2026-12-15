@@ -25,10 +25,18 @@ The owner requests automatic release of an already-reviewed companion guide when
 - Repeating only that existing read/deploy snapshot job succeeds. The generated guide HTML and Atlas metadata are byte-identical, with exactly one unchanged release row. No publication/email processor is run. A fresh export generation ID is expected and does not imply a duplicate guide.
 - Anonymous REST reads of the private guide path return403 in both spaces; emulator tests, rather than this REST observation alone, prove the owner/TOTP client boundary.
 
-## Acceptance still in progress
+## Authenticated admin and final staging acceptance
 
 The test publication and its summary have been removed using exact fixture identity and update-time preconditions, retaining the private saved draft/history/media/guide for recovery and owner-import acceptance. A third successful snapshot attempt confirms guide404, empty release registry, all14original guides and no test entry in CMS/hub/search/sitemap. The one-time Rules apply workflow is retired.
 
-The browser owner-import flow still needs a real staging owner sign-in; the staging admin currently shows its normal Google/Authenticator gate. Do not claim that browser save/re-read flow has been verified yet. Staging refresh is an explicit existing snapshot run/push; it does not introduce or claim a staging cron. The eventual production path will reuse its existing background clock after a separately approved release.
+The existing owner session successfully restores after the normal Auth bootstrap; no new sign-in or Auth change is needed. Through the actual staging admin, select the marked private test blog, import the prepared file, review and save it, read its waiting-for-blog status, disable this version and read back its disabled status. All succeed with no browser errors observed. An independent narrow Firestore read confirms disabled/revision3/draftRevision1 and the same content binding. This tests the signed-owner client permissions, not merely IAM writes. No blog text, schedule or campaign changes are made.
+
+There are12focused Python paired-guide scenarios,4overlay-preservation tests and3private-import JavaScript scenarios. Together with the existing suite the final candidate contains292Python and380JavaScript tests. CI is the authoritative full-suite result; focused local tests pass. Retain outside-Git receipts for privacy, paired deployment, retry, withdrawal and actual owner UI under Documents/Codex/paired-guide-staging-test.
+
+Staging refresh is an explicit existing snapshot run/push; it does not introduce or claim a staging cron. The eventual production path will reuse its existing background clock after a separately approved release. Production main/Hosting, published journeys, campaign relationships, send times, subscription/consent and billing stay unchanged.
+
+## Use for the next authored blog
+
+Prepare and review the English blog and substantive destination guide together. Store the guide file outside this public repository while pending. Save the blog in staging, open **Things to do guide for this blog**, choose its prepared file, review and prepare release. Then publish or schedule that exact blog through the existing normal publication flow. The guide follows the validated public website refresh; changing the blog text requires renewed preparation. It does not generate prose and does not send a newsletter. An existing destination updates its one guide URL rather than creating another near-duplicate page.
 
 The marked test fixture and pre-change backups live outside Git and OneDrive Photos under Documents/Codex. No real journey, new destination, campaign or subscriber message is used for this test.
