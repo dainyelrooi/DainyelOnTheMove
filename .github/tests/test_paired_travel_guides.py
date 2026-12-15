@@ -76,8 +76,12 @@ class PairedGuideTests(unittest.TestCase):
         value=request();payload=json.loads(value['guideJson']);payload['guide']['slug']='isolated-guide';payload['guide']['place']='Synthetic destination';payload['guide']['title']='Reviewed updated guide';value['guideJson']=json.dumps(payload)
         self.run_release([entry()],[value]);self.assertIn('Reviewed updated guide',(self.root/'isolated-guide.html').read_text())
         self.run_release([],[]);html=(self.root/'isolated-guide.html').read_text();self.assertIn('Isolated guide fixture',html);self.assertNotIn('Reviewed updated guide',html)
-    def test_production_is_not_activated_by_this_staging_release(self):
-        self.cms['space']='production';self.run_release([entry()],[request()]);self.assertFalse((self.root/'things-to-do-in-isolated.html').exists())
+    def test_approved_production_releases_but_rejects_a_staging_registry(self):
+        self.cms['space']='production';self.run_release([entry()],[request()]);self.assertTrue((self.root/'things-to-do-in-isolated.html').exists())
+        registry=self.root/paired.REGISTRY;data=json.loads(registry.read_text());data['space']='staging';registry.write_text(json.dumps(data))
+        self.assertEqual(paired.retained_requests(self.root,self.cms),[])
+    def test_unknown_space_does_not_publish_guides(self):
+        self.cms['space']='unknown';self.run_release([entry()],[request()]);self.assertFalse((self.root/'things-to-do-in-isolated.html').exists())
     def test_multiple_prepared_revisions_keep_the_current_public_guide_until_replacement(self):
         original=request();later=entry();later['body']='Reviewed future blog text.'
         next_request=request();next_request['blogHash']=paired.content_hash(later)

@@ -1,5 +1,12 @@
 # AGENTS.md — Persistent instructions for DainyelOnTheMove
 
+## Owner-approved companion guide production release — 14 December 2026
+
+- After the complete staging acceptance the owner explicitly says “ga live”. This authorises the tested guide feature on production, including the minimal owner/TOTP-only production guide storage addition needed by its live admin. It supersedes this feature's earlier staging-only gate, not any unrelated release protection.
+- Keep pending guide prose private in its own environment. Reuse the existing production publication/snapshot clock; no paid AI, new timer, subscriber mail or campaign/schedule mutation. Release only a reviewed guide matching the exact already-public blog content. Existing guides keep one URL and older reciprocal links.
+- Activate only the additive production guide match against the current named Rules, requiring the observed baseline hash, private backup and exact readback. Preserve all other active policy. The emulator harness must explicitly use `RULES_TEST_SOURCE` for a generated active-policy candidate; otherwise its initializer loads the prototype file instead.
+- See `.github/reports/prepared-guides-live-2026-12-14.md` for release evidence. Do not copy staging test fixtures to production or start the complete publication/email processor as a smoke test.
+
 ## Prepared companion guide staging workflow — 14 December 2026
 
 - Owner requests that an already-reviewed Things to do guide follows its exact blog publication automatically, free and first on staging. This does not generate prose through an AI API. Read `.github/reports/prepared-guides-2026-12-14.md` for scope and actual acceptance.

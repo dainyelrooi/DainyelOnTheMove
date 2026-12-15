@@ -958,6 +958,18 @@ service cloud.firestore {
     }
 
     // Every path not listed above stays closed, including automation outboxes.
+    // BEGIN owner-approved private production guide extension
+    // Same verified owner/TOTP boundary and exact saved-blog validator as staging.
+    match /cmsSpaces/{space}/guideReleases/{releaseId} {
+      allow get: if space == 'production' && isOwner() && releaseId.matches('^entry-[a-f0-9]{32}-[a-f0-9]{32}$');
+      allow list,delete: if false;
+      allow create: if space == 'production' && isOwner()
+        && validGuideRelease(request.resource.data,space,releaseId) && request.resource.data.revision == 1;
+      allow update: if space == 'production' && isOwner()
+        && request.resource.data.entryId == resource.data.entryId && request.resource.data.blogHash == resource.data.blogHash
+        && validGuideRelease(request.resource.data,space,releaseId) && request.resource.data.revision == resource.data.revision + 1;
+    }
+    // END owner-approved private production guide extension
     match /{document=**} {
       allow read, write: if false;
     }
