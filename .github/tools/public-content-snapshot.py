@@ -365,7 +365,16 @@ def build_snapshot(store, space, *, generation=None, media_cache=None):
                  'cms.json': {**envelope, 'entries': entries, 'summaries': summaries}, 'website.json': {**envelope, 'sections': sections}}
     encoded = {name: (json.dumps(value, ensure_ascii=False, sort_keys=True, separators=(',', ':')) + '\n').encode() for name, value in documents.items()}
     require(all(len(raw) <= (16384 if name == 'manifest.json' else MAX_JSON_BYTES) for name, raw in encoded.items()), 'Public JSON export bound reached')
-    return {'documents': documents, 'encoded': encoded, 'images': images, 'readTime': read_time, 'calls': reader.calls, 'reusedMedia': reader.reused_media}
+    # Kept outside the public documents/encoded bundle: pending guide text is private.
+    releases=[]
+    if space == 'staging':
+        names={'version','entryId','blogHash','guideJson','state','revision','draftRevision','updatedAt'}
+        for document in reader.query(ROOT+'/cmsSpaces/'+space,'guideReleases',names):
+            require(len(releases)<100,'Prepared guide bound reached')
+            data=fields(document,names)
+            expected=str(data.get('entryId',''))+'-'+str(data.get('blogHash',''))[:32]
+            if document['name'].split('/')[-1] == expected: releases.append(data)
+    return {'documents': documents, 'encoded': encoded, 'images': images, 'readTime': read_time, 'calls': reader.calls, 'reusedMedia': reader.reused_media, 'guideReleases':releases}
 
 
 def public_media_cache(root, space, *, now=None):
@@ -562,7 +571,7 @@ def retain_snapshot(output_root, space, *, now=None, fetch=None):
     encoded, images, response_bytes, calls = {}, {}, 0, 0
     def read_public(path, maximum, *, missing_ok=False):
         nonlocal response_bytes, calls
-        require(path in {'/data/public-content/' + name for name in ['manifest.json', *DOMAINS.values()]} or IMAGE_SRC.fullmatch(path), 'Unexpected public CDN path')
+        require(path in {'/data/public-content/' + name for name in ['manifest.json', 'guide-releases.json', *DOMAINS.values()]} or IMAGE_SRC.fullmatch(path), 'Unexpected public CDN path')
         calls += 1; require(calls <= MAX_CALLS, 'Public retention read bound reached')
         remaining = min(maximum, MAX_CDN_BYTES - response_bytes)
         require(remaining > 0, 'Public retention byte bound reached')
@@ -606,6 +615,13 @@ def retain_snapshot(output_root, space, *, now=None, fetch=None):
     result = validate_copy(read, read_image, space, now=now)
     require(result['status'] == 'PASS', 'Public CDN copy is no longer fresh')
     install_snapshot({'encoded': encoded, 'images': images}, output_root)
+    if space == 'staging':
+        guide_copy=read_public('/data/public-content/guide-releases.json',1024*1024,missing_ok=True)
+        if guide_copy is not None:
+            guides=json.loads(guide_copy)
+            require(guides.get('version')==1 and guides.get('space')==space and guides.get('generation')==manifest['generation'],'Mixed guide generation')
+            require(isinstance(guides.get('releases'),list) and len(guides['releases'])<=100,'Guide registry bound')
+            target(output_root,'data/public-content/guide-releases.json').write_bytes(guide_copy)
     return result
 
 
@@ -690,7 +706,7 @@ def export_needed(store,space):
     return {'needed':needed}
 
 
-def render_public_pages(output_root):
+def render_public_pages(output_root, guide_releases=None):
     root=Path(output_root)
     cms=json.loads(target(root,'data/public-content/cms.json').read_text(encoding='utf-8'))
     template=target(root,'entry.html').read_text(encoding='utf-8')
@@ -698,6 +714,9 @@ def render_public_pages(output_root):
         capture_output=True,text=True,encoding='utf-8',timeout=30)
     require(result.returncode==0,'Public HTML rendering failed')
     rendered=json.loads(result.stdout);require(len(rendered['pages'])<=MAX_ROWS)
+    sys.path.insert(0,str(OUTPUT_ROOT/'tools'))
+    from paired_travel_guides import publish as publish_guides
+    publish_guides(root,cms,rendered['pages'],guide_releases)
     for identifier,html in rendered['pages'].items():
         require(ENTRY_ID.fullmatch(identifier),'Unexpected public HTML route')
         path=target(root,'entry/'+identifier+'.html');path.parent.mkdir(exist_ok=True);path.write_text(html,encoding='utf-8')
@@ -772,7 +791,7 @@ def main(argv=None):
     bundle = build_snapshot(store, args.space, media_cache=load_public_media_cache(args.space))
     sync_visits(store, args.output_root, args.space, bundle['readTime'])
     install_snapshot(bundle, args.output_root)
-    render_public_pages(args.output_root)
+    render_public_pages(args.output_root,bundle.get('guideReleases',[]))
     print('Complete published-content snapshot assembled. Reused immutable public photographs: ' + str(bundle['reusedMedia']) + '. No database write, email or provider operation.')
     return {'status': 'PASS', 'space': args.space, 'generation': bundle['documents']['manifest.json']['generation']}
 

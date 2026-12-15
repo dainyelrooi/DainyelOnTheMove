@@ -165,6 +165,14 @@ class PublicSnapshotTests(unittest.TestCase):
     def bundle(self, store=None, generation='a' * 32):
         return worker.build_snapshot(store or FakeStore(), 'staging', generation=generation)
 
+    def test_private_prepared_guide_copy_is_not_part_of_public_documents(self):
+        store=FakeStore();secret='PRIVATE pending guide words that must not be published'
+        value=dict(version=1,entryId=ENTRY,blogHash='c'*64,guideJson=secret,state='prepared',revision=1,draftRevision=1,updatedAt=TIME)
+        store.documents[ROOT+'/cmsSpaces/staging/guideReleases/'+ENTRY+'-'+'c'*32]=value
+        bundle=self.bundle(store)
+        self.assertEqual(len(bundle['guideReleases']),1)
+        self.assertNotIn(secret,b''.join(bundle['encoded'].values()).decode())
+
     def test_validated_immutable_media_cache_eliminates_repeated_blob_reads(self):
         with tempfile.TemporaryDirectory() as root:
             first = self.bundle(); worker.install_snapshot(first, root)
@@ -656,9 +664,10 @@ class PublicSnapshotTests(unittest.TestCase):
             result = worker.retain_snapshot(root, 'staging', now=NOW, fetch=fetch)
             self.assertEqual(result['status'], 'PASS')
             self.assertEqual(worker.check_local_snapshot(root, 'staging', now=NOW)['status'], 'PASS')
-            self.assertEqual(len(calls), 5)  # Manifest, three domains, one deduplicated image.
+            self.assertEqual(len(calls), 6)  # Plus optional already-public companion guides.
             self.assertEqual(calls[0], ('/data/public-content/manifest.json', 16384, True))
-            self.assertTrue(all(not call[2] for call in calls[1:]))
+            self.assertTrue(all(not call[2] for call in calls[1:-1]))
+            self.assertEqual(calls[-1],('/data/public-content/guide-releases.json',1024*1024,True))
             for name, raw in bundle['encoded'].items(): self.assertEqual((Path(root) / 'data/public-content' / name).read_bytes(), raw)
 
     def test_retain_missing_or_expired_manifest_is_honestly_unavailable_without_files(self):
