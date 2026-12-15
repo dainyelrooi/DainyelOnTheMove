@@ -18,6 +18,7 @@ ENABLED_SPACES = {'staging'}
 REGISTRY = 'data/public-content/guide-releases.json'
 CONTENT_KEYS = ['kind','title','excerpt','body','place','sources','videoUrl','photoIds',
                 'photoPlacements','heroPhotoId','heroPosition','heroLayout','storyLabel','tripPeriod']
+COUNTRY_CODES = {c['code'] for c in json.loads((Path(__file__).resolve().parents[1]/'data/countries.json').read_text(encoding='utf-8'))['countries']}
 
 
 def content_hash(entry):
@@ -51,6 +52,10 @@ def select(root, cms, requests, pages):
             document = json.loads(request['guideJson'])
             if set(document) != {'guide','reviewed'} or len(request['guideJson'])>45000: raise ValueError()
             guide = deepcopy(document['guide'])
+            # Atlas metadata has the same bounds as the private import. One
+            # malformed guide must not make the entire public guide index unusable.
+            if guide.get('country') not in COUNTRY_CODES:raise ValueError()
+            if any(not isinstance(guide.get(k),str) or not guide[k].strip() or len(guide[k])>limit for k,limit in [('place',120),('title',200)]):raise ValueError()
             if guide['slug'] not in guides and not re.fullmatch(r'things-to-do-in-[a-z0-9][a-z0-9-]{1,62}',guide['slug']): raise ValueError()
             destination=root/(guide['slug']+'.html')
             if guide['slug'] not in guides and destination.is_file() and not destination.read_text(encoding='utf-8').startswith('<!-- dotm:paired-guide -->'):raise ValueError()

@@ -93,5 +93,13 @@ class PairedGuideTests(unittest.TestCase):
         value=request();payload=json.loads(value['guideJson']);payload['guide']['slug']='stories';value['guideJson']=json.dumps(payload)
         (self.root/'stories.html').write_text('Original story listing',encoding='utf-8')
         self.run_release([entry()],[value]);self.assertEqual((self.root/'stories.html').read_text(),'Original story listing')
+    def test_invalid_atlas_metadata_holds_only_its_guide(self):
+        for key,data in [('country','QQ'),('place','x'*121),('title','x'*201)]:
+            with self.subTest(key=key):
+                value=request();payload=json.loads(value['guideJson']);payload['guide'][key]=data;value['guideJson']=json.dumps(payload)
+                self.run_release([entry()],[value])
+                self.assertFalse((self.root/'things-to-do-in-isolated.html').exists())
+                metadata=json.loads((self.root/'data/destination-guides.json').read_text())
+                self.assertEqual(len(metadata['guides']),1)
 
 if __name__=='__main__':unittest.main()

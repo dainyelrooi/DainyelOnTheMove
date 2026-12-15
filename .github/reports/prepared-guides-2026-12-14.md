@@ -14,13 +14,18 @@ The owner requests automatic release of an already-reviewed companion guide when
 ## Verified so far
 
 - PR28: all three checks pass; merged into staging as eb678812995fc6879b6159c933f6ef9038af0d38. No main merge.
-- Source regression: 286 Python and377 JavaScript tests pass, including10 paired-guide tests. Four additional tests verify byte-preserved additive policy, idempotence and rejection of an altered extension/unknown layout.
+- Initial source regression: 286 Python and377 JavaScript tests pass. Additional tests now cover the preserved Rules overlay and compatible country/text metadata in the import, server gate and Atlas.
 - Firebase syntax validation passes. Check49455796293 tests the new private boundary against the preserved active named policy; authorised owner/TOTP succeeds, visitors/unverified owners/production/extra fields/wrong bindings fail. The check does not itself activate Rules.
-- Owner approved the additive staging-only Rules release after that check. It is separate from any future production release.
+- Owner approved the additive staging-only Rules release after that check. Run49456793842 activates only that extension after another active-policy emulator check; exact named Rules readback succeeds. Baseline87ff3e718eff11c90611514be89c9498ac2e3855bbfa5e198b08c2d0c0e88893 becomes4f5ea7614c14e50dacd209d067b499022ae43222de345d7b98ccb684f8066a66. The full prototype Rules file is not deployed. This is separate from any future production release.
 - Actual staging HTTP before test-blog publication: guide404, public guide registry empty, metadata14base guides, no test copy in hub/search. Private fixture was already saved. Initial staging Hosting49455796134 and reading-copy49455796139 succeed.
+
+- PR29 merges to staging as db531eca0017dcf5f43c4a93535e8dadc589e157. Reading-copy49456793812 publishes the marked test blog and its companion. Actual HTTP verifies exact content hash,200guide/photo, reciprocal blog links, one hub/search/sitemap/Atlas metadata entry, canonical metadata and staging noindex. There are15guides during the test; no new real journey is asserted.
+- Browser acceptance confirms the guide-to-blog navigation, visible reciprocal blog link and dynamically loaded guide link in the Peru Atlas selection, with no browser errors recorded there.
+- Repeating only that existing read/deploy snapshot job succeeds. The generated guide HTML and Atlas metadata are byte-identical, with exactly one unchanged release row. No publication/email processor is run. A fresh export generation ID is expected and does not imply a duplicate guide.
+- Anonymous REST reads of the private guide path return403 in both spaces; emulator tests, rather than this REST observation alone, prove the owner/TOTP client boundary.
 
 ## Acceptance still in progress
 
-Finish the owner-approved named Rules activation, verify the temporary test blog's companion public page/photo/links and its hub/search/sitemap/Atlas metadata, repeat a refresh and remove the clearly marked test publication. Do not describe the end-to-end publication or browser owner import as verified until the actual deployed pages and admin have been checked. Staging refresh is an explicit existing snapshot run/push; it does not introduce or claim a staging cron. The eventual production path will reuse its existing background clock after a separately approved release.
+The test publication and its summary have been removed using exact fixture identity and update-time preconditions, retaining the private saved draft/history/media/guide for recovery and owner-import acceptance. The existing snapshot is refreshing to verify withdrawal. The browser owner-import flow still needs a real staging owner sign-in; the staging admin currently shows its normal Google/Authenticator gate. Do not claim that browser save/re-read flow has been verified yet. Staging refresh is an explicit existing snapshot run/push; it does not introduce or claim a staging cron. The eventual production path will reuse its existing background clock after a separately approved release.
 
 The marked test fixture and pre-change backups live outside Git and OneDrive Photos under Documents/Codex. No real journey, new destination, campaign or subscriber message is used for this test.
