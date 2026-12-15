@@ -11,7 +11,7 @@ export function initPreparedGuide(host,current,signal){
   let selected=null,identifier='',revision=0,busy=false;
   const ref=(id,hash)=>doc(db,'cmsSpaces',space,'guideReleases',id+'-'+hash.slice(0,32));
   function refresh(){
-    const state=current();root.hidden=space!=='staging'||state.kind!=='blog';
+    const state=current();root.hidden=!['staging','production'].includes(space)||state.kind!=='blog';
     if(state.id!==identifier){identifier=state.id;selected=null;file.value='';consent.checked=false;status.textContent='Add a reviewed guide for this saved blog. Its text stays private until the matching blog is published.';}
     if(state.revision!==revision){revision=state.revision;consent.checked=false;}
     for(const node of [file,consent,save,check,disable])node.disabled=busy||!state.ready;
@@ -34,7 +34,7 @@ export function initPreparedGuide(host,current,signal){
         tx.set(doc(db,'cmsSpaces',space,'siteChanges','current'),{version:1,updatedAt:serverTimestamp()});
       });
       if(!signal.aborted&&current().id===id)status.textContent=state==='prepared'?'Guide prepared. It follows only this saved blog text and the chosen photograph. The existing publication checks handle release; no email is sent.':'Guide release for this saved version disabled. An earlier published guide may remain. The blog and its email schedule are unchanged.';
-    }catch(error){if(!signal.aborted&&current().id===id)status.textContent=error.code==='permission-denied'?'The guide storage is not enabled for this test release yet.':error.message||'Guide preparation could not be confirmed.';}
+    }catch(error){if(!signal.aborted&&current().id===id)status.textContent=error.code==='permission-denied'?'Guide storage is unavailable. Check your owner sign-in and try again.':error.message||'Guide preparation could not be confirmed.';}
     finally{busy=false;refresh();}
   }
   save.addEventListener('click',()=>write('prepared'),{signal});disable.addEventListener('click',()=>write('disabled'),{signal});

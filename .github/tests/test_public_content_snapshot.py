@@ -172,6 +172,15 @@ class PublicSnapshotTests(unittest.TestCase):
         bundle=self.bundle(store)
         self.assertEqual(len(bundle['guideReleases']),1)
         self.assertNotIn(secret,b''.join(bundle['encoded'].values()).decode())
+    def test_production_guide_scan_is_private_and_does_not_import_staging_requests(self):
+        store=FakeStore();secret='PRIVATE production guide';other='PRIVATE staging guide'
+        data=dict(version=1,entryId=ENTRY,blogHash='c'*64,guideJson=secret,state='prepared',revision=1,draftRevision=1,updatedAt=TIME)
+        store.documents[ROOT+'/cmsSpaces/production/guideReleases/'+ENTRY+'-'+'c'*32]=data
+        store.documents[ROOT+'/cmsSpaces/staging/guideReleases/'+ENTRY+'-'+'c'*32]={**data,'guideJson':other}
+        bundle=worker.build_snapshot(store,'production',generation='e'*32)
+        self.assertEqual([r['guideJson'] for r in bundle['guideReleases']],[secret])
+        public=b''.join(bundle['encoded'].values()).decode()
+        self.assertNotIn(secret,public);self.assertNotIn(other,public)
 
     def test_validated_immutable_media_cache_eliminates_repeated_blob_reads(self):
         with tempfile.TemporaryDirectory() as root:
