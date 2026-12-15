@@ -1,5 +1,12 @@
 # AGENTS.md — Persistent instructions for DainyelOnTheMove
 
+## Prepared companion guide staging workflow — 14 December 2026
+
+- Owner requests that an already-reviewed Things to do guide follows its exact blog publication automatically, free and first on staging. This does not generate prose through an AI API. Read `.github/reports/prepared-guides-2026-12-14.md` for scope and actual acceptance.
+- Keep prepared copy in private `cmsSpaces/staging/guideReleases`, bound to the content hash of the saved blog. Never commit future guide copy to this public repository or expose it in a public snapshot, search index or destination metadata before its matching blog is published. Existing public guides retain their URL; preparing a later version must not erase the current public guide.
+- The existing snapshot/publication path releases only eligible guides in the same Hosting copy as the rendered blog. Preserve current schedules, campaigns, IDs, source prose, consent, security and the 819 existing editor controls. No paid AI, new recurring timer or email is authorised. Production remains deliberately gated off pending this feature's separate reviewed release.
+- On 14 December the owner separately approved only the tested additive staging-guide storage permissions. Preserve the active named-database policy byte-for-byte outside that extension; do not deploy the full prototype Rules file or widen production access.
+
 These instructions apply to every future Codex session in this repository.
 
 ## Project identity

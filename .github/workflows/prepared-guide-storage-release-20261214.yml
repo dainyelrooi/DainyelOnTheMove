@@ -1,0 +1,44 @@
+name: Apply owner-approved staging guide storage
+# One-time additive release, explicitly approved by the owner on14December2026.
+# No schedule and no production feature activation. Remove after verified release.
+on:
+  push:
+    branches: [staging]
+    paths: [.github/workflows/prepared-guide-storage-release-20261214.yml]
+permissions:
+  contents: read
+concurrency:
+  group: prepared-guide-staging-rules
+  cancel-in-progress: false
+jobs:
+  apply-approved-boundary:
+    if: github.repository == 'dainyelrooi/DainyelOnTheMove' && github.ref == 'refs/heads/staging'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_DAINYELONTHEMOVE }}
+      - uses: google-github-actions/setup-gcloud@v2
+        with:
+          project_id: dainyelonthemove
+      - name: Prepare only the additive candidate against the active named policy
+        run: python3 .github/tools/prepared-guide-staging-rules.py --output .github/tests/rules/firestore.rules
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install isolated test dependencies
+        run: npm ci --prefix .github/tests/rules --ignore-scripts --no-audit --no-fund
+      - name: Check preserved source and private access before activation
+        run: |
+          python3 -m unittest discover -s .github/tests -p test_prepared_guide_rules.py
+          npx --yes firebase-tools@15.32.0 emulators:exec --only firestore --project demo-dotm-launch-audit --config .github/tests/rules/firebase.json "node --test --test-name-pattern='prepared guides' .github/tests/rules/firestore.test.mjs"
+      - name: Activate only the owner-approved unchanged additive staging policy
+        run: python3 .github/tools/prepared-guide-staging-rules.py --apply --expected-sha 87ff3e718eff11c90611514be89c9498ac2e3855bbfa5e198b08c2d0c0e88893

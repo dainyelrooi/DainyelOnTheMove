@@ -791,6 +791,8 @@ def main(argv=None):
     bundle = build_snapshot(store, args.space, media_cache=load_public_media_cache(args.space))
     sync_visits(store, args.output_root, args.space, bundle['readTime'])
     install_snapshot(bundle, args.output_root)
+    # Private requests are used only by the exact-public-blog gate; they are
+    # never included in install_snapshot's public documents or media bundle.
     render_public_pages(args.output_root,bundle.get('guideReleases',[]))
     print('Complete published-content snapshot assembled. Reused immutable public photographs: ' + str(bundle['reusedMedia']) + '. No database write, email or provider operation.')
     return {'status': 'PASS', 'space': args.space, 'generation': bundle['documents']['manifest.json']['generation']}
