@@ -37,7 +37,14 @@ def select(root, cms, requests, pages):
     guides = {g['slug']:{**g,'_reviewed':base['reviewed']} for g in base['guides']}
     result, counts = [], {'included':0,'waiting':0,'changed':0,'disabled':0,'invalid':0}
     entries = {e['id']:e for e in cms['entries']}
-    for request in requests:
+    chosen = {}
+    def release_order(request):
+        entry=entries.get(request.get('entryId'),{})
+        try:return (datetime.fromisoformat(entry['publishedAt'].replace('Z','+00:00')),entry['id'])
+        except (KeyError,ValueError,TypeError):return (datetime.min.replace(tzinfo=timezone.utc),'')
+    # A later blog about an existing destination updates its one guide URL.
+    # Firestore's random entry IDs must never decide which reviewed copy wins.
+    for request in sorted(requests,key=release_order,reverse=True):
         try:
             if request.get('state') != 'prepared': counts['disabled'] += 1; continue
             identifier = request['entryId']
@@ -74,9 +81,17 @@ def select(root, cms, requests, pages):
             if datetime.fromisoformat(document['reviewed']).date()>datetime.now(timezone.utc).date(): raise ValueError()
             if guide['slug'] in guides and guides[guide['slug']]['country']!=guide['country']: raise ValueError()
             if any(g['country']==guide['country'] and g['place'].casefold()==guide['place'].casefold() and g['slug']!=guide['slug'] for g in guides.values()): raise ValueError()
-            if any(r['guide']['slug']==guide['slug'] for r in result): raise ValueError()
-            guides[guide['slug']]={**guide,'_reviewed':document['reviewed']}
-            result.append({'entryId':identifier,'blogHash':request['blogHash'],'guide':guide,'reviewed':document['reviewed']})
+            if guide['slug'] in chosen:
+                winner=chosen[guide['slug']]
+                if winner['guide']['country']!=guide['country'] or winner['guide']['place'].casefold()!=guide['place'].casefold():raise ValueError()
+                # Keep older exact blog bindings and reciprocal links, while
+                # serving only the newest published blog's reviewed guide copy.
+                guide=winner['guide'];document['reviewed']=winner['reviewed']
+                if not any(link[0]==href for link in guide['stories']):guide['stories'].append([href,entry['title']])
+            else:
+                guides[guide['slug']]={**guide,'_reviewed':document['reviewed']}
+            row={'entryId':identifier,'blogHash':request['blogHash'],'guide':guide,'reviewed':document['reviewed']}
+            chosen.setdefault(guide['slug'],row);result.append(row)
             counts['included'] += 1
         except (ValueError,TypeError,KeyError,IndexError): counts['invalid'] += 1
     return list(guides.values()), result, counts
