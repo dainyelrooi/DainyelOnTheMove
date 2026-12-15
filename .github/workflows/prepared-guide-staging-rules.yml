@@ -1,0 +1,56 @@
+name: Check private staging guide storage
+on:
+  push:
+    branches: [staging]
+    paths:
+      - firestore.rules
+      - .github/tools/prepared-guide-staging-rules.py
+      - .github/workflows/prepared-guide-staging-rules.yml
+  workflow_dispatch:
+    inputs:
+      apply:
+        description: Activate only after owner approval for staging guide storage
+        type: boolean
+        default: false
+      expected_sha:
+        description: Exact active Rules SHA from the reviewed check
+        type: string
+        default: ''
+permissions:
+  contents: read
+concurrency:
+  group: prepared-guide-staging-rules
+  cancel-in-progress: false
+jobs:
+  check:
+    if: github.ref == 'refs/heads/staging'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_DAINYELONTHEMOVE }}
+      - uses: google-github-actions/setup-gcloud@v2
+        with:
+          project_id: dainyelonthemove
+      - name: Prepare the additive candidate without releasing it
+        run: python3 .github/tools/prepared-guide-staging-rules.py --output .github/tests/rules/firestore.rules
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install isolated test dependencies
+        run: npm ci --prefix .github/tests/rules --ignore-scripts --no-audit --no-fund
+      - name: Test only the new private boundary on the preserved active policy
+        run: npx --yes firebase-tools@15.32.0 emulators:exec --only firestore --project demo-dotm-launch-audit --config .github/tests/rules/firebase.json "node --test --test-name-pattern='prepared guides' .github/tests/rules/firestore.test.mjs"
+      - name: Apply only the explicitly approved unchanged candidate
+        if: github.event_name == 'workflow_dispatch' && inputs.apply == true
+        env:
+          EXPECTED_RULES_SHA: ${{ inputs.expected_sha }}
+        run: python3 .github/tools/prepared-guide-staging-rules.py --apply --expected-sha "$EXPECTED_RULES_SHA"

@@ -10,6 +10,7 @@ import {manualScheduleStatus} from './publication-state.js';
 import {draftPublicationState} from './draft-publication-state.js';
 import {watchDraftPublications,watchPublicationProof} from './draft-publication-watch.js';
 import {requireFactPhotograph} from './fact-photographs.js';
+import {initPreparedGuide} from './prepared-guide-desk.js';
 let active;
 const host=document.getElementById('publishing-desk');
 const find=name=>host?.querySelector('[data-publishing-'+name+']');
@@ -52,6 +53,7 @@ export async function initPublishingDesk(user){
     if(!current()||s.id!==id)return;s.photos=photos;drawPhotos();for(const key of fields)form.elements[key].value=data[key];drawPositions();dirty();say('Earlier version opened as unsaved edits. Save and preview before publishing.');
   }});
   const say=(text,error=false)=>{if(current()){message.textContent=text;message.dataset.state=error?'error':'success';}};
+  const preparedGuide=initPreparedGuide(host,()=>({id:s.id,revision:s.revision,kind:form.elements.kind.value,ready:current()&&s.ready&&!s.busy,dirty:!!form.dataset.dirty}),s.abort.signal);
   function controls(){
     if(!current())return;const usable=s.ready&&!s.busy;document.querySelectorAll('[data-owner-new-entry]').forEach(button=>button.disabled=!usable);
     host.querySelectorAll('input,select,textarea,button').forEach(input=>input.disabled=s.busy);
@@ -61,6 +63,7 @@ export async function initPublishingDesk(user){
     find('withdraw').disabled=!usable||!s.published;find('retry').disabled=s.busy;
     find('postcard').disabled=!usable||(!s.published&&s.schedule?.status!=='queued');
     find('older').disabled=!usable||!s.more;find('older').hidden=!s.more;find('latest').hidden=!s.cursor;
+    preparedGuide.refresh();
   }
   function watchSchedule(){s.stopSchedule?.();s.stopPublication?.();const watchedId=s.id;s.schedule=null;s.stopPublication=onSnapshot(ref('published',watchedId),snapshot=>{if(!current()||s.id!==watchedId)return;s.published=snapshot.exists();showLink();controls();},()=>{if(current()&&s.id===watchedId){s.published=false;showLink();controls();}});find('schedule-status').textContent='Checking website schedule…';s.stopSchedule=onSnapshot(ref('entrySchedules',watchedId),snapshot=>{if(!current()||s.id!==watchedId)return;s.schedule=snapshot.exists()?snapshot.data():null;const plan=s.schedule;find('schedule-status').textContent=plan?({queued:'Scheduled version: '+plan.payload.title+' · '+localInput(plan.scheduledAt.toDate()).replace('T',' ')+' Europe/Amsterdam. Draft edits do not change this version.',published:'The scheduled version has been published.',cancelled:'Website schedule cancelled.',review:'Publication needs review. Nothing was automatically retried.'}[plan.status]||'Check this website schedule.'):'No website publication scheduled.';if(plan?.status==='queued')find('when').value=localInput(plan.scheduledAt.toDate());showLink();controls();},()=>{if(current()){find('schedule-status').textContent='Website schedule unavailable. Reconnect before changing it.';find('schedule').disabled=find('cancel-schedule').disabled=true;}});}
   async function scheduleEntry(){
@@ -158,7 +161,7 @@ export async function initPublishingDesk(user){
       if(firstServerSnapshot&&!s.busy&&!form.dataset.dirty)say(space==='staging'?'Connected to the test website. Entries published here stay on the test website.':'Connected. Write, save a private draft and preview before publishing.');controls();
     },()=>{if(current()){clearTimeout(s.deadline);s.ready=false;say('Private publishing storage is not connected. Keep your text; nothing has been published.',true);find('retry').hidden=false;find('retry').disabled=false;}});
   }
-  form.addEventListener('input',event=>{if(!event.target.matches('[data-publishing-consent],[data-publishing-import]')){dirty();if(event.target===form.elements.body)drawPositions();}},options);
+  form.addEventListener('input',event=>{if(!event.target.closest('[data-prepared-guide]')&&!event.target.matches('[data-publishing-consent],[data-publishing-import]')){dirty();if(event.target===form.elements.body)drawPositions();}},options);
   form.addEventListener('submit',event=>{event.preventDefault();if(!form.reportValidity())return;try{s.previewStop?.();renderArticle(find('preview-area'),{...content(),id:s.id},s.photos,{prefix:'preview-'+s.id,preview:true});find('preview-area').hidden=false;find('preview-dialog').showModal();find('preview-dialog').scrollTop=0;s.previewStop=initPublishingReader(find('preview-area'),{preview:true});find('consent').checked=false;controls();say('Preview ready. Close the preview after checking the text, banner, chapters and photographs, then confirm below.');}catch(error){say(error.message,true);}},options);
   find('preview-close').addEventListener('click',()=>find('preview-dialog').close(),options);
   find('preview-phone').addEventListener('click',()=>{const phone=find('preview-area').classList.toggle('cms-preview-phone');find('preview-phone').setAttribute('aria-pressed',String(phone));find('preview-phone').textContent=phone?'Full-width view':'Phone view';find('preview-area').dispatchEvent(new Event('cms:preview-size'));},options);
