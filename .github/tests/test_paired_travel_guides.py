@@ -93,5 +93,31 @@ class PairedGuideTests(unittest.TestCase):
         value=request();payload=json.loads(value['guideJson']);payload['guide']['slug']='stories';value['guideJson']=json.dumps(payload)
         (self.root/'stories.html').write_text('Original story listing',encoding='utf-8')
         self.run_release([entry()],[value]);self.assertEqual((self.root/'stories.html').read_text(),'Original story listing')
+    def test_invalid_atlas_metadata_holds_only_its_guide(self):
+        for key,data in [('country','QQ'),('place','x'*121),('title','x'*201)]:
+            with self.subTest(key=key):
+                value=request();payload=json.loads(value['guideJson']);payload['guide'][key]=data;value['guideJson']=json.dumps(payload)
+                self.run_release([entry()],[value])
+                self.assertFalse((self.root/'things-to-do-in-isolated.html').exists())
+                metadata=json.loads((self.root/'data/destination-guides.json').read_text())
+                self.assertEqual(len(metadata['guides']),1)
+    def test_later_blog_updates_one_destination_guide_and_preserves_older_blog_links(self):
+        older=entry();newer=entry();newer['id']='entry-'+'1'*32
+        newer['publishedAt']=(NOW+timedelta(seconds=1)).isoformat()
+        self.cms['generatedAt']=(NOW+timedelta(seconds=2)).isoformat()
+        first=request();latest=request();latest['entryId']=newer['id'];latest['blogHash']=paired.content_hash(newer)
+        payload=json.loads(latest['guideJson']);payload['guide']['intro']='Newest reviewed destination guide.';payload['guide']['stories']=[];latest['guideJson']=json.dumps(payload)
+        for order in [[first,latest],[latest,first]]:
+            self.run_release([older,newer],order)
+            html=(self.root/'things-to-do-in-isolated.html').read_text()
+            self.assertIn('Newest reviewed destination guide.',html)
+            self.assertIn('/entry/'+older['id'],html);self.assertIn('/entry/'+newer['id'],html)
+            for blog in [older,newer]:self.assertIn('/things-to-do-in-isolated',self.pages[blog['id']])
+            metadata=json.loads((self.root/'data/destination-guides.json').read_text())
+            self.assertEqual(sum(g['slug']=='things-to-do-in-isolated' for g in metadata['guides']),1)
+        before=self.public_text();self.run_release([older,newer],None);self.assertEqual(self.public_text(),before)
+        # Withdrawing the newer source restores the earlier reviewed copy.
+        self.run_release([older],[first,latest])
+        self.assertNotIn('Newest reviewed destination guide.',(self.root/'things-to-do-in-isolated.html').read_text())
 
 if __name__=='__main__':unittest.main()
