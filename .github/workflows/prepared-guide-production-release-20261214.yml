@@ -1,0 +1,47 @@
+name: Apply owner-approved private production guide storage
+# One-time setup for the explicitly approved companion-guide live release.
+# No schedule. Remove after exact named-policy activation and readback.
+on:
+  push:
+    branches: [staging]
+    paths: [.github/workflows/prepared-guide-production-release-20261214.yml]
+permissions:
+  contents: read
+concurrency:
+  group: prepared-guide-staging-rules
+  cancel-in-progress: false
+jobs:
+  production-guide-boundary:
+    if: github.repository == 'dainyelrooi/DainyelOnTheMove' && github.ref == 'refs/heads/staging'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_DAINYELONTHEMOVE }}
+      - uses: google-github-actions/setup-gcloud@v2
+        with:
+          project_id: dainyelonthemove
+      - name: Prepare only the additive production-guide candidate
+        run: python3 .github/tools/prepared-guide-production-rules.py --output .github/tests/rules/firestore.rules
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install isolated test dependencies
+        run: npm ci --prefix .github/tests/rules --ignore-scripts --no-audit --no-fund
+      - name: Test the exact active-policy candidate before activation
+        env:
+          RULES_TEST_SOURCE: .github/tests/rules/firestore.rules
+        run: |
+          python3 -m unittest discover -s .github/tests -p test_prepared_guide_rules.py
+          sha256sum "$RULES_TEST_SOURCE"
+          npx --yes firebase-tools@15.32.0 emulators:exec --only firestore --project demo-dotm-launch-audit --config .github/tests/rules/firebase.json "node --test --test-name-pattern='prepared guides|production companion guides' .github/tests/rules/firestore.test.mjs"
+      - name: Activate only the explicitly approved unchanged production-guide addition
+        run: python3 .github/tools/prepared-guide-production-rules.py --apply --expected-sha 4f5ea7614c14e50dacd209d067b499022ae43222de345d7b98ccb684f8066a66

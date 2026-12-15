@@ -367,7 +367,7 @@ def build_snapshot(store, space, *, generation=None, media_cache=None):
     require(all(len(raw) <= (16384 if name == 'manifest.json' else MAX_JSON_BYTES) for name, raw in encoded.items()), 'Public JSON export bound reached')
     # Kept outside the public documents/encoded bundle: pending guide text is private.
     releases=[]
-    if space == 'staging':
+    if space in {'staging','production'}:
         names={'version','entryId','blogHash','guideJson','state','revision','draftRevision','updatedAt'}
         for document in reader.query(ROOT+'/cmsSpaces/'+space,'guideReleases',names):
             require(len(releases)<100,'Prepared guide bound reached')

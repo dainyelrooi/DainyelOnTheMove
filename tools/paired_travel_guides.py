@@ -13,8 +13,8 @@ from travel_guides import load, validate, guide_page, hub_page
 from site_ads import consent_head
 from site_urls import clean_html_urls
 
-# Staging acceptance first; production is deliberately not enabled by this release.
-ENABLED_SPACES = {'staging'}
+# Owner approved the tested companion-guide production release on14December2026.
+ENABLED_SPACES = {'staging', 'production'}
 REGISTRY = 'data/public-content/guide-releases.json'
 CONTENT_KEYS = ['kind','title','excerpt','body','place','sources','videoUrl','photoIds',
                 'photoPlacements','heroPhotoId','heroPosition','heroLayout','storyLabel','tripPeriod']

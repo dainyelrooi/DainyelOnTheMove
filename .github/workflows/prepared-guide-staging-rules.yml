@@ -48,6 +48,8 @@ jobs:
       - name: Install isolated test dependencies
         run: npm ci --prefix .github/tests/rules --ignore-scripts --no-audit --no-fund
       - name: Test only the new private boundary on the preserved active policy
+        env:
+          RULES_TEST_SOURCE: .github/tests/rules/firestore.rules
         run: npx --yes firebase-tools@15.32.0 emulators:exec --only firestore --project demo-dotm-launch-audit --config .github/tests/rules/firebase.json "node --test --test-name-pattern='prepared guides' .github/tests/rules/firestore.test.mjs"
       - name: Apply only the explicitly approved unchanged candidate
         if: github.event_name == 'workflow_dispatch' && inputs.apply == true
