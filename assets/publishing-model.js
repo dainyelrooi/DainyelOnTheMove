@@ -1,6 +1,8 @@
 // Plain text is the source of truth. HTML supplied in an entry is never executed.
 import {atlasHref,photoAlbumFor} from './content-destinations.js';
 import {factPhotograph} from './fact-photographs.js';
+import {incaPlanning} from './inca-planning-data.js';
+import {incaPlanningNote} from './inca-planning-note.js';
 export const MAX_PHOTOS=12, MAX_IMAGE_BYTES=140*1024;
 export const MAX_STORY_MEDIA=40;
 export const kinds={blog:'Travel story','field-note':'Field Note',fact:'Did you know?',tip:'Travel tip'};
@@ -148,6 +150,7 @@ export function renderArticle(target,value,photos=[],{prefix='entry',preview=fal
   masthead.append(grid);target.append(masthead);
   const story=element('section',undefined,'story'),wrap=element('div',undefined,'wrap'),layout=element('div',undefined,'reading-layout'),rail=element('aside',undefined,'reading-rail'),toc=element('nav',undefined,'story-toc'),article=element('article',undefined,'story-article');
   toc.dataset.cmsToc='';toc.setAttribute('aria-label','Story chapters');toc.append(element('span','In this story','story-toc-label'));rail.setAttribute('aria-label','Reading navigation');article.dataset.readingBody='';
+  if(!preview&&entry.id===incaPlanning.entryId)article.append(incaPlanningNote());
   for(const chapter of chapters){
     const chapterPhotos=entry.photoIds.map((id,index)=>({id,position:entry.photoPlacements[index],photo:byId.get(id)})).filter(p=>p.position===chapter.index&&p.photo);
     if(!chapter.index&&!chapter.text.trim()&&!chapterPhotos.length)continue;

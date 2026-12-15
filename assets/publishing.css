@@ -57,3 +57,5 @@
 .cms-story .cms-film-start[hidden]{display:none}
 @media(prefers-reduced-motion:reduce){.cms-story .cms-hero-stage>video{display:none}}
 @media print{.cms-story .cms-hero-stage>video,.cms-story .cms-film-start{display:none}}
+.pending-card form label{display:block;margin-block:.8rem}
+.pending-card form input,.pending-card form textarea{display:block;width:100%;box-sizing:border-box}

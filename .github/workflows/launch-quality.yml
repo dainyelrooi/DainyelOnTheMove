@@ -25,6 +25,7 @@ jobs:
           java-version: '21'
       - name: Check public structure and existing behavior
         run: |
+          node --test .github/tests/contact-reply.test.mjs
           node --test .github/tests/travel-tools.test.mjs .github/tests/performance-choice.test.mjs .github/tests/offline-worker.test.mjs .github/tests/postcard-preferences-ui.test.mjs
           node --test .github/tests/support-total.test.mjs
           node --test .github/tests/destination-guides.test.mjs

@@ -44,6 +44,20 @@ const entryId = 'entry-'+'a'.repeat(32), photoId = 'photo-'+'b'.repeat(32);
 const draft = () => ({version:1,kind:'blog',title:'Isolated fixture',excerpt:'A disposable test introduction.',body:'## A chapter\nA disposable test story.',
   place:'Philippines',sources:'',videoUrl:'',photoIds:[photoId],revision:1,createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
 async function seed(path, data) { await env.withSecurityRulesDisabled(c => setDoc(doc(c.firestore(),path),data)); }
+test('private contact replies require owner TOTP, bind recipients and freeze send requests',async()=>{
+ const id='a'.repeat(32),replyId='b'.repeat(32),root='contactSpaces/staging',path=root+'/replies/'+replyId;
+ await seed(root+'/messages/'+id,{consent:true,email:'reader@example.invalid'});
+ const data=()=>({schemaVersion:1,messageId:id,recipient:'reader@example.invalid',subject:'A private answer',body:'Owner-written answer.',status:'queued',createdAt:serverTimestamp(),updatedAt:serverTimestamp()});
+ await assertFails(setDoc(doc(visitor,path),data()));await assertFails(getDoc(doc(visitor,path)));
+ const noMfa=env.authenticatedContext('reply-no-mfa',{email:ownerEmail,email_verified:true,firebase:{sign_in_provider:'google.com'}}).firestore();
+ await assertFails(setDoc(doc(noMfa,path),data()));await assertFails(getDoc(doc(noMfa,path)));
+ for(const change of [{recipient:'other@example.invalid'},{status:'accepted'},{messageId:'c'.repeat(32)},{subject:'x'.repeat(161)},{body:'x'.repeat(5001)},{extra:true},{createdAt:Timestamp.fromMillis(0)}])await assertFails(setDoc(doc(owner,path),{...data(),...change}));
+ await assertSucceeds(setDoc(doc(owner,path),data()));await assertSucceeds(getDoc(doc(owner,path)));
+ await assertSucceeds(getDocs(query(collection(owner,root+'/replies'),where('messageId','==',id),limit(20))));
+ await assertFails(getDocs(query(collection(visitor,root+'/replies'),limit(20))));await assertFails(getDocs(query(collection(owner,root+'/replies'),limit(21))));
+ await assertFails(updateDoc(doc(owner,path),{body:'changed',updatedAt:serverTimestamp()}));await assertFails(deleteDoc(doc(owner,path)));
+ await assertFails(setDoc(doc(owner,'contactSpaces/production/replies/'+replyId),data()));
+});
 async function saveDraft(data = draft()) {
   const b = writeBatch(owner), path = 'cmsSpaces/staging/drafts/'+entryId;
   b.set(doc(owner,path),data); b.set(doc(owner,path+'/history/r1'),{version:1,content:data,savedAt:serverTimestamp()});

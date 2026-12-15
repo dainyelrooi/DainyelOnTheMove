@@ -4,6 +4,8 @@ from html import escape
 import json
 import re
 from urllib.parse import urlsplit
+from pathlib import Path
+from inca_planning import planning_note
 
 BASE = 'https://dainyelonthemove.com'
 BRAND = 'Dainyel on the Move'
@@ -113,6 +115,8 @@ def guide_page(guide, reviewed, all_guides):
                'about': {'@type': 'Place', 'name': place},
                'isPartOf': {'@id': BASE + '/#website'}}
     text = head(guide['seoTitle'], guide['description'], path, guide['photo'], [article, crumb])
+    if slug == 'things-to-do-in-cusco':
+        text = text.replace('</head>', '<link rel="stylesheet" href="/assets/inca-planning-note.css"/></head>')
     text += '<body class="public-page guide-page" data-public-page="travel-guide">{{include:header.html}}<main id="main-content">' + trail
     text += ('<header class="guide-hero wrap"><div><span class="eyebrow">Travel guide · ' + escape(guide['countryName'])
              + '</span><h1>' + escape(guide['title']) + '</h1><p class="guide-intro">' + escape(guide['intro'])
@@ -126,6 +130,8 @@ def guide_page(guide, reviewed, all_guides):
     for i, (title, body) in enumerate(guide['activities'], 1):
         text += '<section class="guide-activity" id="activity-' + str(i) + '"><span class="guide-number" aria-hidden="true">' + str(i).zfill(2) + '</span><h2>' + escape(title) + '</h2><p>' + escape(body) + '</p></section>'
     text += '<section id="plan"><h2>Plan your visit.</h2><p>' + escape(guide['planning']) + '</p></section>'
+    if slug == 'things-to-do-in-cusco':
+        text += planning_note(Path(__file__).resolve().parents[1])
     text += '<section class="guide-questions" id="questions"><h2>Useful questions.</h2>' + ''.join('<details><summary>' + escape(q) + '</summary><p>' + escape(a) + '</p></details>' for q, a in guide['questions']) + '</section>'
     text += '<section class="guide-evidence" id="stories-behind"><span class="eyebrow">The journey behind the guide</span><h2>Read what it was really like.</h2><ul>'
     for href, label in guide['stories']:

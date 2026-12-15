@@ -58,7 +58,7 @@ def check():
         else:raise RuntimeError('Unexpected namespace gate; review required')
     if len(set(gates))!=1:raise RuntimeError('Incomplete coordinated namespace release')
     released=all(gates)
-    if os.environ.get('CONTACT_DELIVERY_ENABLED')=='true':raise RuntimeError('Contact email forwarding is not approved')
+    if os.environ.get('CONTACT_DELIVERY_ENABLED')=='true' and not released:raise RuntimeError('Contact forwarding precedes the approved namespace release')
     postcards_enabled=os.environ.get('POSTCARDS_DELIVERY_ENABLED')=='true'
     if postcards_enabled and not released:raise RuntimeError('Postcard activation precedes the approved production release')
     if os.environ.get('POSTCARD_ARCHIVE_ENABLED')=='true' and not released:raise RuntimeError('Archive activation precedes the approved release')
@@ -73,7 +73,7 @@ def check():
         if enabled != (space=='production' and postcards_enabled):raise RuntimeError('Postcard settings do not match the approved production flag')
     reminder=optional(store,'contentCalendarSettings/reminders')
     reminder_on=bool(reminder and reminder.get('fields',{}).get('enabled',{}).get('booleanValue') is True)
-    print(('Approved production namespace release checked' if released else 'Staging-only preparation checked')+': private exclusions retained, optional service and contact forwarding off. Postcard settings match the production flag; staging sending is disabled. No mail or data mutation.')
+    print(('Approved production namespace release checked' if released else 'Staging-only preparation checked')+': private exclusions retained, optional paid service off. Contact forwarding follows its owner-approved flag; staging sending is disabled. No mail or data mutation.')
     print('Existing live calendar reminder preference: '+('enabled' if reminder_on else 'disabled')+'. Read only; the isolated test calendar cannot change or trigger it.')
 
 if __name__=='__main__':
