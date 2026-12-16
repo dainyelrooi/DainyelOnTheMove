@@ -1,0 +1,45 @@
+name: Check private contact reply policy
+on:
+  push:
+    branches: [staging]
+    paths:
+      - firestore.rules
+      - .github/tools/contact-reply-rules.py
+      - .github/tests/test_contact_reply_rules.py
+      - .github/workflows/contact-reply-rules-check.yml
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: contact-reply-rules-check
+  cancel-in-progress: false
+jobs:
+  check:
+    if: github.ref == 'refs/heads/staging'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_DAINYELONTHEMOVE }}
+      - uses: google-github-actions/setup-gcloud@v2
+        with:
+          project_id: dainyelonthemove
+      - name: Prepare only an additive candidate from the current named policy
+        run: python3 .github/tools/contact-reply-rules.py --output .github/tests/rules/firestore.rules
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - name: Install isolated test dependencies
+        run: npm ci --prefix .github/tests/rules --ignore-scripts --no-audit --no-fund
+      - name: Exercise replies against the preserved active policy
+        env:
+          RULES_TEST_SOURCE: .github/tests/rules/firestore.rules
+        run: npx --yes firebase-tools@15.32.0 emulators:exec --only firestore --project demo-dotm-launch-audit --config .github/tests/rules/firebase.json "node --test --test-name-pattern='private contact replies' .github/tests/rules/firestore.test.mjs"
