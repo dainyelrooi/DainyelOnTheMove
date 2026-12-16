@@ -8,6 +8,19 @@ on:
       - .github/tests/test_contact_reply_rules.py
       - .github/workflows/contact-reply-rules-check.yml
   workflow_dispatch:
+    inputs:
+      apply:
+        description: Apply only after owner approval for the exact reply release
+        type: boolean
+        default: false
+      expected_sha:
+        description: Reviewed active policy SHA256
+        type: string
+        default: ''
+      candidate_sha:
+        description: Tested additive candidate SHA256
+        type: string
+        default: ''
 permissions:
   contents: read
 concurrency:
@@ -43,3 +56,9 @@ jobs:
         env:
           RULES_TEST_SOURCE: .github/tests/rules/firestore.rules
         run: npx --yes firebase-tools@15.32.0 emulators:exec --only firestore --project demo-dotm-launch-audit --config .github/tests/rules/firebase.json "node --test --test-name-pattern='private contact replies' .github/tests/rules/firestore.test.mjs"
+      - name: Apply only the explicitly owner-approved exact extension
+        if: github.event_name == 'workflow_dispatch' && inputs.apply == true
+        env:
+          EXPECTED_POLICY_SHA: ${{ inputs.expected_sha }}
+          CANDIDATE_POLICY_SHA: ${{ inputs.candidate_sha }}
+        run: python3 .github/tools/contact-reply-rules.py --output .github/tests/rules/firestore.rules --apply --expected-sha "$EXPECTED_POLICY_SHA" --candidate-sha "$CANDIDATE_POLICY_SHA"
