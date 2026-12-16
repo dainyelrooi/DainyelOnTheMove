@@ -956,10 +956,20 @@ service cloud.firestore {
       allow list: if contactSpace(space) && isOwner() && request.query.limit <= 20;
       allow create: if contactSpace(space) && isOwner() && replyId.matches('^[a-f0-9]{32}$')
         && validContactReply(request.resource.data)
+        && !exists(/databases/$(database)/documents/contactSpaces/$(space)/removedReplies/$(replyId))
         && get(/databases/$(database)/documents/contactSpaces/$(space)/messages/$(request.resource.data.messageId)).data.consent == true
         && get(/databases/$(database)/documents/contactSpaces/$(space)/messages/$(request.resource.data.messageId)).data.email == request.resource.data.recipient;
       allow update: if false;
-      allow delete: if contactSpace(space) && isOwner() && resource.data.status in ['accepted','held'];
+      allow delete: if contactSpace(space) && isOwner() && resource.data.status in ['accepted','held']
+        && getAfter(/databases/$(database)/documents/contactSpaces/$(space)/removedReplies/$(replyId)).data.removedAt == request.time;
+    }
+    match /contactSpaces/{space}/removedReplies/{replyId} {
+      allow read, update, delete: if false;
+      allow create: if contactSpace(space) && isOwner() && replyId.matches('^[a-f0-9]{32}$')
+        && request.resource.data.keys().hasAll(['removedAt']) && request.resource.data.keys().hasOnly(['removedAt'])
+        && request.resource.data.removedAt == request.time
+        && get(/databases/$(database)/documents/contactSpaces/$(space)/replies/$(replyId)).data.status in ['accepted','held']
+        && !existsAfter(/databases/$(database)/documents/contactSpaces/$(space)/replies/$(replyId));
     }
     match /contactSpaces/{space}/limits/submission {
       allow get: if contactSpace(space);
