@@ -2,6 +2,15 @@
   "schemaVersion": 1,
   "editions": [
     {
+      "id": "brevo-34",
+      "exportVersion": 3,
+      "title": "Built to connect people.",
+      "sentAt": "2026-12-16T11:05:28.000+01:00",
+      "availableAt": "2026-12-16T10:05:28+00:00",
+      "photo": null,
+      "excerpt": "A network across the Andes. UNESCO describes the Qhapaq Ñan as an Inca road system of around 30,000 km. The World Heritage property connects sites in six modern countries, from Colombia to Argentina and Chile."
+    },
+    {
       "id": "brevo-33",
       "exportVersion": 3,
       "title": "A small postcard from the kitchen.",
