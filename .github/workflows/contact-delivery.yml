@@ -28,6 +28,8 @@ jobs:
       - uses: actions/checkout@v5
         with:
           persist-credentials: false
+      - name: Check reply recipient binding and uncertain-send safety
+        run: python3 -m unittest discover -s .github/tests -p test_contact_delivery.py
       - name: Check the shared free database quota deadline
         id: budget
         uses: ./.github/actions/firestore-budget
@@ -45,6 +47,7 @@ jobs:
           EVENT_NAME: ${{ github.event_name }}
           REQUESTED_MODE: ${{ inputs.mode || 'check' }}
           CONTACT_DELIVERY_ENABLED: ${{ vars.CONTACT_DELIVERY_ENABLED }}
+          CONTACT_REPLIES_ENABLED: ${{ vars.CONTACT_REPLIES_ENABLED }}
           BREVO_API_KEY: ${{ secrets.BREVO_API_KEY }}
           QUESTION_NOTIFY_TO: ${{ secrets.QUESTION_NOTIFY_TO }}
         run: |

@@ -7,6 +7,13 @@ import {countryForPlace,linkPublishedDestinations,atlasHref,photoAlbumFor} from 
 import {nextSharedLocation,removeSharedVisit,removeSharedStop,sharedStops} from '../../assets/visited-model.js';
 const id='entry-'+'a'.repeat(32),photo='photo-'+'b'.repeat(32),stamp='2026-11-07T17:00:00Z';
 const entry={id,version:1,kind:'blog',title:'A real title <script>',excerpt:'A clear introduction & description.',body:'Opening words. A price of US $15 and literal $&.\n\n## A chapter\nA story with **emphasis** and <script>untrusted</script>.',place:'Curaçao, Caribbean',sources:'',videoUrl:'',photoIds:[photo],photoPlacements:[1],heroPhotoId:photo,heroLayout:'split',heroPosition:'center',storyLabel:'',tripPeriod:'',publishedAt:stamp,updatedAt:stamp,photos:[{id:photo,src:'/assets/public-content/'+'c'.repeat(64)+'.webp',alt:'An owner supplied photo',width:640,height:420}]};
+test('dated Inca planning note appears only on its existing public story without changing source metadata',()=>{
+ const known='entry-b888e1dc935cf1b9e72a620d87e41a00',value={...entry,id:known},before=JSON.stringify(value),template='<html><head></head><body><main></main></body></html>';
+ const html=renderEntries({space:'production',generatedAt:stamp,entries:[value],summaries:[value]},template).pages[known];
+ assert.match(html,/data-inca-planning="2027"/);assert.match(html,/February<\/th><td>Closed<\/td><td>16 Dec/);assert.match(html,/March<\/th><td>16 Dec<\/td><td>17 Dec/);assert.match(html,/09:00 Peru time/);assert.match(html,/12:00/);assert.match(html,/tuboleto.cultura.pe/);assert.doesNotMatch(html,/goomachupicchu/);
+ const metadata=JSON.parse(html.match(/<script type="application\/ld\+json">([\s\S]*?)<\/script>/)[1]);assert.equal(metadata.datePublished,stamp);assert.equal(metadata.dateModified,stamp);assert.equal(JSON.stringify(value),before);
+ const other=renderEntries({space:'production',generatedAt:stamp,entries:[entry],summaries:[entry]},template).pages[id];assert.doesNotMatch(other,/data-inca-planning/);
+});
 test('short reading paragraphs form bounded blocks without changing words or markup',()=>{
   const parts=[
     'Before leaving home, we agreed that everyone should have the freedom to occasionally go their own way.',

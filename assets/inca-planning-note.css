@@ -1,0 +1,4 @@
+[data-inca-planning] table{width:100%;border-collapse:collapse;font-size:.88em;margin:1rem 0;text-align:left}
+[data-inca-planning] caption{text-align:left;margin-bottom:.5rem;font-size:.9em}
+[data-inca-planning] th,[data-inca-planning] td{padding:.45rem .35rem;border-bottom:1px solid currentColor;vertical-align:top}
+[data-inca-planning] summary{cursor:pointer;font-weight:700;line-height:1.5}
