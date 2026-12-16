@@ -997,3 +997,11 @@ These instructions apply to every future Codex session in this repository.
 
 - Current-location UI on Home, Atlas and navigation must wait for the existing confirmed shared-check-in feed. Never present `data/trip.json`'s historical `currentLocation` or a hardcoded country as the current place while that feed loads. Use a neutral, usable Atlas invitation until confirmed; preserve authoritative withdrawal, approximate coordinates, race guards and the single shared listener.
 - This presentation repair preserves all locations, trip history, visits, routes, stories,819editor fields and publication/mail schedules. No extra query, service, permission, email or paid feature. Pre-change backup is outside OneDrive at Documents/Codex/home-checkin-loading-2026-12-09/before-checkin-loading.zip; no loose OneDrive photo copies were created. Develop and verify on staging; production needs approval for this release.
+
+
+
+## Contact alerts and admin replies — 14 December 2026
+
+- The owner explicitly requested future contact-enquiry alerts. CONTACT_DELIVERY_ENABLED was missing and is now true; run49459609317 succeeded, the actual enquiry reads Email accepted by provider, and the matching owner alert was independently found in Gmail. Existing private question alerts and subscriber schedules are unchanged. Do not reset/replay accepted/held requests.
+- The direct-reply and 2027 Inca Trail planning update is a new review candidate, not an approved production release. CONTACT_REPLIES_ENABLED remains absent/off. No visitor reply or newsletter is authorised by building the feature. Preserve fixed recipient binding, owner/TOTP, immutable queued jobs, CAS-before-send and uncertain-result hold.
+- Apply any later approved reply Rules only as an additive extension to the exact current named-database policy; preserve the separately approved staging guide overlay. Never overwrite the active policy with the source prototype. Report actual staging/native acceptance and delivery limits before calling the feature live. Details: .github/reports/contact-replies-inca-2026-12-14.md.
