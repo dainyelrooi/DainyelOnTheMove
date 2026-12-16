@@ -1,0 +1,44 @@
+name: Check the approved owner reply queue
+on:
+  push:
+    branches: [staging]
+    paths: [.github/workflows/contact-reply-owner-scope-20261216.yml]
+permissions:
+  contents: read
+jobs:
+  check:
+    if: github.repository == 'dainyelrooi/DainyelOnTheMove' && github.ref == 'refs/heads/staging'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          persist-credentials: false
+      - uses: google-github-actions/auth@v2
+        with:
+          credentials_json: ${{ secrets.FIREBASE_SERVICE_ACCOUNT_DAINYELONTHEMOVE }}
+      - uses: google-github-actions/setup-gcloud@v2
+        with:
+          project_id: dainyelonthemove
+      - name: Read only the bounded production reply queue; never send or mutate
+        env:
+          QUESTION_NOTIFY_TO: ${{ secrets.QUESTION_NOTIFY_TO }}
+        run: |
+          python3 - <<'PY'
+          import importlib.util,json,os
+          from pathlib import Path
+          path=Path('.github/tools/contact-delivery.py')
+          spec=importlib.util.spec_from_file_location('scope_check',path)
+          m=importlib.util.module_from_spec(spec);spec.loader.exec_module(m)
+          store=m.mail.Store();rows=m.pending_replies(store,'production')
+          expected='7f3d50e07fee4b4cb57b0bfd7cd9f006'
+          approved=False
+          if len(rows)==1:
+              fields={k:m.mail.unpack(v) for k,v in rows[0]['fields'].items()}
+              approved=fields.get('messageId')==expected and fields.get('recipient')==os.environ.get('QUESTION_NOTIFY_TO') and fields.get('subject')=='Test website-antwoordfunctie'
+              if approved:m.valid_reply(rows[0],store.optional(m.mail.ROOT+'/contactSpaces/production/messages/'+expected))
+          print(json.dumps({'queuedRepliesObserved':len(rows),'inspectionLimit':10,'onlyApprovedOwnerTest':approved}))
+          if not approved:raise SystemExit('Queue does not match the single approved owner test. No state changed and no email sent.')
+          print('Only the explicitly approved reply-to-owner test is queued. No state changed and no email sent.')
+          PY
+
