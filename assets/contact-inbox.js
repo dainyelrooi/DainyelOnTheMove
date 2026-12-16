@@ -3,13 +3,13 @@ import {collection,query,orderBy,limit,startAfter,onSnapshot,doc,updateDoc,delet
 import {watchOwnerPage,OWNER_PAGE_SIZE} from './owner-review-pages.js';
 import {space} from './publishing-model.js';
 import {setReviewCount,failReviewCount} from './admin-review-badges.js';
-import {contactReply,hasContactReplies} from './contact-reply.js';
+import {contactReply,hasContactReplies,clearContactReplies,retainContactReplyIds} from './contact-reply.js';
 let stop,version=0;
-export function clearContactInbox(){version++;stop?.();stop=null;document.querySelector('[data-contact-inbox]')?.replaceChildren();}
+export function clearContactInbox(){version++;stop?.();stop=null;clearContactReplies();document.querySelector('[data-contact-inbox]')?.replaceChildren();}
 export function initContactInbox(){
   clearContactInbox();const run=version,list=document.querySelector('[data-contact-inbox]'),status=document.querySelector('[data-contact-inbox-status]');if(!list)return;
   stop=watchOwnerPage({query,limit,startAfter,onSnapshot},query(collection(db,'contactSpaces',space,'messages'),orderBy('createdAt','desc')),{list,label:'enquiries',receive:(snapshot,page)=>{
-    if(run!==version)return;list.replaceChildren();let count=0,handledCount=0;const handled=document.createElement('details'),summary=document.createElement('summary'),handledList=document.createElement('div');handled.className='admin-disclosure';summary.textContent='Handled enquiries';handled.append(summary,handledList);
+    if(run!==version)return;retainContactReplyIds(new Set(snapshot.docs.map(item=>item.id)));list.replaceChildren();let count=0,handledCount=0;const handled=document.createElement('details'),summary=document.createElement('summary'),handledList=document.createElement('div');handled.className='admin-disclosure';summary.textContent='Handled enquiries';handled.append(summary,handledList);
     for(const item of snapshot.docs){const d=item.data(),closed=d.status==='closed';if(closed)handledCount++;else count++;
       const card=document.createElement('article');card.className='pending-card';
       const title=document.createElement('h4'),meta=document.createElement('p'),message=document.createElement('p'),reply=contactReply(item.id,d),close=document.createElement('button');

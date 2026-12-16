@@ -57,6 +57,10 @@ test('private contact replies require owner TOTP, bind recipients and freeze sen
  await assertFails(getDocs(query(collection(visitor,root+'/replies'),limit(20))));await assertFails(getDocs(query(collection(owner,root+'/replies'),limit(21))));
  await assertFails(updateDoc(doc(owner,path),{body:'changed',updatedAt:serverTimestamp()}));await assertFails(deleteDoc(doc(owner,path)));
  await assertFails(setDoc(doc(owner,'contactSpaces/production/replies/'+replyId),data()));
+ await seed(path,{...data(),status:'accepted',createdAt:Timestamp.now(),updatedAt:Timestamp.now()});
+ await assertFails(deleteDoc(doc(owner,path)));
+ const batch=writeBatch(owner),marker=doc(owner,root+'/removedReplies/'+replyId);batch.set(marker,{removedAt:serverTimestamp()});batch.delete(doc(owner,path));await assertSucceeds(batch.commit());
+ await assertFails(getDoc(doc(visitor,marker.path)));await assertFails(setDoc(doc(owner,path),data()));
 });
 async function saveDraft(data = draft()) {
   const b = writeBatch(owner), path = 'cmsSpaces/staging/drafts/'+entryId;
