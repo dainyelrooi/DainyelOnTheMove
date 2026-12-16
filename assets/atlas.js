@@ -1,7 +1,7 @@
 import {watchDestinations,getDestinationArchive} from './visited-data.js?v=visits1';
 import {renderCountryFacts,renderCountryTips} from './fact-discovery-view.js';
 import {photoAlbumFor} from './content-destinations.js';
-import {renderCountryGuides} from './destination-guides.js';
+import {renderCountryGuides,loadGuideIndex} from './destination-guides.js';
 let initialized = false;
 export async function initAtlas() {
   if (initialized) return;
@@ -14,6 +14,7 @@ export async function initAtlas() {
   const { renderAtlasPhoto } = await import(new URL('atlas-photo.js' + revision, import.meta.url).href);
   let visitedByCountry = new Map();
   let selectedId = null, rendered = '';
+  loadGuideIndex().then(()=>{const place=visits.find(item=>item.id===selectedId);if(place)renderCountryGuides(document.getElementById('place-guides'),place);});
   const ns = 'http://www.w3.org/2000/svg';
   const countries = document.getElementById('country-layer'), markers = document.getElementById('marker-layer');
   const list = document.getElementById('visit-list');
