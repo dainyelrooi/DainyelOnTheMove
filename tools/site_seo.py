@@ -64,8 +64,8 @@ def enhance(text, filename):
     fields = Meta(head).fields
     description = fields.get('description', '').replace('DainyelOnTheMove', BRAND)
     if filename == 'index.html':
-        description = ('Dainyel on the Move (DainyelOnTheMove): a Dutch travel creator sharing '
-                       'personal stories, travel films and Field Notes from Thailand, Bali and beyond.')
+        description = ('First-hand travel stories, destination guides and films from Peru, Colombia, '
+                       'Curaçao and beyond. Take the scenic route with Dutch travel creator Dainyel.')
     updates = {'description': description, 'og:description': description,
                'twitter:description': description, 'og:site_name': BRAND,
                'og:title': title, 'twitter:title': title}
