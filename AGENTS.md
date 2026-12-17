@@ -1,5 +1,11 @@
 # AGENTS.md — Persistent instructions for DainyelOnTheMove
 
+## Owner-approved SEO production release — 16 December 2026
+
+- The owner explicitly says “zet ze live” for the reviewed whole-site SEO candidate. This authorises only its production-based branch: Postcard metadata, homepage description, complete sharing tags and reciprocal links to already-reviewed public guides. Do not merge unrelated staging work into main.
+- Keep all CMS source content, URLs, dates, photos, campaign/schedule relationships, consent, security and private-guide publication gates. Use the normal Hosting workflow and verified public-copy retention; no mail, provider mutation, Rules/Auth deployment, paid service or extra timer.
+- Staging PR41 and Hosting49971736490/regression49971736446 succeeded. Keep private Google traffic data outside this public repository. Indexing requests are not proof of actual indexing or traffic growth. See .github/reports/seo-audit-2026-12-16.md for release receipts and measurement limits.
+
 ## Owner-approved companion guide production release — 14 December 2026
 
 - After the complete staging acceptance the owner explicitly says “ga live”. This authorises the tested guide feature on production, including the minimal owner/TOTP-only production guide storage addition needed by its live admin. It supersedes this feature's earlier staging-only gate, not any unrelated release protection.

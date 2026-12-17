@@ -12,6 +12,7 @@ from urllib.parse import urlsplit
 from travel_guides import load, validate, guide_page, hub_page
 from site_ads import consent_head
 from site_urls import clean_html_urls
+from story_guide_links import add_guide_links
 
 # Owner approved the tested companion-guide production release on14December2026.
 ENABLED_SPACES = {'staging', 'production'}
@@ -147,10 +148,10 @@ def publish(root,cms,pages,requests=None):
     metadata=[{key:g[key] for key in ['slug','place','country','countryName','title']} for g in guides]
     (root/'data/destination-guides.json').write_text(json.dumps({'version':1,'guides':metadata},ensure_ascii=False),encoding='utf-8')
     (root/REGISTRY).write_text(json.dumps({'version':1,'space':cms['space'],'generation':cms['generation'],'releases':released},ensure_ascii=False),encoding='utf-8')
-    for release in released:
-        href='/'+release['guide']['slug'];identifier=release['entryId']
-        link='<aside data-companion-guide class="wrap"><p><a class="text-link" href="'+href+'">Plan your visit: '+escape(release['guide']['place'])+' travel guide →</a></p></aside>'
-        pages[identifier]=pages[identifier].replace('</main>',link+'</main>',1)
+    # Only guides selected above are eligible, including exact-hash companion releases.
+    # Existing public guides also need reciprocal links from their original accounts.
+    for identifier, text in pages.items():
+        pages[identifier] = add_guide_links(text, '/entry/' + identifier, guides)
     sitemap=root/'sitemap.xml';ns='http://www.sitemaps.org/schemas/sitemap/0.9';ET.register_namespace('',ns)
     tree=ET.parse(sitemap);document=tree.getroot()
     for node in list(document):
