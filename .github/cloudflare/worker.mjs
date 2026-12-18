@@ -1,7 +1,8 @@
 /* Independent inbox. Existing Firebase signs identity/App Check;
- * private pending content lives in D1 and is never automatically published.
+ * questions remain pending in D1. Owner-requested article comments post directly.
  * The separate Postcard image route stores only explicitly shared JPEGs.
  * No Firestore requests, service account or mail provider. */
+import {createArticleComments,commentsEnabled,commentArticleUrl} from './article-comments.mjs';
 import {createSupportTotal} from './support-total.mjs';
 import {createSiteServices,SERVICE_ROUTES} from './site-services.mjs';
 const APP_KEYS='https://firebaseappcheck.googleapis.com/v1/jwks';
@@ -65,7 +66,7 @@ function submission(value){
   }
   return out;
 }
-function adminRow(row){return {id:row.id,kind:row.kind,topic:row.topic,question:row.question,displayName:row.display_name,message:row.message,parentId:row.parent_id,...(row.kind==='reply'&&row.parent_question?{parentQuestion:row.parent_question}:{}),status:row.status,revision:row.revision,answer:row.answer,createdAt:iso(row.created_ms),updatedAt:iso(row.updated_ms),publishedAt:row.published_ms?iso(row.published_ms):null};}
+function adminRow(row){return {id:row.id,kind:row.kind,topic:row.topic,question:row.question,displayName:row.display_name,message:row.message,parentId:row.parent_id,...(row.kind==='reply'&&row.parent_question?{parentQuestion:row.parent_question}:{}),...(row.kind==='comment'?{articleTitle:row.question,articleUrl:commentArticleUrl(row.parent_id)}:{}),status:row.status,revision:row.revision,answer:row.answer,createdAt:iso(row.created_ms),updatedAt:iso(row.updated_ms),publishedAt:row.published_ms?iso(row.published_ms):null};}
 function publicReply(row){return{id:row.id,parentId:row.parent_id,displayName:row.display_name,message:row.message,status:'published',publicationConsent:true,createdAt:iso(row.created_ms)};}
 function validSnapshot(manifest,qa,space,now){
   const base=['version','complete','space','generation','generatedAt'];
@@ -138,7 +139,9 @@ export function createWorker({fetcher=(...args)=>fetch(...args),now=()=>Date.now
     return (await legacyParents(env.SPACE)).has(parentId);
   }
   async function accept(request,env){
-    const value=submission(await jsonBody(request));await verifyApp(request,env);
+    const input=await jsonBody(request);await verifyApp(request,env);
+    if(input.kind==='comment'){if(!commentsEnabled(env))fail(404,'not-found');return comments.accept(input,request,env);}
+    const value=submission(input);
     const hash=await digest(JSON.stringify(value)),db=env.DB;
     if(await db.prepare('SELECT id FROM removals WHERE id = ?').bind(value.id).first())fail(410,'submission-removed');
     function replay(row){if(row.payload_hash!==hash)fail(409,'request-id-conflict');return{status:200,body:{id:row.id,status:'pending',revision:1,replayed:true}};}
@@ -171,10 +174,12 @@ export function createWorker({fetcher=(...args)=>fetch(...args),now=()=>Date.now
     return{questions,threads,replies};
   }
   async function listAdmin(url,env){
-    if([...url.searchParams.keys()].some(key=>!['status','cursor'].includes(key)))fail(400,'invalid-input');
+    if([...url.searchParams.keys()].some(key=>!['status','cursor','kind'].includes(key)))fail(400,'invalid-input');
     const status=url.searchParams.get('status')||'pending';if(!['pending','published','archived'].includes(status))fail(400,'invalid-input');
-    const cursor=cursorDecode(url.searchParams.get('cursor'));
-    const statement=env.DB.prepare("SELECT s.*,p.question AS parent_question FROM submissions s LEFT JOIN submissions p ON p.id = s.parent_id AND p.kind = 'thread' WHERE s.status = ?"+(cursor?' AND (s.created_ms < ? OR (s.created_ms = ? AND s.id < ?))':'')+' ORDER BY s.created_ms DESC,s.id DESC LIMIT 26');
+    const cursor=cursorDecode(url.searchParams.get('cursor')),kind=url.searchParams.get('kind');
+    if(kind&&(!commentsEnabled(env)||kind!=='comment'))fail(400,'invalid-input');
+    const source=commentsEnabled(env)?'(SELECT * FROM submissions UNION ALL SELECT * FROM article_comments)':'submissions';
+    const statement=env.DB.prepare("SELECT s.*,p.question AS parent_question FROM "+source+" s LEFT JOIN submissions p ON p.id = s.parent_id AND p.kind = 'thread' WHERE s.status = ?"+(kind?" AND s.kind = 'comment'":'')+(cursor?' AND (s.created_ms < ? OR (s.created_ms = ? AND s.id < ?))':'')+' ORDER BY s.created_ms DESC,s.id DESC LIMIT 26');
     const {results}=await statement.bind(...(cursor?[status,cursor.time,cursor.time,cursor.id]:[status])).all(),items=results.slice(0,25),last=items.at(-1);
     if(items.some(row=>row.kind==='reply'&&!ID.test(row.parent_id))){
       try{const parents=await legacyParents(env.SPACE);for(const row of items)if(row.kind==='reply'&&!ID.test(row.parent_id))row.parent_question=parents.get(row.parent_id)?.question;}catch{/* Keep the private review queue usable; refuse approval without a verified parent. */}
@@ -182,7 +187,9 @@ export function createWorker({fetcher=(...args)=>fetch(...args),now=()=>Date.now
     return{items:items.map(adminRow),nextCursor:results.length>25?cursorEncode({time:last.created_ms,id:last.id}):null};
   }
   async function moderate(request,id,env){
-    const value=await jsonBody(request);if(!keys(value,['revision','status','answer'])||!Number.isSafeInteger(value.revision)||value.revision<1||!['pending','published','archived'].includes(value.status))fail(400,'invalid-input');
+    const value=await jsonBody(request);
+    if(commentsEnabled(env)){const reviewed=await comments.moderate(value,id,env);if(reviewed)return reviewed;}
+    if(!keys(value,['revision','status','answer'])||!Number.isSafeInteger(value.revision)||value.revision<1||!['pending','published','archived'].includes(value.status))fail(400,'invalid-input');
     const db=env.DB,row=await db.prepare('SELECT * FROM submissions WHERE id = ?').bind(id).first();if(!row)fail(404,'not-found');if(row.revision!==value.revision)fail(409,'revision-conflict');
     if(row.kind!=='question'&&Object.hasOwn(value,'answer'))fail(400,'invalid-input');const answer=Object.hasOwn(value,'answer')?text(value.answer,0,3000):row.answer;
     if(value.status==='published'&&row.kind==='question'&&!answer)fail(400,'answer-required');
@@ -199,6 +206,7 @@ export function createWorker({fetcher=(...args)=>fetch(...args),now=()=>Date.now
   }
   async function remove(request,id,env){
     const value=await jsonBody(request);
+    if(commentsEnabled(env)){const removed=await comments.remove(value,id,env);if(removed)return removed;}
     if(!keys(value,['revision'])||!Number.isSafeInteger(value.revision)||value.revision<1)fail(400,'invalid-input');
     const result=await env.DB.batch([
       env.DB.prepare("INSERT INTO removals(id,removed_ms) SELECT id,? FROM submissions WHERE id = ? AND revision = ? AND status = 'archived'").bind(now(),id,value.revision),
@@ -228,6 +236,7 @@ export function createWorker({fetcher=(...args)=>fetch(...args),now=()=>Date.now
       'Referrer-Policy':'no-referrer','X-Robots-Tag':'noindex, noimageindex'
     }});
   }
+  const comments=createArticleComments({now,remoteJson,hosts:HOSTS,fail,keys,text,digest,privateAddress,cursorDecode,cursorEncode,adminRow});
   const services=createSiteServices({now,crypto:cryptography,signed,verifyApp,verifyOwner,privateAddress,jsonBody,digest,fail});
   return{async fetch(request,env){
     const origin=request.headers.get('origin'),allowed=ORIGINS[env.SPACE]?.includes(origin),headers={'Content-Type':'application/json; charset=utf-8','Cache-Control':'no-store','X-Content-Type-Options':'nosniff','Referrer-Policy':'no-referrer','Vary':'Origin'};
@@ -245,7 +254,7 @@ export function createWorker({fetcher=(...args)=>fetch(...args),now=()=>Date.now
       if(!allowed)fail(403,'origin-not-allowed');
       if(request.method==='OPTIONS'){
         const method=request.headers.get('access-control-request-method'),requested=(request.headers.get('access-control-request-headers')||'').toLowerCase().split(',').map(s=>s.trim()).filter(Boolean);
-        const routeMethods=['/push/subscribe','/push/unsubscribe'].includes(path)?['POST']:['/features','/admin/services'].includes(path)?['GET']:path==='/submissions'||path==='/admin/postcard-images'?['POST']:['/public','/support-total','/admin/submissions'].includes(path)?['GET']:/^\/admin\/submissions\/cf-[a-f0-9]{32}$/.test(path)?['PATCH','DELETE']:[];
+        const routeMethods=['/push/subscribe','/push/unsubscribe'].includes(path)?['POST']:['/features','/admin/services'].includes(path)?['GET']:path==='/submissions'||path==='/admin/postcard-images'?['POST']:['/public','/article-comments','/support-total','/admin/submissions'].includes(path)?['GET']:/^\/admin\/submissions\/cf-[a-f0-9]{32}$/.test(path)?['PATCH','DELETE']:[];
         if(!routeMethods.includes(method)||requested.some(name=>!['authorization','content-type','x-firebase-appcheck'].includes(name)))fail(403,'origin-not-allowed');
         return new Response(null,{status:204,headers:{...headers,'Access-Control-Allow-Methods':routeMethods.join(', '),'Access-Control-Allow-Headers':'Authorization, Content-Type, X-Firebase-AppCheck','Access-Control-Max-Age':'300'}});
       }
@@ -254,6 +263,7 @@ export function createWorker({fetcher=(...args)=>fetch(...args),now=()=>Date.now
       configuration(env);
       if(SERVICE_ROUTES.has(path)&&!url.search)return response(await services.handle(request,env,path));
       if(path==='/submissions'&&request.method==='POST'&&!url.search){const accepted=await accept(request,env);return response(accepted.body,accepted.status);}
+      if(path==='/article-comments'&&request.method==='GET'){if(!commentsEnabled(env))fail(404,'not-found');return response(await comments.read(url,env));}
       if(path==='/public'&&request.method==='GET'&&!url.search)return response(await publicData(env));
       if(path.startsWith('/admin/')){await verifyApp(request,env);await verifyOwner(request,env);
         if(path==='/admin/postcard-images'&&request.method==='POST'&&!url.search)return response(await uploadPostcardImage(request,env,url),201);

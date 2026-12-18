@@ -39,7 +39,7 @@ export async function getCloudflareConfig(){
 }
 export async function cloudflareRequest(path,{method='GET',body,user,signal}={}){
   const base=await getCloudflareConfig();if(!base)return null;
-  if(!/^\/(?:public|features|push\/(?:subscribe|unsubscribe)|submissions|admin\/(?:services|postcard-images|submissions(?:\/cf-[a-f0-9]{32})?))(?:\?[^#]*)?$/.test(path))throw problem('cloudflare-path');
+  if(!/^\/(?:public|article-comments|features|push\/(?:subscribe|unsubscribe)|submissions|admin\/(?:services|postcard-images|submissions(?:\/cf-[a-f0-9]{32})?))(?:\?[^#]*)?$/.test(path))throw problem('cloudflare-path');
   const headers={Accept:'application/json'};
   if(method!=='GET'||path.startsWith('/admin/')){
     const [{appCheck},{getToken}]=await Promise.all([import('../js/firebase.js'),import('https://www.gstatic.com/firebasejs/12.19.0/firebase-app-check.js')]);
@@ -80,7 +80,7 @@ export async function submitCloudflareSubmission(form,payload){
   }
   try{
     const result=await cloudflareRequest('/submissions',{method:'POST',body:attempt.body});
-    if(!result||result.id!=='cf-'+attempt.body.requestId||result.status!=='pending')throw problem('cloudflare-response');
+    if(!result||result.id!=='cf-'+attempt.body.requestId||result.status!==(attempt.body.kind==='comment'?'published':'pending'))throw problem('cloudflare-response');
     if(form.dataset){delete form.dataset.cloudflareError;delete form.dataset.cloudflareReason;}
     release(form,attempt);return result;
   }catch(error){
