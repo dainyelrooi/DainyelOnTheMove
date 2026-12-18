@@ -38,7 +38,7 @@ export async function initCloudflareInbox(user){
       const result=await cloudflareRequest('/admin/submissions/'+item.id,{method:'PATCH',body,user,signal});
       if(!current())return;if(!knownItem(result?.item)||result.item.id!==item.id)throw Error();
       countReviewChange(item,result.item.status);
-      feedback(next==='published'?'Published. Visitors can now read this contribution.':next==='archived'?'Archived privately. Choose Archived to bring it back for review.':'Returned to the private review queue.');
+      feedback(next==='published'?'Published. Visitors can now read this contribution.':next==='archived'?(item.kind==='comment'?'Removed from the story. Choose Archived to restore or permanently delete this comment.':'Archived privately. Choose Archived to bring it back for review.'):'Returned to the private review queue.');
       await load(false,true);
     }catch(error){if(!current())return;pendingCount=null;pendingPartial=true;failReviewCount('cloudflare');feedback(error?.code==='cloudflare-http-409'?'This contribution changed in another tab. Refresh before trying again.':'The review could not be confirmed. Refresh to check its saved status before trying again.',true);button.disabled=false;}
   }
@@ -65,13 +65,13 @@ export async function initCloudflareInbox(user){
     const actions=make('div',undefined,'pending-actions');
     function action(text,next,primary=false){const button=make('button',text,primary?'primary-button':'secondary-button');button.type='button';button.addEventListener('click',()=>change(item,next,answer,button),{signal});actions.append(button);}
     if(item.status==='archived'){
-      action('Return to review','pending');
+      action(item.kind==='comment'?'Restore comment':'Return to review',item.kind==='comment'?'published':'pending');
       const deletion=make('button','Delete permanently','secondary-button');deletion.type='button';deletion.addEventListener('click',()=>remove(item,deletion),{signal});actions.append(deletion);
     }
     else{
-      action(item.status==='published'&&['question','comment'].includes(item.kind)?'Save public reply':item.status==='published'?'Keep published':item.kind==='question'?'Publish answer':'Approve contribution','published',true);
-      if(item.status==='published')action('Hide and review','pending');
-      action('Archive privately','archived');
+      action(item.status==='published'&&['question','comment'].includes(item.kind)?'Save public reply':item.status==='published'?'Keep published':item.kind==='question'?'Publish answer':item.kind==='comment'?'Show comment':'Approve contribution','published',true);
+      if(item.status==='published')action(item.kind==='comment'?'Hide comment':'Hide and review','pending');
+      action(item.kind==='comment'?'Remove comment':'Archive privately','archived');
     }
     node.append(actions);return node;
   }

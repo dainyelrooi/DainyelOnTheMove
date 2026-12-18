@@ -22,3 +22,9 @@
 .article-comments :focus-visible{outline:3px solid #e9b96e;outline-offset:4px}
 .comment-compose .comment-honeypot{position:absolute;left:-10000px;width:1px;height:1px;overflow:hidden}
 @media(max-width:600px){.comment-answer{margin-left:0}.comment-compose{padding:1rem}.article-comments button{white-space:normal}}
+
+.article-comments .primary-button,.article-comments .secondary-button{display:inline-flex;align-items:center;justify-content:center;padding:.85rem 1.2rem;border:1px solid #133c43;border-radius:8px;font:inherit;font-weight:700;cursor:pointer;text-decoration:none}
+.article-comments .primary-button{background:#133c43;color:#fdf9f2}
+.article-comments .secondary-button{background:#fdf9f2;color:#133c43;margin-top:1rem}
+.article-comments .primary-button:hover{background:#0c1b25}
+.article-comments button:disabled{opacity:.6;cursor:wait}
