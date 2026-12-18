@@ -243,7 +243,7 @@ test('comments are opt-in per Worker environment; public reads and writes remain
 });
 test('article intake needs consent and App Check and posts to its real public article immediately',async()=>{
  const f=fixture({comments:true});await data(await f.request('/submissions',{method:'POST',body:comment(),check:false}),401);
- for(const body of [{...comment(),publicationConsent:false},{...comment(),email:'never-store@fixture.invalid'},{...comment(),status:'published'},{...comment(),parentId:'admin'},{...comment(),parentId:'https://evil.invalid'},{...comment(),displayName:'a'},{...comment(),message:'tiny'}])await data(await f.request('/submissions',{method:'POST',body}),400);
+ for(const body of [{...comment(),publicationConsent:false},{...comment(),email:'never-store@fixture.invalid'},{...comment(),status:'published'},{...comment(),parentId:'admin'},{...comment(),parentId:'https://evil.invalid'},{...comment(),displayName:'a'},{...comment(),displayName:'😀'},{...comment(),message:'😀😀😀😀😀'},{...comment(),message:'tiny'}])await data(await f.request('/submissions',{method:'POST',body}),400);
  const receipt=await data(await f.request('/submissions',{method:'POST',body:comment()}),201);assert.equal(receipt.status,'published');
  assert.equal((await data(await f.request(commentsUrl('thailand')))).items.length,1);
  assert.equal((await data(await f.request('/public'))).replies.length,0);
