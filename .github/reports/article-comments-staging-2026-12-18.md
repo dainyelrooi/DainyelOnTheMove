@@ -35,4 +35,14 @@ No content, URL, source revision, photo, schedule or campaign relationship is ch
 
 ## Release boundary
 
-Everything described above applies to staging. Production has not been released. Confirm the final PR45 Hosting receipt and new empty-inbox wording after that merge; do not treat a successful workflow as a substitute for the native checks already described. A later owner-approved live release must use a fresh production-based candidate and must not merge unrelated staging work. Keep the additive D1 migration, backend switch and client gate bound to that same reviewed release. Production source/follow-up commits are 47f433a,689a870,24ddf96 and6156043; recompose generated HTML against current production content and include the report/instructions without copying test fixtures.
+Everything described above applies to staging. Production has not been released. Final PR45 staging merge582188edc2869c76d65ff40a1da19ded1bf2b646 passed Hosting50403397045 and regression50403397085. The served `/assets/cloudflare-admin.js` matches the reviewed source exactly after newline normalization (SHA-256 df97b717cace3a9abeba9d9c8dd998b77b5f4c968ba2a38a9e8dd80887c1eaca), including the direct-comment wording. `/thailand` returned200 with its comment widget; the internal report URL returned404. The browser connection was unavailable after an environment refresh, so this last wording update was checked in the actual served source rather than by claiming another native owner session. The earlier native posting/reply/remove/restore/hide/show checks remain the functional acceptance evidence. A later owner-approved live release must use a fresh production-based candidate and must not merge unrelated staging work. Keep the additive D1 migration, backend switch and client gate bound to that same reviewed release. Production source/follow-up commits are 47f433a,689a870,24ddf96 and6156043; recompose generated HTML against current production content and include the report/instructions without copying test fixtures.
+
+
+## Final state
+
+- Final staged functional candidate:6156043; acceptance documentation89348c0; staging merge582188edc2869c76d65ff40a1da19ded1bf2b646.
+- Final Worker:49e5ccf9-486f-4682-8f14-465e40e49895, existing EU staging D1 only. No production Worker/Hosting activation.
+- All386 Node checks and310 Python checks passed, with isolated access-rule checks also passing in GitHub regression. Public visitor and protected owner workflows were exercised before test cleanup.
+- Keyboard navigation reached Post comment with a visible focus ring, no horizontal overflow at604CSSpx, and the final teal button styling was visually inspected.
+- Private receipts, original schema/settings backup and exact owned-fixture cleanup receipts remain outside Git and OneDrive in `C:/Users/dainy/Documents/Codex/article-comments-staging`.
+- Review pages: `https://dainyelonthemove-staging.web.app/thailand` and the test admin's Inbox → Show → Story comments.
