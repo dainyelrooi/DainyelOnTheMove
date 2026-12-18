@@ -36,7 +36,7 @@ function mount(section,id){
   section.replaceChildren(make('span','Around this story','eyebrow'),heading,intro,status,list,retry,more,details);
   async function load(append=false){
     if(disposed||busy)return;busy=true;const run=++request;retry.disabled=more.disabled=true;
-    status.textContent='Loading approved comments…';
+    status.textContent='Loading comments…';
     try{
       const query=new URLSearchParams({article:id});if(append&&cursor)query.set('cursor',cursor);
       const value=await cloudflareRequest('/article-comments?'+query,{signal});

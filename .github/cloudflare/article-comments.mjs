@@ -26,6 +26,7 @@ export function createArticleComments({now,remoteJson,hosts,fail,keys,text,diges
   async function accept(input,request,env){
     if(!keys(input,['requestId','kind','parentId','displayName','message','publicationConsent'])||input.kind!=='comment'||!/^[a-f0-9]{32}$/.test(input.requestId||'')||input.publicationConsent!==true||!commentArticleUrl(input.parentId))fail(400,'invalid-input');
     const value={id:'cf-'+input.requestId,kind:'comment',parentId:input.parentId,displayName:text(input.displayName,2,40),message:text(input.message,10,1000),publicationConsent:true};
+    if([...value.displayName].length<2||[...value.message].length<10)fail(400,'invalid-input');
     const db=env.DB,hash=await digest(JSON.stringify(value));
     if(await db.prepare('SELECT id FROM removals WHERE id=?').bind(value.id).first())fail(410,'submission-removed');
     function replay(row){if(row.payload_hash!==hash)fail(409,'request-id-conflict');return {status:200,body:{id:row.id,status:'published',revision:1,replayed:true}};}
