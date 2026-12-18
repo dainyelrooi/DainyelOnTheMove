@@ -6,6 +6,7 @@ import {createWorker} from '../cloudflare/worker.mjs';
 
 const sql=await readFile(new URL('../cloudflare/schema.sql',import.meta.url),'utf8');
 const servicesSql=await readFile(new URL('../cloudflare/site-services.sql',import.meta.url),'utf8');
+const commentsSql=await readFile(new URL('../cloudflare/article-comments.sql',import.meta.url),'utf8');
 const crypto=globalThis.crypto, key=await crypto.subtle.generateKey({name:'RSASSA-PKCS1-v1_5',modulusLength:2048,publicExponent:new Uint8Array([1,0,1]),hash:'SHA-256'},true,['sign','verify']);
 const jwk={...await crypto.subtle.exportKey('jwk',key.publicKey),kid:'fixture-key',alg:'RS256',use:'sig'};
 const time=Date.parse('2026-10-29T12:00:00Z'),seconds=time/1000;
@@ -20,7 +21,7 @@ const appClaims={iss:'https://firebaseappcheck.googleapis.com/'+number,aud:['pro
 const ownerClaims={iss:'https://securetoken.google.com/'+project,aud:project,sub:owner,email:'owner@fixture.invalid',email_verified:true,iat:seconds-60,auth_time:seconds-100,exp:seconds+3540,firebase:{sign_in_second_factor:'totp'}};
 const appToken=await jwt(appClaims),ownerToken=await jwt(ownerClaims);
 class D1 {
-  constructor(){this.db=new DatabaseSync(':memory:');this.db.exec(sql);this.db.exec(servicesSql);this.calls=0;}
+  constructor(){this.db=new DatabaseSync(':memory:');this.db.exec(sql);this.db.exec(servicesSql);this.db.exec(commentsSql);this.calls=0;}
   prepare(query){
     const database=this;let args=[];
     const statement={bind(...values){args=values;return statement;},async first(column){database.calls++;const row=database.db.prepare(query).get(...args);return row?(column?row[column]:{...row}):null;},async all(){database.calls++;return{results:database.db.prepare(query).all(...args).map(row=>({...row}))};},async run(){database.calls++;const before=database.db.prepare('SELECT total_changes() AS n').get().n;database.db.prepare(query).run(...args);return{meta:{changes:Number(database.db.prepare('SELECT total_changes() AS n').get().n-before)}};}};
@@ -31,10 +32,11 @@ class D1 {
 // D1 batch returns rows for SELECT and executes every statement in one transaction.
 const originalPrepare=D1.prototype.prepare;
 D1.prototype.prepare=function(query){const statement=originalPrepare.call(this,query);statement.query=query;return statement;};
-function fixture({snapshot=null}={}){
+function fixture({snapshot=null,comments=false}={}){
   const db=new D1(),env={DB:db,ENABLED:'true',SPACE:'staging',FIREBASE_PROJECT_ID:project,FIREBASE_PROJECT_NUMBER:number,FIREBASE_APP_ID:app,OWNER_UID:owner,OWNER_EMAIL:'owner@fixture.invalid'};
+  if(comments)env.ARTICLE_COMMENTS_ENABLED='true';
   let currentTime=time;
-  const requests=[];const worker=createWorker({now:()=>currentTime,fetcher:async(url,options)=>{assert.equal(Object.hasOwn(options||{},'credentials'),false,'Workers reject the browser-only credentials option');assert.equal(options.redirect,'manual');requests.push(url);if(url.includes('/jwks')||url.includes('/jwk/securetoken@')||url.endsWith('/.well-known/jwks'))return new Response(JSON.stringify({keys:[jwk]}),{headers:{'cache-control':'public,max-age=300'}});if(snapshot&&url===origin+'/data/public-content/manifest.json')return Response.json(snapshot.manifest);if(snapshot&&url===origin+'/data/public-content/qa.json')return Response.json(snapshot.qa);throw Error('Unexpected remote service');}});
+  const requests=[];const worker=createWorker({now:()=>currentTime,fetcher:async(url,options)=>{assert.equal(Object.hasOwn(options||{},'credentials'),false,'Workers reject the browser-only credentials option');assert.equal(options.redirect,'manual');requests.push(url);if(url.includes('/jwks')||url.includes('/jwk/securetoken@')||url.endsWith('/.well-known/jwks'))return new Response(JSON.stringify({keys:[jwk]}),{headers:{'cache-control':'public,max-age=300'}});if(snapshot&&url===origin+'/data/public-content/manifest.json')return Response.json(snapshot.manifest);if(snapshot&&url===origin+'/data/public-content/cms.json')return Response.json(snapshot.cms);if(snapshot&&url===origin+'/data/public-content/qa.json')return Response.json(snapshot.qa);throw Error('Unexpected remote service');}});
   async function request(path,{method='GET',body,auth=false,check=true,headers={},ip='192.0.2.1'}={}){
     return worker.fetch(new Request('https://fixture.worker.invalid'+path,{method,headers:{Origin:origin,...(method!=='GET'?{'Content-Type':'application/json'}:{}),...(check?{'X-Firebase-AppCheck':appToken}:{}),...(auth?{Authorization:'Bearer '+ownerToken}:{}),'CF-Connecting-IP':ip,...headers},...(body!==undefined?{body:JSON.stringify(body)}:{})}),env);
   }
@@ -225,4 +227,77 @@ test('archive and restore accept trigger-inclusive D1 changes without weakening 
   assert.equal(restored.item.status,'pending');assert.equal(restored.item.revision,3);assert.equal(f.db.db.prepare('SELECT active FROM capacity').get().active,1);
   await data(await f.request('/admin/submissions/'+id,{method:'PATCH',auth:true,body:{revision:2,status:'archived'}}),409);
   assert.equal(f.db.db.prepare('SELECT status FROM submissions WHERE id = ?').get(id).status,'pending');assert.equal(f.db.db.prepare('SELECT active FROM capacity').get().active,1);
+});
+
+// Article comments share admission counters and the owner queue, never the Q&A feed.
+const comment=(suffix='a',parentId='thailand')=>({requestId:suffix.padStart(32,'0'),kind:'comment',parentId,displayName:'Fixture reader',message:'A synthetic staging comment for an isolated test.',publicationConsent:true});
+const commentsUrl=id=>'/article-comments?article='+id;
+function articleSnapshot(kind='blog'){
+ const stamp=new Date(time-60000).toISOString(),base={version:1,complete:true,space:'staging',generation:'a'.repeat(32),generatedAt:stamp};
+ const entry={id:'entry-'+'b'.repeat(32),version:1,kind,title:'Synthetic public story',excerpt:'A fixture introduction.',body:'Only an isolated test.',place:'',sources:'',videoUrl:'',photoIds:[],photoPlacements:[],heroPhotoId:'',heroLayout:'split',heroPosition:'center',storyLabel:'',tripPeriod:'',publishedAt:stamp,updatedAt:stamp,photos:[]};
+ const {id,version,title,excerpt,publishedAt,updatedAt}=entry;
+ return {manifest:{...base,domains:{qa:'qa.json',cms:'cms.json',website:'website.json'}},cms:{...base,entries:[entry],summaries:[{id,version,kind,title,excerpt,place:'',coverPhotoId:'',publishedAt,updatedAt}]}};
+}
+test('comments are opt-in per Worker environment; public reads and writes remain off by default',async()=>{
+ const f=fixture();await data(await f.request(commentsUrl('thailand')),404);await data(await f.request('/submissions',{method:'POST',body:comment()}),404);assert.equal(f.db.db.prepare('SELECT count(*) n FROM article_comments').get().n,0);
+});
+test('article intake needs consent and App Check and posts to its real public article immediately',async()=>{
+ const f=fixture({comments:true});await data(await f.request('/submissions',{method:'POST',body:comment(),check:false}),401);
+ for(const body of [{...comment(),publicationConsent:false},{...comment(),email:'never-store@fixture.invalid'},{...comment(),status:'published'},{...comment(),parentId:'admin'},{...comment(),parentId:'https://evil.invalid'},{...comment(),displayName:'a'},{...comment(),message:'tiny'}])await data(await f.request('/submissions',{method:'POST',body}),400);
+ const receipt=await data(await f.request('/submissions',{method:'POST',body:comment()}),201);assert.equal(receipt.status,'published');
+ assert.equal((await data(await f.request(commentsUrl('thailand')))).items.length,1);
+ assert.equal((await data(await f.request('/public'))).replies.length,0);
+ const rows=await data(await f.request('/admin/submissions?status=published&kind=comment',{auth:true}));assert.equal(rows.items[0].kind,'comment');assert.equal(rows.items[0].articleUrl,'/thailand');assert.equal(rows.items[0].message,comment().message);assert.equal(f.db.db.prepare('SELECT active FROM capacity').get().active,1);
+});
+test('an uncertain comment retries the immutable request once, conflicting text never overwrites it',async()=>{
+ const f=fixture({comments:true}),body=comment();await data(await f.request('/submissions',{method:'POST',body}),201);
+ assert.equal((await data(await f.request('/submissions',{method:'POST',body}))).replayed,true);
+ await data(await f.request('/submissions',{method:'POST',body:{...body,message:'A changed message must never overwrite the first.'}}),409);
+ assert.equal(f.db.db.prepare('SELECT count(*) n FROM admissions').get().n,1);assert.equal(f.db.db.prepare('SELECT count(*) n FROM article_comments').get().n,1);
+});
+test('moderation, optional owner answers and erasure require MFA and exact revisions; trigger counts are accepted',async()=>{
+ const f=fixture({comments:true}),body=comment(),{id}=await data(await f.request('/submissions',{method:'POST',body}),201),path='/admin/submissions/'+id;
+ await data(await f.request(path,{method:'PATCH',body:{revision:1,status:'published'}}),401);
+ await data(await f.request(path,{method:'PATCH',body:{revision:1,status:'published'},auth:true,check:false}),401);
+ const published=(await data(await f.request(path,{method:'PATCH',body:{revision:1,status:'published',answer:'An optional owner reply.'},auth:true}))).item;assert.equal(published.revision,2);
+ await data(await f.request(path,{method:'PATCH',body:{revision:1,status:'archived'},auth:true}),409);
+ const rows=(await data(await f.request(commentsUrl('thailand')))).items;assert.equal(rows[0].answer,'An optional owner reply.');assert.equal(rows[0].displayName,body.displayName);assert.ok(!JSON.stringify(rows).includes('payload_hash'));
+ await data(await f.request(path,{method:'DELETE',body:{revision:2},auth:true}),409);
+ await data(await f.request(path,{method:'PATCH',body:{revision:2,status:'archived'},auth:true}));assert.equal(f.db.db.prepare('SELECT active FROM capacity').get().active,0);
+ assert.equal((await data(await f.request(commentsUrl('thailand')))).items.length,0);
+ await data(await f.request(path,{method:'PATCH',body:{revision:3,status:'pending'},auth:true}));assert.equal(f.db.db.prepare('SELECT active FROM capacity').get().active,1);
+ await data(await f.request(path,{method:'PATCH',body:{revision:4,status:'archived'},auth:true}));
+ await data(await f.request(path,{method:'DELETE',body:{revision:5},auth:true}));await data(await f.request('/submissions',{method:'POST',body}),410);
+ assert.equal(f.db.db.prepare('SELECT count(*) n FROM article_comments').get().n,0);assert.equal(f.db.db.prepare('SELECT count(*) n FROM removals').get().n,1);
+});
+test('the old questions and article comments share atomic spam and active-capacity ceilings',async()=>{
+ const f=fixture({comments:true});for(let i=0;i<4;i++)await data(await f.request('/submissions',{method:'POST',body:question(String(i))}),201);
+ await data(await f.request('/submissions',{method:'POST',body:comment()}),201);await data(await f.request('/submissions',{method:'POST',body:comment('b')}),429);
+ assert.equal(f.db.db.prepare('SELECT count(*) n FROM admissions').get().n,5);assert.equal(f.db.db.prepare('SELECT active FROM capacity').get().active,5);
+ const full=fixture({comments:true});full.db.db.prepare('UPDATE capacity SET active=2000').run();await data(await full.request('/submissions',{method:'POST',body:comment()}),503);assert.equal(full.db.db.prepare('SELECT count(*) n FROM admissions').get().n,0);
+});
+test('CMS comments require complete current same-space published Stories or Field Notes, never facts, tips or private drafts',async()=>{
+ const id='entry-'+'b'.repeat(32);
+ for(const kind of ['blog','field-note']){const f=fixture({comments:true,snapshot:articleSnapshot(kind)});await data(await f.request('/submissions',{method:'POST',body:comment('a',id)}),201);assert.equal((await data(await f.request(commentsUrl(id)))).article,id);}
+ for(const kind of ['fact','tip']){const f=fixture({comments:true,snapshot:articleSnapshot(kind)});await data(await f.request(commentsUrl(id)),409);}
+ for(const mutate of [s=>s.cms.entries=[],s=>s.cms.complete=false,s=>s.cms.space='production',s=>s.cms.generation='c'.repeat(32),s=>s.manifest.domains.cms='https://evil.invalid',s=>s.cms.entries[0].email='never@fixture.invalid',s=>s.cms.entries[0].publishedAt=new Date(time+3600000).toISOString()]){
+  const snapshot=articleSnapshot();mutate(snapshot);const f=fixture({comments:true,snapshot});const response=await f.request('/submissions',{method:'POST',body:comment('a',id)});assert.ok([409,503].includes(response.status));assert.equal(f.db.db.prepare('SELECT count(*) n FROM article_comments').get().n,0);
+ }
+ const expired=articleSnapshot();expired.manifest.generatedAt=expired.cms.generatedAt=new Date(time-25*3600000).toISOString();await data(await fixture({comments:true,snapshot:expired}).request(commentsUrl(id)),503);
+});
+test('a withdrawn CMS article closes public comments and further approvals after the bounded parent check cache',async()=>{
+ const snapshot=articleSnapshot(),f=fixture({comments:true,snapshot}),id=snapshot.cms.entries[0].id,{id:commentId}=await data(await f.request('/submissions',{method:'POST',body:comment('a',id)}),201);
+ await data(await f.request('/admin/submissions/'+commentId,{method:'PATCH',body:{revision:1,status:'published'},auth:true}));
+ snapshot.cms.entries=[];snapshot.cms.summaries=[];f.advance(15001);
+ await data(await f.request(commentsUrl(id)),409);await data(await f.request('/submissions',{method:'POST',body:comment('c',id)}),409);
+ await data(await f.request('/admin/submissions/'+commentId,{method:'PATCH',body:{revision:2,status:'published',answer:'Do not expose on a withdrawn article.'},auth:true}),409);
+ await data(await f.request('/admin/submissions/'+commentId,{method:'PATCH',body:{revision:2,status:'archived'},auth:true}));
+});
+test('comments paginate three per article without leaks or duplicates, mixed owner queues keep stable cursors',async()=>{
+ const f=fixture({comments:true});for(let i=0;i<5;i++){const {id}=await data(await f.request('/submissions',{method:'POST',body:comment(String(i))}),201);await data(await f.request('/admin/submissions/'+id,{method:'PATCH',body:{revision:1,status:'published'},auth:true}));}
+ const first=await data(await f.request(commentsUrl('thailand')));assert.equal(first.items.length,3);assert.ok(first.nextCursor);
+ const second=await data(await f.request(commentsUrl('thailand')+'&cursor='+first.nextCursor));assert.equal(second.items.length,2);assert.equal(second.nextCursor,null);assert.equal(new Set([...first.items,...second.items].map(r=>r.id)).size,5);
+ assert.equal((await data(await f.request(commentsUrl('bali')))).items.length,0);
+ for(const suffix of ['&private=1','&article=bali','&cursor=bad'])await data(await f.request(commentsUrl('thailand')+suffix),400);
+ await data(await f.request('/admin/submissions?status=published',{auth:true}));assert.equal((await data(await f.request('/public'))).threads.length,0);
 });
