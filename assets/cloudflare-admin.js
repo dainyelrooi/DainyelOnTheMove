@@ -88,7 +88,7 @@ export async function initCloudflareInbox(user){
       for(const item of result.items)if(!shown.has(item.id)){shown.add(item.id);list.append(card(item));}
       cursor=result.nextCursor;more.hidden=!cursor;
       if(selected==='pending'){pendingCount=shown.size;pendingPartial=!!cursor;}showPendingCount();
-      if(!keepFeedback)feedback(shown.size?shown.size+' contributions shown. All new submissions stay private until you approve them.':'No '+filter.value+' contributions in this inbox.');
+      if(!keepFeedback)feedback(shown.size?shown.size+(selected==='comments'?' story comments shown. You can reply, hide or remove any comment.':' contributions shown. Questions and community posts need approval; story comments appear directly.'):selected==='comments'?'No public story comments in this inbox.':'No '+filter.value+' contributions in this inbox.');
     }catch{if(current()&&attempt===request){if(selected==='pending'){pendingCount=null;pendingPartial=true;failReviewCount('cloudflare');}feedback('This inbox could not load. Use Refresh to try again. No contribution has been changed.',true);}}
     finally{if(current()&&attempt===request){loading=false;refresh.disabled=false;more.disabled=false;}}
   }
