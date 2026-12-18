@@ -1,5 +1,12 @@
 # AGENTS.md — Persistent instructions for DainyelOnTheMove
 
+## Owner-approved article comments production release — 18 December 2026
+
+- After staged visitor and protected owner acceptance, the owner explicitly says “Ga live”. This authorises this production-based comments release, including the additive table in the existing EU production D1 and activation of the existing production Worker/client. No unrelated staging changes may be merged into main.
+- Story and Field Note comments appear immediately after App Check, a verified public article and an explicit public-posting choice; the owner can reply, hide, remove/restore and erase an archived comment. Existing Q&A remains pending-only. Preserve shared admission/capacity limits, immutable retries, tombstones, exact origins, Google/TOTP and revision checks.
+- Keep source content, URLs, dates, photographs, schedules, campaigns and private-guide gates intact. No mail, paid service, new timer, Firebase Rules/Auth change or topic-preference activation is authorised. Keep current Worker variables/bindings intact and omit Cron configuration so existing triggers stay in place.
+- Staging evidence is in `.github/reports/article-comments-staging-2026-12-18.md`; production checks and receipts belong in `.github/reports/article-comments-live-2026-12-18.md`. Do not claim a new production owner sign-in or visitor submission unless actually performed; the staged flows were exercised and their labelled fixture was erased.
+
 ## Owner-approved SEO production release — 16 December 2026
 
 - The owner explicitly says “zet ze live” for the reviewed whole-site SEO candidate. This authorises only its production-based branch: Postcard metadata, homepage description, complete sharing tags and reciprocal links to already-reviewed public guides. Do not merge unrelated staging work into main.

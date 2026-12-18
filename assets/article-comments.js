@@ -71,5 +71,5 @@ function sync(){
   for(const [node,stop] of active)if(!node.isConnected||!articleId(node)){stop();active.delete(node);node.replaceChildren();}
   for(const node of document.querySelectorAll('[data-article-comments]')){const id=articleId(node);if(id&&!active.has(node))active.set(node,mount(node,id));}
 }
-// This reviewed candidate is staging-only until the owner approves its release.
-if(space==='staging'&&!/[?&](?:website-preview|preview)=/.test(location.search)&&window.parent===window){sync();window.addEventListener('site:article-rendered',sync);}
+// Owner-approved release: supported live/test sites only; private previews stay inactive.
+if(['production','staging'].includes(space)&&!/[?&](?:website-preview|preview)=/.test(location.search)&&window.parent===window){sync();window.addEventListener('site:article-rendered',sync);}

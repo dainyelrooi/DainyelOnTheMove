@@ -13,7 +13,7 @@ class Node{
  append(...nodes){this.children.push(...nodes);}
 }
 function api(){
- const context={space:'production',location:{search:'',pathname:'/thailand'},window:{},document:{createElement:tag=>new Node(tag)},Map,Set,Date,Intl,URLSearchParams};context.window.parent=context.window;
+ const context={space:'unsupported',location:{search:'',pathname:'/thailand'},window:{},document:{createElement:tag=>new Node(tag)},Map,Set,Date,Intl,URLSearchParams};context.window.parent=context.window;
  vm.runInNewContext(run+'\nglobalThis.api={validCommentPage,commentCard};',context);return context.api;
 }
 test('visitor pages validate the exact article, bounded comments, dates and cursors',()=>{
@@ -33,9 +33,16 @@ test('server rendering attaches only Stories and Field Notes, preserves identity
   assert.equal(JSON.stringify(value),original);
  }
 });
-test('production and private previews do not initialise the staged comment feature',()=>{
- for(const [space,search,frame] of [['production','',false],['staging','?website-preview=1',false],['staging','?preview=1',false],['staging','',true]]){
+test('unsupported hosts and private previews do not initialise the comment feature',()=>{
+ for(const [space,search,frame] of [['unsupported','',false],['staging','?website-preview=1',false],['production','?website-preview=1',false],['staging','?preview=1',false],['staging','',true],['production','',true]]){
   const window={},context={space,location:{search},window,Map};window.parent=frame?{}:window;
   vm.runInNewContext(run,context); // No DOM or service handle: accidental initialisation throws.
  }
+});
+
+test('the approved live release initialises comments on production and staging without enabling topic-preference rollout',async()=>{
+ for(const space of ['production','staging']){
+  const calls=[],window={},context={space,location:{search:''},window,Map,document:{querySelectorAll:()=>[]}};window.parent=window;window.addEventListener=name=>calls.push(name);vm.runInNewContext(run,context);assert.deepEqual(calls,['site:article-rendered']);
+ }
+ const environment=await readFile(new URL('../../assets/site-environment.js',import.meta.url),'utf8');assert.match(environment,/postcardTopicPreferencesEnabled = space === 'staging'/);
 });

@@ -32,13 +32,14 @@ class D1 {
 // D1 batch returns rows for SELECT and executes every statement in one transaction.
 const originalPrepare=D1.prototype.prepare;
 D1.prototype.prepare=function(query){const statement=originalPrepare.call(this,query);statement.query=query;return statement;};
-function fixture({snapshot=null,comments=false}={}){
-  const db=new D1(),env={DB:db,ENABLED:'true',SPACE:'staging',FIREBASE_PROJECT_ID:project,FIREBASE_PROJECT_NUMBER:number,FIREBASE_APP_ID:app,OWNER_UID:owner,OWNER_EMAIL:'owner@fixture.invalid'};
+function fixture({snapshot=null,comments=false,namespace='staging'}={}){
+  const db=new D1(),env={DB:db,ENABLED:'true',SPACE:namespace,FIREBASE_PROJECT_ID:project,FIREBASE_PROJECT_NUMBER:number,FIREBASE_APP_ID:app,OWNER_UID:owner,OWNER_EMAIL:'owner@fixture.invalid'};
   if(comments)env.ARTICLE_COMMENTS_ENABLED='true';
+  const siteOrigin=namespace==='production'?'https://dainyelonthemove.com':origin;
   let currentTime=time;
-  const requests=[];const worker=createWorker({now:()=>currentTime,fetcher:async(url,options)=>{assert.equal(Object.hasOwn(options||{},'credentials'),false,'Workers reject the browser-only credentials option');assert.equal(options.redirect,'manual');requests.push(url);if(url.includes('/jwks')||url.includes('/jwk/securetoken@')||url.endsWith('/.well-known/jwks'))return new Response(JSON.stringify({keys:[jwk]}),{headers:{'cache-control':'public,max-age=300'}});if(snapshot&&url===origin+'/data/public-content/manifest.json')return Response.json(snapshot.manifest);if(snapshot&&url===origin+'/data/public-content/cms.json')return Response.json(snapshot.cms);if(snapshot&&url===origin+'/data/public-content/qa.json')return Response.json(snapshot.qa);throw Error('Unexpected remote service');}});
+  const requests=[];const worker=createWorker({now:()=>currentTime,fetcher:async(url,options)=>{assert.equal(Object.hasOwn(options||{},'credentials'),false,'Workers reject the browser-only credentials option');assert.equal(options.redirect,'manual');requests.push(url);if(url.includes('/jwks')||url.includes('/jwk/securetoken@')||url.endsWith('/.well-known/jwks'))return new Response(JSON.stringify({keys:[jwk]}),{headers:{'cache-control':'public,max-age=300'}});if(snapshot&&url===siteOrigin+'/data/public-content/manifest.json')return Response.json(snapshot.manifest);if(snapshot&&url===siteOrigin+'/data/public-content/cms.json')return Response.json(snapshot.cms);if(snapshot&&url===siteOrigin+'/data/public-content/qa.json')return Response.json(snapshot.qa);throw Error('Unexpected remote service');}});
   async function request(path,{method='GET',body,auth=false,check=true,headers={},ip='192.0.2.1'}={}){
-    return worker.fetch(new Request('https://fixture.worker.invalid'+path,{method,headers:{Origin:origin,...(method!=='GET'?{'Content-Type':'application/json'}:{}),...(check?{'X-Firebase-AppCheck':appToken}:{}),...(auth?{Authorization:'Bearer '+ownerToken}:{}),'CF-Connecting-IP':ip,...headers},...(body!==undefined?{body:JSON.stringify(body)}:{})}),env);
+    return worker.fetch(new Request('https://fixture.worker.invalid'+path,{method,headers:{Origin:siteOrigin,...(method!=='GET'?{'Content-Type':'application/json'}:{}),...(check?{'X-Firebase-AppCheck':appToken}:{}),...(auth?{Authorization:'Bearer '+ownerToken}:{}),'CF-Connecting-IP':ip,...headers},...(body!==undefined?{body:JSON.stringify(body)}:{})}),env);
   }
   return{db,env,worker,request,requests,advance(ms){currentTime+=ms;},time(){return currentTime;}};
 }
@@ -300,4 +301,14 @@ test('comments paginate three per article without leaks or duplicates, mixed own
  assert.equal((await data(await f.request(commentsUrl('bali')))).items.length,0);
  for(const suffix of ['&private=1','&article=bali','&cursor=bad'])await data(await f.request(commentsUrl('thailand')+suffix),400);
  await data(await f.request('/admin/submissions?status=published',{auth:true}));assert.equal((await data(await f.request('/public'))).threads.length,0);
+});
+
+test('the production comment release pins the production parent and refuses staging origins',async()=>{
+ const snapshot=articleSnapshot();snapshot.manifest.space=snapshot.cms.space='production';const id=snapshot.cms.entries[0].id,f=fixture({comments:true,namespace:'production',snapshot});
+ await data(await f.request(commentsUrl(id)));
+ const receipt=await data(await f.request('/submissions',{method:'POST',body:comment('a',id)}),201);assert.equal(receipt.status,'published');
+ assert.equal((await data(await f.request(commentsUrl(id)))).items.length,1);
+ await data(await f.request(commentsUrl(id),{headers:{Origin:origin}}),403);
+ await data(await f.request('/admin/submissions?status=published&kind=comment',{auth:true,headers:{Origin:origin}}),403);
+ assert.ok(f.requests.includes('https://dainyelonthemove.com/data/public-content/manifest.json'));assert.ok(!f.requests.includes(origin+'/data/public-content/manifest.json'));
 });

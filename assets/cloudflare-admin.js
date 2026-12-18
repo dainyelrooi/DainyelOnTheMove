@@ -16,7 +16,7 @@ export async function initCloudflareInbox(user){
   const list=section.querySelector('[data-cloudflare-items]'),status=section.querySelector('[data-cloudflare-status]'),filter=section.querySelector('[data-cloudflare-filter]'),refresh=section.querySelector('[data-cloudflare-refresh]'),more=section.querySelector('[data-cloudflare-more]');
   const current=()=>session===run;
   try{const configured=await getCloudflareConfig();if(!current())return;if(!configured){setReviewCount('cloudflare',0);return;}}catch{if(current()){failReviewCount('cloudflare');section.hidden=false;status.textContent='This inbox could not connect. Your existing questions remain in their usual sections below.';}return;}
-  if(space==='staging'&&!filter.querySelector('[value=comments]')){const option=make('option','Story comments');option.value='comments';filter.append(option);}
+  if(['production','staging'].includes(space)&&!filter.querySelector('[value=comments]')){const option=make('option','Story comments');option.value='comments';filter.append(option);}
   section.hidden=false;controller=new AbortController();const signal=controller.signal;
   let cursor=null,loading=false,request=0,pendingCount=null,pendingPartial=true;const shown=new Set();
   const showPendingCount=()=>setReviewCount('cloudflare',pendingCount??0,{partial:pendingPartial||pendingCount===null});
