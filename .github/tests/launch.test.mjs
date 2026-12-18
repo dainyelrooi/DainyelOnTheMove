@@ -66,12 +66,12 @@ test('combined owner review badge includes the independent inbox and never calls
 
 async function independentReviewFixture({configured=true,failed=false,partial=false}={}){
   const source=await readFile(new URL('assets/cloudflare-admin.js',root),'utf8');
-  const node=()=>({children:[],listeners:{},dataset:{},hidden:false,disabled:false,textContent:'',value:'',append(...items){this.children.push(...items);},replaceChildren(...items){this.children=[...items];},addEventListener(name,handler){this.listeners[name]=handler;}});
+  const node=()=>({children:[],listeners:{},dataset:{},hidden:false,disabled:false,textContent:'',value:'',querySelector(selector){return this.children.find(child=>selector==='[value=comments]'&&child.value==='comments');},append(...items){this.children.push(...items);},replaceChildren(...items){this.children=[...items];},addEventListener(name,handler){this.listeners[name]=handler;}});
   const section=node(),fields=new Map(['items','status','filter','refresh','more'].map(key=>[key,node()]));fields.get('filter').value='pending';
   section.querySelector=selector=>fields.get(/data-cloudflare-([a-z]+)/.exec(selector)?.[1]);
   const rows=Array.from({length:3},(_,index)=>({id:'cf-'+String(index+1).padStart(32,'0'),kind:'question',question:'Synthetic private review fixture.',status:'pending',revision:1}));
   const calls=[],counts=[];let failNext=failed;
-  const context={AbortController,URLSearchParams,Intl,Date,window:{confirm:()=>false},document:{querySelector:()=>section,createElement:()=>node()},
+  const context={space:'staging',AbortController,URLSearchParams,Intl,Date,window:{confirm:()=>false},document:{querySelector:()=>section,createElement:()=>node()},
     getCloudflareConfig:async()=>configured?'https://fixture.workers.dev':null,
     setReviewCount:(key,value,options={})=>counts.push({key,value,...options}),resetReviewCount:key=>counts.push({key,loading:true}),failReviewCount:key=>counts.push({key,error:true}),
     cloudflareRequest:async(path,options={})=>{calls.push({path,...options});if(failNext){failNext=false;throw Error('isolated network failure');}
