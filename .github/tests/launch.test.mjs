@@ -98,3 +98,14 @@ test('disabled or failed independent inbox cannot leave a false empty review bad
   const uncertain=await independentReviewFixture();const answer=uncertain.fields.get('items').children[0].children.find(child=>child.id?.startsWith('cf-answer-'));answer.value='An isolated fixture answer.';
   uncertain.fail();await uncertain.action(0);assert.equal(uncertain.lastCount().error,true,'An unconfirmed owner update invalidates the old count.');
 });
+
+
+test('public story comment controls remove and restore without implying approval or changing the pending question count',async()=>{
+ const f=await independentReviewFixture();
+ const row={id:'cf-'+'a'.repeat(32),kind:'comment',question:'A public article',message:'Synthetic public staging comment.',displayName:'Fixture reader',articleTitle:'A public article',articleUrl:'',status:'published',revision:1,answer:''};f.rows.push(row);
+ await f.filter('comments');assert.equal(f.lastCount().value,3);assert.match(f.fields.get('status').textContent,/story comments shown/);assert.doesNotMatch(f.fields.get('status').textContent,/stay private|until you approve/);
+ let actions=f.fields.get('items').children[0].children.at(-1).children;
+ await actions.find(button=>button.textContent==='Remove comment').listeners.click();assert.equal(row.status,'archived');assert.equal(f.lastCount().value,3);
+ await f.filter('archived');actions=f.fields.get('items').children[0].children.at(-1).children;
+ await actions.find(button=>button.textContent==='Restore comment').listeners.click();assert.equal(row.status,'published');assert.equal(f.lastCount().value,3);
+});
