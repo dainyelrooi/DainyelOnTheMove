@@ -1,5 +1,12 @@
 # AGENTS.md — Persistent instructions for DainyelOnTheMove
 
+## Owner-requested article comments — staging, 18 December 2026
+
+- The owner approved building comments beneath each public Story and Field Note on staging first. Production is not approved for this feature.
+- The owner then explicitly requested direct posting without owner approval. Only these new article comments are therefore published immediately after App Check, a verified public article and an explicit public-posting choice. Existing Ask Dainyel, community questions and replies remain pending-only.
+- Reuse the existing EU staging D1 and protected Google/TOTP owner inbox for replying, hiding, archiving/restoring and archived-only erasure. Preserve atomic shared admission/capacity limits, immutable retries and removal tombstones. No email, tracking, paid service, new timer or Rules/Auth change.
+- Source candidate 47f433a is based on production; staging integration is f4009e2 (PR43). Do not merge unrelated staging work into main. Remote storage activation and real-browser acceptance are still pending; never call this complete based only on local tests.
+
 ## Owner-approved companion guide production release — 14 December 2026
 
 - After the complete staging acceptance the owner explicitly says “ga live”. This authorises the tested guide feature on production, including the minimal owner/TOTP-only production guide storage addition needed by its live admin. It supersedes this feature's earlier staging-only gate, not any unrelated release protection.

@@ -1,5 +1,5 @@
 /* Independent inbox. Existing Firebase signs identity/App Check;
- * private pending content lives in D1 and is never automatically published.
+ * questions remain pending in D1. Owner-requested article comments post directly.
  * The separate Postcard image route stores only explicitly shared JPEGs.
  * No Firestore requests, service account or mail provider. */
 import {createArticleComments,commentsEnabled,commentArticleUrl} from './article-comments.mjs';

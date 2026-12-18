@@ -1,4 +1,4 @@
-/* One article, one moderated conversation. No mail, accounts or remote AI.
+/* One article, one conversation with owner removal controls. No mail, accounts or remote AI.
  * Caller retains the existing origin, App Check and owner/TOTP boundaries. */
 import {validatePublicSnapshot} from '../../assets/public-snapshot.js';
 import {staticCommentArticles} from '../../assets/article-comment-parents.js';
