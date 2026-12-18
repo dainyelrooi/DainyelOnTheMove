@@ -5,7 +5,7 @@
 - The owner approved building comments beneath each public Story and Field Note on staging first. Production is not approved for this feature.
 - The owner then explicitly requested direct posting without owner approval. Only these new article comments are therefore published immediately after App Check, a verified public article and an explicit public-posting choice. Existing Ask Dainyel, community questions and replies remain pending-only.
 - Reuse the existing EU staging D1 and protected Google/TOTP owner inbox for replying, hiding, archiving/restoring and archived-only erasure. Preserve atomic shared admission/capacity limits, immutable retries and removal tombstones. No email, tracking, paid service, new timer or Rules/Auth change.
-- Source candidate 47f433a is based on production; staging integration is f4009e2 (PR43). Do not merge unrelated staging work into main. Remote storage activation and real-browser acceptance are still pending; never call this complete based only on local tests.
+- Source candidate 47f433a is based on production; staging integration f4009e2 plus follow-ups689a870,24ddf96 and6156043 were reviewed on staging (PR43–45). Do not merge unrelated staging work into main. Existing EU staging D1 activation and real native visitor/owner acceptance passed on 18 December 2026: direct posting, public owner answer, removal/restore with answer preserved, hide/show and final cleanup. See `.github/reports/article-comments-staging-2026-12-18.md`. Production remains gated off pending a separate owner-approved release.
 
 ## Owner-approved companion guide production release — 14 December 2026
 

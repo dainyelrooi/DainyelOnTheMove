@@ -10,15 +10,29 @@ No content, URL, source revision, photo, schedule or campaign relationship is ch
 
 ## Confirmed so far
 
-- 65 focused Node checks passed on the production-based candidate; 55 passed after staging integration and the owner's immediate-publication clarification.
+- All 386 Node checks in the release workflow passed locally on the final functional candidate; the new Unicode/control and owner Remove/Restore checks also passed. PR43 regression50339609517 and preview50339609537 succeeded. Staging Hosting50340014036 and regression50340014053 succeeded.
 - 310 Python checks passed. Those tests use isolated fixtures; their simulated provider messages are not actual provider mutations.
 - Dedicated cases cover immediate publication, App Check and consent rejection, fixed public article binding, private/future/fact/tip rejection, bounded snapshot freshness, retries, shared spam/capacity ceilings, exact owner revisions, owner answers, hiding/restoration and erasure tombstones.
 - Source candidate:47f433a; staging integration:f4009e2; PR43. The separate feature branch preserves the production-based candidate for a later reviewed release.
 
-## Still pending
+## Remote visitor acceptance confirmed
 
-- Additive migration and Worker activation on the existing staging D1 only; no production deployment is approved.
-- Staging Hosting deployment and native visitor/owner acceptance, including a synthetic test comment, owner reply and removal.
-- Existing Wrangler connection requires authentication renewal. The official device flow requests exactly account read, user read, Workers write, D1 write and normal background refresh; use OS keychain storage. Do not inspect tokens or broaden access. Browser confirmation is awaiting the owner.
+- Added only the new table/indexes/triggers in the existing EU staging D1. The initial comment count was zero; existing tables were not rewritten.
+- Worker49e5ccf9-486f-4682-8f14-465e40e49895 is deployed only to `dotm-inbox-staging`. All pre-existing bindings and plain-text settings were read back unchanged after initial activation. The existing daily03:17UTC admission cleanup was retained. Production was not deployed.
+- Owner completed Cloudflare authentication renewal. The working narrowly scoped connection uses account/user read, Workers Scripts write, D1 write and normal background refresh. OAuth credentials are encrypted with the key in Windows Credential Manager; no token was inspected or copied into source.
+- A real native-browser visitor submitted an explicitly labelled synthetic staging comment under `/thailand`. It appeared immediately and independently of approval. A real generated CMS Field Note at `/entry/entry-b1573977cd384fb99062a7fdbc1b33ae` loaded its own empty conversation, proving that the other article's comment did not leak into it.
+- The comments loaded only at the reading footer/explicit interaction. A narrow screen showed the form and comment without horizontal overflow. Button styling and clear owner Remove/Restore actions are in the final staging polish candidate PR44.
+- The harmless internal report URL returned404. Direct Python Worker probes were blocked by the edge with1010; actual browser reads and posting succeeded, so those tool probes are not treated as feature failures or successful server checks.
 
-Do not report the comments as available on the testsite until those remote and browser checks actually succeed.
+## Owner browser acceptance confirmed
+
+- The owner privately completed Google and Authenticator in the existing staging admin. No sign-in credential or token was read. The same-tab reload retained the protected session and loaded the final Remove/Restore controls.
+- Selected Inbox → Story comments. The real owner saved a clearly labelled test answer and the actual public story displayed it as Dainyel's reply.
+- Remove comment archived the row at the next revision; a fresh public page showed no comments. Restore comment returned the same comment and preserved its answer. Hide comment removed it from public view; Show comment returned it to published state. A final Remove comment again removed the comment and answer publicly.
+- Independent saved-state readback confirmed exactly this synthetic fixture at revision 7, archived. Cleanup deleted only the exact owned test ID, nickname, message, answer, parent and revision, preserving the opaque erasure tombstone. Readback: zero fixture rows, one tombstone. No other contribution was edited or erased. Archived-only permanent API erasure is covered by isolated Worker tests; this native test used the reversible owner Remove/Restore controls and exact CLI cleanup.
+- PR44 passed regression50341628084/preview50341628497; its staging Hosting50342017900 and regression50342017895 passed. PR45's functional head6156043 passed regression50343382426/preview50343382658; it removes the obsolete approval message and adds the review-count/Remove/Restore regression.
+- The catalogue of 819 existing editor controls is unchanged. All content, URLs, source revisions, photos, publication schedules and campaign relationships are preserved. No newsletter/test email or new notification was sent.
+
+## Release boundary
+
+Everything described above applies to staging. Production has not been released. Confirm the final PR45 Hosting receipt and new empty-inbox wording after that merge; do not treat a successful workflow as a substitute for the native checks already described. A later owner-approved live release must use a fresh production-based candidate and must not merge unrelated staging work. Keep the additive D1 migration, backend switch and client gate bound to that same reviewed release. Production source/follow-up commits are 47f433a,689a870,24ddf96 and6156043; recompose generated HTML against current production content and include the report/instructions without copying test fixtures.
