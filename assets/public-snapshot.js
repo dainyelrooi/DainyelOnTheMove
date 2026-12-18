@@ -31,6 +31,10 @@ function validData(value,domain,space,now){
   if(domain==='website')return keys(value,[...base,'sections'])&&rows(value.sections)&&value.sections.every(section);
   return false;
 }
+// Shared by the public reader and the isolated comment service.
+export function validatePublicSnapshot(domain,manifest,value,space,now=Date.now()){
+  return own(names,domain)&&keys(manifest,['version','complete','space','generation','generatedAt','domains'])&&envelope(manifest,space,now)&&keys(manifest.domains,Object.keys(names))&&Object.keys(manifest.domains).length===3&&Object.entries(names).every(([key,name])=>manifest.domains[key]===name)&&validData(value,domain,space,now)&&value.generation===manifest.generation&&value.generatedAt===manifest.generatedAt;
+}
 async function json(path,maxBytes){
   const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),2500);
   try{

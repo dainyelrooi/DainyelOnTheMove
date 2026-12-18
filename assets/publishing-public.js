@@ -24,7 +24,7 @@ const photoNotebooks=document.querySelector('[data-photo-notebooks]');
 if(photoNotebooks)initReadingPhotoGalleries(photoNotebooks);
 let stopReader;
 function setMeta(name,value,property=false){let node=document.querySelector('meta['+(property?'property':'name')+'="'+name+'"]');if(!node){node=element('meta');node.setAttribute(property?'property':'name',name);document.head.append(node);}node.content=value;}
-function noEntry(message){root.removeAttribute('data-server-content-hash');stopReader?.();stopReader=null;root.classList.remove('cms-story','article-page');root.replaceChildren(element('h1','This entry is not available.'),element('p',message));const a=element('a','Explore the stories →','text-link');a.href='/stories';root.append(a);setMeta('robots','noindex,nofollow');window.dispatchEvent(new Event('site:article-rendered'));}
+function noEntry(message){root.removeAttribute('data-server-content-hash');root.removeAttribute('data-entry-kind');stopReader?.();stopReader=null;root.classList.remove('cms-story','article-page');root.replaceChildren(element('h1','This entry is not available.'),element('p',message));const a=element('a','Explore the stories →','text-link');a.href='/stories';root.append(a);setMeta('robots','noindex,nofollow');window.dispatchEvent(new Event('site:article-rendered'));}
 function showEntry(id,entry,photos,cached,photosOnly=false){
   root.removeAttribute('data-server-content-hash');
   stopReader?.();renderArticle(root,entry,photos,{prefix:id});
