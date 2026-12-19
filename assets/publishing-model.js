@@ -80,8 +80,21 @@ export function validateEntry(value,{complete=true}={}){
   return value;
 }
 function inline(parent,text){
-  const pattern=/\[([^\]\n]{1,180})\]\((https:\/\/[^\s)]+)\)|\*\*([^*\n]+)\*\*/g;let start=0;
-  for(const match of text.matchAll(pattern)){parent.append(document.createTextNode(text.slice(start,match.index)));if(match[3])parent.append(element('strong',match[3]));else{const href=safeLink(match[2]);if(href){const a=element('a',match[1]);a.href=href;a.target='_blank';a.rel='noopener noreferrer';parent.append(a);}else parent.append(document.createTextNode(match[0]));}start=match.index+match[0].length;}
+  // Bounded plain-text explanations: [[word|meaning]]. Never interpret HTML
+  // or URLs in a definition. Native popovers provide Escape/light dismissal.
+  const pattern=/\[\[([^\]\n|]{1,80})\|([^\]\n]{1,600})\]\]|\[([^\]\n]{1,180})\]\((https:\/\/[^\s)]+)\)|\*\*([^*\n]+)\*\*/g;let start=0;
+  for(const match of text.matchAll(pattern)){
+    parent.append(document.createTextNode(text.slice(start,match.index)));
+    if(match[1]){
+      const term=element('span',undefined,'cms-term'),button=element('button',match[1],'cms-term-trigger'),note=element('span',undefined,'cms-term-note'),close=element('button','Close','cms-term-close');
+      note.id=newId('term');note.setAttribute('popover','auto');note.setAttribute('role','note');
+      button.setAttribute('type','button');button.setAttribute('popovertarget',note.id);button.setAttribute('aria-details',note.id);button.setAttribute('title',match[2]);
+      close.setAttribute('type','button');close.setAttribute('popovertarget',note.id);close.setAttribute('popovertargetaction','hide');close.setAttribute('aria-label','Close explanation');
+      note.append(element('strong',match[1]),element('span',match[2],'cms-term-definition'),close);term.append(button,note);parent.append(term);
+    }else if(match[5])parent.append(element('strong',match[5]));
+    else{const href=safeLink(match[4]);if(href){const a=element('a',match[3]);a.href=href;a.target='_blank';a.rel='noopener noreferrer';parent.append(a);}else parent.append(document.createTextNode(match[0]));}
+    start=match.index+match[0].length;
+  }
   parent.append(document.createTextNode(text.slice(start)));
 }
 // Keep the saved writing intact; only join runs of short prose for reading.
