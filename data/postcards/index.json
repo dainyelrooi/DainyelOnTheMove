@@ -2,6 +2,18 @@
   "schemaVersion": 1,
   "editions": [
     {
+      "id": "brevo-48",
+      "exportVersion": 3,
+      "title": "From Tayrona's beaches to a birthday by the river",
+      "sentAt": "2026-12-19T12:02:40.000+01:00",
+      "availableAt": "2026-12-19T11:02:40+00:00",
+      "photo": {
+        "src": "https://dainyelonthemove.com/assets/tayrona/cover-coast.webp",
+        "alt": ""
+      },
+      "excerpt": "Tayrona was one of the places I most wanted to see in Colombia. Getting there took rather longer than planned, but the jungle trails, beaches and a very lazy day at The Valley made it worth the journey."
+    },
+    {
       "id": "brevo-42",
       "exportVersion": 3,
       "title": "A little culture on your plate",
