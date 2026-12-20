@@ -2,6 +2,15 @@
   "schemaVersion": 1,
   "editions": [
     {
+      "id": "brevo-35",
+      "exportVersion": 3,
+      "title": "There’s always more to ask.",
+      "sentAt": "2026-12-20T11:03:06.000+01:00",
+      "availableAt": "2026-12-20T10:03:06+00:00",
+      "photo": null,
+      "excerpt": "Two small discoveries from southern Peru, followed by an invitation for you."
+    },
+    {
       "id": "brevo-48",
       "exportVersion": 3,
       "title": "From Tayrona's beaches to a birthday by the river",
