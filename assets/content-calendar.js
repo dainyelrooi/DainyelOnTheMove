@@ -281,14 +281,16 @@ export function initContentCalendar(db) {
     if(!await confirmOwnerAction(question,options)||active!==state)return;
     if(!state.ready||state.busy||state.writes.size||state.photoBusy||state.visibilityBusy)return;
     state.bulkBusy=true;state.busy=true;for(const row of selection)state.writes.add(row.id);controls(state);status(ui('complete-status'),done?'Saving checklist checkmarks…':'Restoring checklist checkmarks…');
+    let confirmed=false;
     try{
       const receipt=await saveCalendarCompletion({doc,runTransaction,serverTimestamp,getDoc},db,postsPath,selection,done,()=>active===state,now);
       if(active!==state)return;
       for(const row of receipt){const item=state.entries.get(row.id);if(item)Object.assign(item,{published:done,updatedAt:row.updatedAt});}
       state.bulkReceipt=done?receipt:null;
+      confirmed=true;
       status(ui('complete-status'),selection.length+' checklist '+(selection.length===1?'item':'items')+(done?' marked as done.':' restored to not done.')+' No post or email was sent.');
     }catch{if(active===state){state.bulkReceipt=null;state.bulkUnconfirmed=true;ui('retry').hidden=false;status(ui('complete-status'),'The batch could not be confirmed. An item may have changed, or the connection may have stopped after saving. Reload the calendar to see its actual status before trying again.',true);}}
-    finally{if(active===state){state.bulkBusy=false;state.busy=false;for(const row of selection)state.writes.delete(row.id);refresh(state);}}
+    finally{if(active===state){state.bulkBusy=false;state.busy=false;for(const row of selection)state.writes.delete(row.id);refresh(state);if(confirmed)ui(done?'complete-undo':'complete').focus({preventScroll:true});}}
   }
   ui('removed').addEventListener('click',()=>{state.showHidden=!state.showHidden;refresh(state);},options);
   function closePost(){if(state.writes.size||ui('dialog-body').querySelector('[data-photo-busy="true"]'))return;const dirty=[...ui('dialog-body').querySelectorAll('form')].some(form=>form.dataset.dirty);if(dirty){confirmOwnerAction('Close this post and discard unsaved edits? Copy your caption first if needed.',options).then(ok=>{if(ok&&active===state){const card=ui('dialog-body').firstElementChild;if(card?.dataset.entry&&state.entries.has(card.dataset.entry)){const replacement=makeCard(state.entries.get(card.dataset.entry),state);card.replaceWith(replacement);state.cards.set(card.dataset.entry,replacement);}ui('dialog').close();refresh(state);}});}else{ui('dialog').close();refresh(state);}}
