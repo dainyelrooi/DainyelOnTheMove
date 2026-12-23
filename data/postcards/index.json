@@ -2,6 +2,15 @@
   "schemaVersion": 1,
   "editions": [
     {
+      "id": "brevo-36",
+      "exportVersion": 3,
+      "title": "Before the Inca postcards.",
+      "sentAt": "2026-12-23T11:11:59.000+01:00",
+      "availableAt": "2026-12-23T10:11:59+00:00",
+      "photo": null,
+      "excerpt": "Machu Picchu gets plenty of attention. Today’s little detour goes much further back in time."
+    },
+    {
       "id": "brevo-35",
       "exportVersion": 3,
       "title": "There’s always more to ask.",
