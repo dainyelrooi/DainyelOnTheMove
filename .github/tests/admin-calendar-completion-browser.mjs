@@ -5,7 +5,12 @@ import {readFile,mkdir} from 'node:fs/promises';
 import {createServer} from 'node:http';
 import {createRequire} from 'node:module';
 const require=createRequire(import.meta.url),{chromium}=require(process.env.PLAYWRIGHT_MODULE||'playwright');
-const root=new URL('../../',import.meta.url),html=(await readFile(new URL('admin.html',root),'utf8')).replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'');
+const root=new URL('../../',import.meta.url);
+// Render only the trusted calendar partial, rather than trying to sanitize a
+// full authentication page. These fixture sources contain no executable scripts.
+const calendarSource=await readFile(new URL('.github/templates/content-calendar.html',root),'utf8');
+const createSource=await readFile(new URL('.github/templates/calendar-create-dialog.html',root),'utf8');
+const html='<!doctype html><html lang="en"><head><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="stylesheet" href="/assets/admin-desk.css"><link rel="stylesheet" href="/assets/content-calendar.css"></head><body><main class="wrap main"><div id="dashboard" class="dashboard"><nav><a href="#admin-content" data-calendar-nav>Calendar <span data-calendar-badge hidden></span></a></nav>'+calendarSource.replace('{{include:calendar-create-dialog.html}}',createSource)+'</div></main></body></html>';
 const server=createServer(async(req,res)=>{try{const path=new URL(req.url,'http://fixture').pathname;if(path==='/admin'){res.setHeader('Content-Type','text/html');res.end(html);return;}if(!/^\/assets\/[a-z0-9-]+\.(?:js|css|svg|woff2)$/.test(path)){res.writeHead(404).end();return;}res.setHeader('Content-Type',path.endsWith('.js')?'text/javascript':path.endsWith('.css')?'text/css':'image/svg+xml');res.end(await readFile(new URL('.'+path,root)));}catch{res.writeHead(404).end();}});
 await new Promise(resolve=>server.listen(0,'127.0.0.1',resolve));const base='http://127.0.0.1:'+server.address().port;
 function sdkFixture(){
@@ -30,7 +35,7 @@ try{
   const context=await browser.newContext({viewport:{width,height:950},reducedMotion:'reduce'}),page=await context.newPage(),errors=[];
   page.on('pageerror',e=>errors.push(e.message));
   await page.route('**/*',route=>route.request().url().startsWith(base)?route.continue():route.request().url()==='https://www.gstatic.com/firebasejs/12.19.0/firebase-firestore.js'?route.fulfill({contentType:'text/javascript',body:sdk}):route.abort());
-  async function load(){await page.goto(base+'/admin?fixture='+Date.now()+'#admin-content');await page.evaluate(async()=>{document.querySelector('#dashboard').hidden=false;document.querySelector('#auth-panel').hidden=true;document.querySelector('#auth-loading').hidden=true;await import('/assets/admin-desk.js');window.calendar=await import('/assets/content-calendar.js');window.calendar.initContentCalendar({});});await page.locator('[data-calendar-total]').filter({hasText:'58'}).waitFor();await page.locator('[data-calendar-complete]').filter({hasText:'55'}).waitFor();}
+  async function load(){await page.goto(base+'/admin?fixture='+Date.now()+'#admin-content');await page.evaluate(async()=>{window.calendar=await import('/assets/content-calendar.js');window.calendar.initContentCalendar({});});await page.locator('[data-calendar-total]').filter({hasText:'58'}).waitFor();await page.locator('[data-calendar-complete]').filter({hasText:'55'}).waitFor();}
   const complete=page.locator('[data-calendar-complete]'),confirmation=page.locator('.owner-confirm'),status=page.locator('[data-calendar-complete-status]');
   await load();assert.match(await page.locator('[data-calendar-attention]').innerText(),/^56 items/);
   await complete.click();assert.match(await confirmation.innerText(),/all 55.*across all loaded months/);await confirmation.getByRole('button',{name:'Cancel',exact:true}).click();assert.equal(await page.evaluate(()=>fixture.writes.length),0);
