@@ -9,6 +9,7 @@ import {calendarPhotoEditor} from './calendar-photo.js';
 import {initCalendarMove,saveCalendarPost} from './content-calendar-move.js';
 import {postcardCalendarRow,brevoCampaignUrl,postcardMonthBounds} from './postcard-status.js';
 import {calendarHiddenIds,saveCalendarVisibility} from './calendar-visibility.js';
+import {calendarCompletionCandidates,saveCalendarCompletion} from './calendar-completion.js';
 
 const testCalendar=space!=='production';
 const postsPath=testCalendar?['calendarSpaces',space,'posts']:['contentCalendar'];
@@ -32,7 +33,7 @@ function dateStatus(entry) {
   if(date<today)return ['Overdue','due'];if(date===today)return ['Due today','due'];if(date===tomorrow())return ['Plan for tomorrow','due'];return ['To schedule',''];
 }
 function controls(state) {
-  for(const [id,card] of state.cards)for(const input of card.querySelectorAll('input,textarea,button,select'))input.disabled=!state.ready||state.writes.has(id)||card.dataset.photoBusy==='true';
+  for(const [id,card] of state.cards)for(const input of card.querySelectorAll('input,textarea,button,select'))input.disabled=!state.ready||state.bulkBusy||state.writes.has(id)||card.dataset.photoBusy==='true';
   state.creator?.controls();
   state.mover?.controls();
   for(const button of ui('dialog-body').querySelectorAll('.calendar-day-list .calendar-event'))button.disabled=!state.ready||state.writes.size>0;
@@ -40,6 +41,9 @@ function controls(state) {
   ui('email').disabled=testCalendar||!state.settingsReady||state.settingsBusy;
   for(const button of root.querySelectorAll('[data-calendar-visibility-action]'))button.disabled=!state.visibilityReady||state.visibilityBusy||state.writes.size>0;
   ui('removed').disabled=!state.visibilityReady||state.visibilityBusy;
+  const blocked=!state.ready||state.busy||state.writes.size>0||state.photoBusy||state.visibilityBusy||state.bulkUnconfirmed;
+  ui('complete').disabled=blocked||!calendarCompletionCandidates(state.entries.values()).length;
+  ui('complete-undo').disabled=blocked||!state.bulkReceipt;
 }
 function refresh(state) {
   if(active!==state)return;
@@ -52,6 +56,11 @@ function refresh(state) {
   badge.hidden=!due.length;badge.textContent=String(due.length);nav.setAttribute('aria-label',due.length?`Calendar, ${due.length} items need attention`:'Calendar');
   ui('attention').hidden=!due.length;
   ui('attention').textContent=`${due.length} ${due.length===1?'item needs':'items need'} attention. Review the orange labels below.`;
+  const checklist=calendarCompletionCandidates(state.entries.values()),linked=due.filter(entry=>entry.source).length;
+  ui('completion').hidden=!checklist.length&&!state.bulkReceipt;
+  ui('complete').textContent=checklist.length?'Mark all '+checklist.length+' checklist '+(checklist.length===1?'item':'items')+' as done':'No checklist alerts to clear';
+  ui('complete-undo').hidden=!state.bulkReceipt;
+  ui('complete-note').textContent='Across all loaded months, including tomorrow’s reminders. Only your private checklist changes; no post or email is sent.'+(linked?' '+linked+' website or email '+(linked===1?'alert still needs':'alerts still need')+' review.':'');
   let shown=0;
   for(const [id,card] of state.cards) {
     const entry=state.entries.get(id),month=ui('month').value;
@@ -237,19 +246,19 @@ function render(snapshot,state) {
     }
   }
   state.ready=!snapshot.metadata.fromCache;
-  if(state.ready){clearTimeout(state.deadline);status(ui('status'),rows.length?rows.length>=MAX_POSTS?'Calendar limit reached (200 items). Adding and importing are paused.':state.notice||'':'Your private calendar is empty. Add a social post, task or appointment to begin.');ui('retry').hidden=true;}
+  if(state.ready){clearTimeout(state.deadline);status(ui('status'),rows.length?rows.length>=MAX_POSTS?'Calendar limit reached (200 items). Adding and importing are paused.':state.notice||'':'Your private calendar is empty. Add a social post, task or appointment to begin.');ui('retry').hidden=!state.bulkUnconfirmed;}
   else status(ui('status'),'Connecting to private storage. Checkmarks become available after the server responds.');
   refresh(state);
 }
 export function clearContentCalendar() {
   if(active){ui('new-dialog')?.close();ui('new-form')?.reset();document.querySelectorAll('[data-calendar-new]').forEach(button=>button.disabled=true);ui('dialog')?.close();active.stopMail?.();active.stops.forEach(stop=>stop());clearTimeout(active.deadline);clearInterval(active.timer);active.abort.abort();}active=null;
   window.dispatchEvent(new Event('site:private-calendar-changed'));
-  if(!root)return;ui('posts').replaceChildren();ui('linked-posts').replaceChildren();ui('new-photo').replaceChildren(node('legend','','Your photo'));ui('file').value='';ui('import-preview').replaceChildren();ui('import-preview').hidden=true;ui('import').hidden=true;ui('import').disabled=true;ui('import-cancel').hidden=true;ui('email').checked=false;ui('email').disabled=true;badge.hidden=true;nav.setAttribute('aria-label','Calendar');ui('grid').replaceChildren();ui('dialog-body').replaceChildren();ui('attention').hidden=true;
+  if(!root)return;ui('posts').replaceChildren();ui('linked-posts').replaceChildren();ui('new-photo').replaceChildren(node('legend','','Your photo'));ui('file').value='';ui('import-preview').replaceChildren();ui('import-preview').hidden=true;ui('import').hidden=true;ui('import').disabled=true;ui('import-cancel').hidden=true;ui('email').checked=false;ui('email').disabled=true;badge.hidden=true;nav.setAttribute('aria-label','Calendar');ui('grid').replaceChildren();ui('dialog-body').replaceChildren();ui('attention').hidden=true;ui('completion').hidden=true;ui('complete').disabled=true;ui('complete-undo').hidden=true;status(ui('complete-status'),'');
   for(const name of ['total','scheduled','published'])ui(name).textContent='—';status(ui('status'),'Your private calendar will load after sign-in.');status(ui('mail-status'),'');status(ui('visibility-status'),'');ui('removed').disabled=true;ui('removed').setAttribute('aria-pressed','false');ui('removed').textContent='Removed items';status(ui('email-status'),'Email reminder status will load after sign-in.');status(ui('import-status'),'');ui('retry').hidden=true;
 }
 export function initContentCalendar(db) {
   clearContentCalendar();if(!root)return;
-  const state={db,entries:new Map(),events:new Map(),cards:new Map(),pending:[],hiddenIds:new Set(),visibilityReady:false,visibilityBusy:false,showHidden:false,ready:false,settingsReady:false,settingsBusy:false,busy:false,writes:new Set(),stops:[],abort:new AbortController(),order:'',view:'calendar'};active=state;
+  const state={db,entries:new Map(),events:new Map(),cards:new Map(),pending:[],hiddenIds:new Set(),visibilityReady:false,visibilityBusy:false,showHidden:false,ready:false,settingsReady:false,settingsBusy:false,busy:false,bulkBusy:false,bulkReceipt:null,bulkUnconfirmed:false,writes:new Set(),stops:[],abort:new AbortController(),order:'',view:'calendar'};active=state;
   state.creator=initCalendarCreate({root,state,path:postsPath,sdk:{doc,runTransaction,Timestamp,serverTimestamp},current:()=>active===state,refresh});
   state.mover=initCalendarMove({root,state,current:()=>active===state,
     focusEntry:id=>focusCalendarEntry(state,id),
@@ -261,6 +270,28 @@ export function initContentCalendar(db) {
       ui('month').value=localDate(date).slice(0,7);state.notice='Moved to '+fullDate.format(date)+' · Europe/Amsterdam. Only the private calendar changed.';status(ui('status'),state.notice);ui('dialog').close();
     }});
   const options={signal:state.abort.signal};ui('month').value=localDate().slice(0,7);
+  ui('complete').addEventListener('click',()=>completeChecklist(true),options);
+  ui('complete-undo').addEventListener('click',()=>completeChecklist(false),options);
+  async function completeChecklist(done){
+    if(active!==state||!state.ready||state.busy||state.writes.size||state.photoBusy||state.visibilityBusy||state.bulkUnconfirmed)return;
+    if(state.newDirty||root.querySelector('form[data-dirty="true"],[data-photo-busy="true"]')){status(ui('complete-status'),'Save or discard your unsaved calendar edits first.',true);return;}
+    const now=new Date(),selection=done?calendarCompletionCandidates(state.entries.values(),now).map(row=>({id:row.id,updatedAt:row.updatedAt})):state.bulkReceipt;
+    if(!selection?.length)return;
+    const question=done?'Mark all '+selection.length+' private checklist items needing attention as done, across all loaded months? This includes tomorrow’s reminders. It only ticks your checklist; it does not publish on social media, change a website publication or send an email. You can undo this batch here.':'Undo the last batch of '+selection.length+' checkmarks? Only these private checklist items return to not done. Dates, posts and email schedules stay unchanged.';
+    if(!await confirmOwnerAction(question,options)||active!==state)return;
+    if(!state.ready||state.busy||state.writes.size||state.photoBusy||state.visibilityBusy)return;
+    state.bulkBusy=true;state.busy=true;for(const row of selection)state.writes.add(row.id);controls(state);status(ui('complete-status'),done?'Saving checklist checkmarks…':'Restoring checklist checkmarks…');
+    let confirmed=false;
+    try{
+      const receipt=await saveCalendarCompletion({doc,runTransaction,serverTimestamp,getDoc},db,postsPath,selection,done,()=>active===state,now);
+      if(active!==state)return;
+      for(const row of receipt){const item=state.entries.get(row.id);if(item)Object.assign(item,{published:done,updatedAt:row.updatedAt});}
+      state.bulkReceipt=done?receipt:null;
+      confirmed=true;
+      status(ui('complete-status'),selection.length+' checklist '+(selection.length===1?'item':'items')+(done?' marked as done.':' restored to not done.')+' No post or email was sent.');
+    }catch{if(active===state){state.bulkReceipt=null;state.bulkUnconfirmed=true;ui('retry').hidden=false;status(ui('complete-status'),'The batch could not be confirmed. An item may have changed, or the connection may have stopped after saving. Reload the calendar to see its actual status before trying again.',true);}}
+    finally{if(active===state){state.bulkBusy=false;state.busy=false;for(const row of selection)state.writes.delete(row.id);refresh(state);if(confirmed)ui(done?'complete-undo':'complete').focus({preventScroll:true});}}
+  }
   ui('removed').addEventListener('click',()=>{state.showHidden=!state.showHidden;refresh(state);},options);
   function closePost(){if(state.writes.size||ui('dialog-body').querySelector('[data-photo-busy="true"]'))return;const dirty=[...ui('dialog-body').querySelectorAll('form')].some(form=>form.dataset.dirty);if(dirty){confirmOwnerAction('Close this post and discard unsaved edits? Copy your caption first if needed.',options).then(ok=>{if(ok&&active===state){const card=ui('dialog-body').firstElementChild;if(card?.dataset.entry&&state.entries.has(card.dataset.entry)){const replacement=makeCard(state.entries.get(card.dataset.entry),state);card.replaceWith(replacement);state.cards.set(card.dataset.entry,replacement);}ui('dialog').close();refresh(state);}});}else{ui('dialog').close();refresh(state);}}
   ui('dialog').addEventListener('cancel',event=>{event.preventDefault();closePost();},options);
@@ -272,6 +303,8 @@ export function initContentCalendar(db) {
   window.addEventListener('beforeunload',event=>{if(active===state&&(state.newDirty||[...state.cards.values()].some(card=>card.querySelector('form')?.dataset.dirty))){event.preventDefault();event.returnValue='';}},options);
   const listen=(element,event,fn)=>element.addEventListener(event,fn,options);
   function subscribe() {
+    if(state.bulkBusy)return;
+    state.bulkUnconfirmed=false;state.bulkReceipt=null;status(ui('complete-status'),'');
     state.stops.forEach(stop=>stop());state.stopMail?.();state.mailMonth=null;state.stops=[];state.ready=false;state.visibilityReady=false;state.settingsReady=false;clearTimeout(state.deadline);status(ui('status'),'Loading your private content calendar…');controls(state);window.dispatchEvent(new Event('site:private-calendar-changed'));
     state.stops.push(onSnapshot(doc(db,'calendarSpaces',space,'preferences','visibility'),{includeMetadataChanges:true},snapshot=>{
       if(active!==state||snapshot.metadata.fromCache)return;

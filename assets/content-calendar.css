@@ -42,3 +42,5 @@
 /* The remove action stays beside the date, including when editor details are closed. */
 .calendar-post-head{flex-wrap:wrap}
 .calendar-post-head .calendar-danger{margin-left:auto}
+
+.calendar-completion{margin:14px 0 18px}.calendar-completion .pending-actions{flex-wrap:wrap;gap:10px}.calendar-completion .calendar-note{margin:8px 0 0}.calendar-completion button{min-height:44px;white-space:normal;text-align:left}[data-calendar-complete-status]{overflow-wrap:anywhere}
