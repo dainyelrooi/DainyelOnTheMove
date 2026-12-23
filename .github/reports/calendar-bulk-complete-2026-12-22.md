@@ -18,3 +18,7 @@ Validation on the production-based candidate:28focused Node tests pass, includin
 - Keyboard focus returns to Undo after completion. The55-item desktop/mobile browser scenarios also passed on the isolated review candidate; they do not establish a real signed-in storage write. No actual owner calendar record was marked done. No email, paid service, policy, source-content or provider schedule mutation was made.
 
 A native owner-authenticated staging storage write and the real55-item production cleanup are not claimed from isolated fixtures. This is a new release; previous approvals for other features do not authorise its production deployment. Production remains unchanged pending this feature's explicit release approval.
+
+## Owner-approved production rollout
+
+After the staging report, the owner explicitly says “ga live”. This supersedes the pending production gate above for this exact feature. The release is based on unchanged current main3997f65 and carries only the reviewed checklist changes and keyboard-focus fix; unrelated staging code is not merged. The added production-namespace regression checks save and undo against only the existing contentCalendar path, preserving staging and provider fixtures.29focused checks pass on the production candidate. The existing source-only backup still matches the unchanged production baseline. No actual owner checklist is bulk-completed as a smoke test, and no backend, policy, mail or billing mutation is part of the rollout.

@@ -9,8 +9,8 @@ class Stamp{
 }
 const now=new Date('2026-12-22T21:00:00Z'),path=['calendarSpaces','staging','posts'];
 const item=(n,extra={})=>({id:'plan-'+n.toString(16).padStart(32,'0'),kind:n%2?'task':'social',version:1,timezone:'Europe/Amsterdam',title:'Disposable private checklist '+n,caption:'Keep this text',platforms:['pinterest'],photo:{dataUrl:'unchanged-fixture'},publishAt:new Stamp('2026-12-20T12:00Z'),updatedAt:new Stamp('2026-12-19T12:00Z'),createdAt:new Stamp('2026-12-18T12:00Z'),scheduled:false,published:false,remindersEnabled:true,...extra});
-function fixture(items){
-  const rows=new Map(items.map(row=>[[...path,row.id].join('/'),{...row}])),writes=[];let afterRead=()=>{},afterCommit=()=>{},time=0;
+function fixture(items,storagePath=path){
+  const rows=new Map(items.map(row=>[[...storagePath,row.id].join('/'),{...row}])),writes=[];let afterRead=()=>{},afterCommit=()=>{},time=0;
   const snapshot=target=>{const value=rows.get(target);return{exists:()=>!!value,data:()=>value};};
   const sdk={doc:(db,...p)=>p.join('/'),serverTimestamp:()=>new Stamp(Date.parse('2026-12-22T21:00:00Z')+(++time)),
     runTransaction:async(db,callback)=>{const pending=[];await callback({get:async target=>{assert.equal(pending.length,0,'Every read precedes every write');const saved=snapshot(target);afterRead(target);return saved;},update:(target,patch)=>pending.push({target,patch})});for(const {target,patch} of pending){rows.set(target,{...rows.get(target),...patch});writes.push({target,patch});}afterCommit();},
@@ -42,6 +42,17 @@ test('changed or deleted item aborts the whole selection and never partially che
     else f.rows.set(target,{...selected[1],...(mode==='changed'?{updatedAt:new Stamp('2026-12-21T12:00Z')}:mode==='planned'?{scheduled:true}:{remindersEnabled:false})});
     await assert.rejects(saveCalendarCompletion(f.sdk,{},path,selected,true,()=>true,now),/calendar-conflict/);assert.equal(f.writes.length,0,mode);
   }
+});
+
+test('production completion uses only the original private contentCalendar path and leaves staging and provider records untouched',async()=>{
+  const selected=[item(1),item(2)],production=['contentCalendar'],f=fixture(selected,production),untouched=item(99);
+  f.rows.set([...path,untouched.id].join('/'),untouched);
+  const providerPath='cmsSpaces/production/mailJobs/mail-'+'a'.repeat(32),provider={status:'scheduled',campaignId:23};f.rows.set(providerPath,provider);
+  const receipt=await saveCalendarCompletion(f.sdk,{},production,selected,true,()=>true,now);
+  assert.equal(receipt.length,2);assert.ok(f.writes.every(write=>write.target.startsWith('contentCalendar/')));
+  assert.equal(f.rows.get([...path,untouched.id].join('/')),untouched);assert.equal(f.rows.get(providerPath),provider);
+  await saveCalendarCompletion(f.sdk,{},production,receipt,false,()=>true,now);
+  assert.ok(f.writes.every(write=>write.target.startsWith('contentCalendar/')));
 });
 
 test('selection and undo reject other namespaces, duplicate IDs, linked events and stale receipts',async()=>{

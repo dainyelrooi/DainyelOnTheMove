@@ -1,5 +1,10 @@
 # AGENTS.md — Persistent instructions for DainyelOnTheMove
 
+## Owner-approved calendar bulk completion — 22 December 2026
+
+- The owner says “ga live” after the reviewed55-item staging calendar demonstration. This authorises the production-based checklist button and Undo, using only existing owner/TOTP calendar permissions. Do not merge unrelated staging features or tick the real owner's records as a deployment test.
+- Only eligible manual calendar flags change after the owner's own confirmation. Preserve dates, content, photographs, provider schedules, genuine linked publication failures, atomic timestamp checks and uncertain-result reload guards. No mail, backend/Rules/Auth change, billing or new timer. Staging evidence and production receipts are in `.github/reports/calendar-bulk-complete-2026-12-22.md`.
+
 ## Owner-approved article comments production release — 18 December 2026
 
 - After staged visitor and protected owner acceptance, the owner explicitly says “Ga live”. This authorises this production-based comments release, including the additive table in the existing EU production D1 and activation of the existing production Worker/client. No unrelated staging changes may be merged into main.
