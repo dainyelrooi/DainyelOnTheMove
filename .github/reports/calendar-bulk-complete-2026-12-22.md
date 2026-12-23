@@ -22,3 +22,14 @@ A native owner-authenticated staging storage write and the real55-item productio
 ## Owner-approved production rollout
 
 After the staging report, the owner explicitly says “ga live”. This supersedes the pending production gate above for this exact feature. The release is based on unchanged current main3997f65 and carries only the reviewed checklist changes and keyboard-focus fix; unrelated staging code is not merged. The added production-namespace regression checks save and undo against only the existing contentCalendar path, preserving staging and provider fixtures.29focused checks pass on the production candidate. The existing source-only backup still matches the unchanged production baseline. No actual owner checklist is bulk-completed as a smoke test, and no backend, policy, mail or billing mutation is part of the rollout.
+
+## Verified production receipts
+
+- PR50 initially passed regression51233775679 and preview51233775690. A CodeQL review identified the script-removal regex in the isolated browser fixture. That fixture now renders only the trusted calendar/create partials, without trying to sanitize the authentication page.29focused tests and both55-item1280px/390px browser scenarios passed again. Website runtime code was unchanged by this test-only correction.
+- Intermittent GitHub transport failures delayed release. The ordinary Git push additionally stalled on Git LFS's lock-verification API despite the correction touching only one test text file. Existing LFS/security settings were left intact. The same reviewed blob was updated through the existing GitHub connector with its previous blob SHA; the returned blob matched the locally tested correction exactly.
+- Final candidate9d7411fb067c6cc9fa11d78958f862b3ee100a0f passed regression51238865679 and preview51238865759. PR50 merged into main as59abbe40f2437ec7ced890aff558b0acfc7efefc. Normal production Hosting51239249657 succeeded, including verified current public-copy retention and the stale-source check.
+- Actual canonical /admin returns200and exactly matches reviewed HTML with the bulk-completion and Undo controls. The served content-calendar.js, calendar-completion.js and content-calendar.css return200and match the reviewed source hashes. The harmless internal report URL returns404.
+- All65public CMS entries retain their original IDs and normalized complete-entry hashes: zero missing, zero changed. The owner's real checklist records were not ticked by the deployment or its smoke tests. No email, campaign/schedule mutation, policy, backend, billing or photo change was performed. Native owner-authenticated production save/undo is not claimed from isolated fixture tests.
+
+Private HTTP receipts and the repeatable production verifier are under `Documents/Codex/calendar-bulk-complete-20261222`, outside Git and OneDrive. This receipt-only follow-up does not trigger another website rollout.
+
