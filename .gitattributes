@@ -1,3 +1,4 @@
 *.mp4 filter=lfs diff=lfs merge=lfs -text
 assets/cartagena/*.mp4 -filter -diff -merge -text
 assets/tayrona/*.mp4 -filter -diff -merge -text
+assets/christmas-colombia/*.mp4 -filter -diff -merge -text

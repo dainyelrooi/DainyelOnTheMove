@@ -20,11 +20,22 @@ test('bounded body directives support all owner media without changing the photo
   assert.deepEqual(chaptersFrom(body).map(c=>c.title),['Opening','One chapter']);
   assert.equal(articleBlocks(body).filter(b=>b.type==='gallery').length,1);
   assert.equal(readingMinutes({...entry,body}),readingMinutes({...entry,body:'Opening prose.\n\n## One chapter'}));
-  assert.throws(()=>validateEntry({...entry,body:directive('gallery',Array.from({length:40},()=>photo))+'\n'+directive('film',film)}),/forty/);
+  assert.throws(()=>validateEntry({...entry,body:directive('gallery',Array.from({length:100},()=>photo))+'\n'+directive('film',film)}),/one hundred/);
   assert.throws(()=>validateEntry({...entry,body:directive('hero-film',film)+'\n'+directive('hero-film',film)}),/one moving header/);
   assert.throws(()=>validateEntry({...entry,photoIds:Array.from({length:13},(_,i)=>'photo-'+i.toString(16).padStart(32,'0')),photoPlacements:Array(13).fill(0)}),/twelve/);
   const rules=readFileSync(new URL('../../firestore.rules',import.meta.url),'utf8');
   assert.ok(rules.includes('60000'),'The existing body length contract remains available.');assert.ok(/ids\.size\(\) <= 12/.test(rules),'The existing twelve-photo contract remains available.');
+});
+
+test('a large supplied travel set keeps its images and films within the unchanged body and one-header bounds',()=>{
+  const body=directive('hero-film',film)+'\n\nOpening words.\n\n'+directive('gallery',Array.from({length:77},()=>photo))+'\n'+Array.from({length:6},()=>directive('film',film)).join('\n');
+  assert.doesNotThrow(()=>validateEntry({...entry,body}));
+  const html=render({...entry,body});
+  assert.equal((html.match(/<video\b/g)||[]).length,7);
+  assert.equal((html.match(/class="story-gallery cms-gallery"/g)||[]).length,1);
+  assert.equal((html.match(/loading="lazy"/g)||[]).length,77);
+  assert.throws(()=>validateEntry({...entry,body:body+'\n'+directive('hero-film',film)}),/one moving header/);
+  assert.throws(()=>validateEntry({...entry,body:directive('gallery',Array.from({length:101},()=>photo))}),/one hundred/);
 });
 
 test('media blocks reject malformed JSON, untrusted URLs, unexpected keys and invalid dimensions',()=>{

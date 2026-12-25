@@ -4,7 +4,7 @@ import {factPhotograph} from './fact-photographs.js';
 import {incaPlanning} from './inca-planning-data.js';
 import {incaPlanningNote} from './inca-planning-note.js';
 export const MAX_PHOTOS=12, MAX_IMAGE_BYTES=140*1024;
-export const MAX_STORY_MEDIA=40;
+export const MAX_STORY_MEDIA=100;
 export const kinds={blog:'Travel story','field-note':'Field Note',fact:'Did you know?',tip:'Travel tip'};
 export {space} from './site-environment.js';
 export const validId=value=>/^entry-[a-f0-9]{32}$/.test(value);
@@ -47,7 +47,7 @@ export function storyMedia(block){
   if(!block.closed||block.title)throw Error('Close each media block with ::: and put its JSON on the following line.');
   let value;try{value=JSON.parse(block.text);}catch{throw Error('Use valid JSON inside each media block.');}
   const gallery=block.type==='gallery',items=gallery?value:[value];
-  if(!Array.isArray(items)||!items.length||items.length>MAX_STORY_MEDIA)throw Error('Use one to forty media items in a gallery.');
+  if(!Array.isArray(items)||!items.length||items.length>MAX_STORY_MEDIA)throw Error('Use one to one hundred media items in a gallery.');
   for(const item of items){
     if(!item||typeof item!=='object'||Array.isArray(item)||Object.keys(item).some(key=>!(gallery?['src','alt','width','height']:block.type==='hero-film'?['src','poster','staticPoster','alt','width','height']:['src','poster','alt','width','height']).includes(key))
       ||!assetUrl(item.src,!gallery)||typeof item.alt!=='string'||!item.alt.trim()||item.alt.length>400
@@ -75,7 +75,7 @@ export function validateEntry(value,{complete=true}={}){
   if(complete&&value.photoPlacements.some(n=>n>=chapters.length))throw Error('A photo refers to a removed chapter. Choose a new position for that photo.');
   let mediaCount=0,heroCount=0;
   for(const block of articleBlocks(value.body).filter(block=>['gallery','film','hero-film'].includes(block.type))){const media=storyMedia(block);mediaCount+=Array.isArray(media)?media.length:1;if(block.type==='hero-film')heroCount++;}
-  if(mediaCount>MAX_STORY_MEDIA||heroCount>1)throw Error('Use up to forty story media items and one moving header.');
+  if(mediaCount>MAX_STORY_MEDIA||heroCount>1)throw Error('Use up to one hundred story media items and one moving header.');
   if(complete)for(const block of value.body.matchAll(/^:::fact\s+(.+)\n([\s\S]*?)\n:::$/gm)){if(!block[2].match(/^Source:\s*(https:\/\/\S+)\s*$/m)||!safeLink(block[2].match(/^Source:\s*(https:\/\/\S+)\s*$/m)[1]))throw Error('Add a complete HTTPS source to each fact card.');}
   return value;
 }
