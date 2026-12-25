@@ -2,6 +2,18 @@
   "schemaVersion": 1,
   "editions": [
     {
+      "id": "brevo-49",
+      "exportVersion": 3,
+      "title": "A little Colombian colour for Christmas",
+      "sentAt": "2026-12-25T12:01:45.000+01:00",
+      "availableAt": "2026-12-25T11:01:45+00:00",
+      "photo": {
+        "src": "https://dainyelonthemove.com/assets/christmas-colombia/cover-cocora-valley.webp",
+        "alt": ""
+      },
+      "excerpt": "Merry Christmas! Wherever you're reading this, I wanted to send you a little colour from the road and say thank you for following the journey."
+    },
+    {
       "id": "brevo-36",
       "exportVersion": 3,
       "title": "Before the Inca postcards.",
