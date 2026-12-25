@@ -310,11 +310,13 @@ class PublicSnapshotTests(unittest.TestCase):
             (root / 'entry.html').write_text('<html><head></head><body><main></main></body></html>', encoding='utf-8')
             (root / 'stories.html').write_text('<div data-published-list="all"></div>', encoding='utf-8')
             (root / 'sitemap.xml').write_text('<urlset></urlset>', encoding='utf-8')
-            (root / 'index.html').write_text('<div data-home-latest hidden><!-- story-home:start --><!-- story-home:end --></div><section data-home-fact hidden><!-- facts-home:start --><!-- facts-home:end --></section>', encoding='utf-8')
+            (root / 'index.html').write_text('<div data-home-latest hidden><!-- story-home:start --><!-- story-home:end --></div><div data-home-recent-stories><!-- stories-home:start --><!-- stories-home:end --></div><section data-home-fact hidden><!-- facts-home:start --><!-- facts-home:end --></section>', encoding='utf-8')
             for _ in range(2):
                 worker.render_public_pages(root)
                 home = (root / 'index.html').read_text(encoding='utf-8')
-                self.assertEqual(home.count('href="/entry/' + story_id + '"'), 1)
+                self.assertEqual(home.count('href="/entry/' + story_id + '"'), 2)
+                self.assertEqual(home.count('data-home-story-id="' + story_id + '"'), 1)
+                self.assertEqual(home.count('data-recent-generated-at='), 1)
                 self.assertNotIn('data-home-latest hidden', home)
                 self.assertIn('data-latest-generated-at=', home)
                 self.assertIn('data-fact-generated-at=', home)
@@ -651,14 +653,14 @@ class PublicSnapshotTests(unittest.TestCase):
             with self.subTest(path=path, method=method):
                 with self.assertRaises(worker.SnapshotError): store.call(path, method, {})
 
-    def remote(self, bundle, *, override=None):
+    def remote(self, bundle, *, override=None, space='staging'):
         mapping = {'/data/public-content/' + name: raw for name, raw in bundle['encoded'].items()}
         mapping.update({'/assets/public-content/' + digest + '.webp': raw for digest, raw in bundle['images'].items()})
         mapping.update(override or {})
         calls = []
         def fetch(url, headers, *, maximum, missing_ok=False):
             self.assertEqual(headers, {})
-            prefix = worker.CDN_HOSTS['staging']; self.assertTrue(url.startswith(prefix + '/'))
+            prefix = worker.CDN_HOSTS[space]; self.assertTrue(url.startswith(prefix + '/'))
             path = url[len(prefix):]; calls.append((path, maximum, missing_ok))
             if path not in mapping or mapping[path] is None:
                 if missing_ok: return None
@@ -678,6 +680,23 @@ class PublicSnapshotTests(unittest.TestCase):
             self.assertTrue(all(not call[2] for call in calls[1:-1]))
             self.assertEqual(calls[-1],('/data/public-content/guide-releases.json',1024*1024,True))
             for name, raw in bundle['encoded'].items(): self.assertEqual((Path(root) / 'data/public-content' / name).read_bytes(), raw)
+
+    def test_production_retains_only_the_same_public_guide_generation(self):
+        bundle = self.bundle()
+        for name, document in bundle['documents'].items():
+            document['space'] = 'production'
+            bundle['encoded'][name] = json.dumps(document).encode()
+        registry = {'version': 1, 'space': 'production', 'generation': bundle['documents']['manifest.json']['generation'], 'releases': []}
+        for namespace in ['production', 'staging']:
+            raw = json.dumps({**registry, 'space': namespace}).encode()
+            fetch, calls = self.remote(bundle, override={'/data/public-content/guide-releases.json': raw}, space='production')
+            with self.subTest(namespace=namespace), tempfile.TemporaryDirectory() as root:
+                if namespace == 'production':
+                    self.assertEqual(worker.retain_snapshot(root, 'production', now=NOW, fetch=fetch)['status'], 'PASS')
+                    self.assertEqual((Path(root) / 'data/public-content/guide-releases.json').read_bytes(), raw)
+                else:
+                    with self.assertRaises(worker.SnapshotError): worker.retain_snapshot(root, 'production', now=NOW, fetch=fetch)
+                self.assertEqual(calls[-1][0], '/data/public-content/guide-releases.json')
 
     def test_retain_missing_or_expired_manifest_is_honestly_unavailable_without_files(self):
         bundle = self.bundle()

@@ -18,8 +18,8 @@ export function parsePublishedCatalog(value,expectedSpace,now=Date.now()){
   if(entries.some(row=>!row)||new Set(entries.map(row=>row.id)).size!==entries.length)return null;
   return{generatedAt:value.generatedAt,entries:entries.sort((a,b)=>Date.parse(b.publishedAt)-Date.parse(a.publishedAt)||a.id.localeCompare(b.id))};
 }
-export async function readPublishedCatalog(){
-  if(saved&&catalogFresh(saved))return saved;
+export async function readPublishedCatalog({refresh=false}={}){
+  if(!refresh&&saved&&catalogFresh(saved))return saved;
   if(!pending)pending=(async()=>{
     const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),2500);
     try{

@@ -615,7 +615,7 @@ def retain_snapshot(output_root, space, *, now=None, fetch=None):
     result = validate_copy(read, read_image, space, now=now)
     require(result['status'] == 'PASS', 'Public CDN copy is no longer fresh')
     install_snapshot({'encoded': encoded, 'images': images}, output_root)
-    if space == 'staging':
+    if space in {'staging', 'production'}:
         guide_copy=read_public('/data/public-content/guide-releases.json',1024*1024,missing_ok=True)
         if guide_copy is not None:
             guides=json.loads(guide_copy)
@@ -732,7 +732,7 @@ def render_public_pages(output_root, guide_releases=None):
     stories.write_text(html,encoding='utf-8')
     # Only the approved published projection supplies facts and the latest home
     # discovery. Keep crawlable cards without requiring the database SDK.
-    for filename,marker,content in [('did-you-know.html','facts',rendered['facts']),('index.html','facts-home',rendered['homeFact']),('index.html','story-home',rendered['homeStory'])]:
+    for filename,marker,content in [('did-you-know.html','facts',rendered['facts']),('index.html','facts-home',rendered['homeFact']),('index.html','story-home',rendered['homeStory']),('index.html','stories-home',rendered['homeStories'])]:
         path=target(root,filename)
         if not path.is_file():continue
         page=path.read_text(encoding='utf-8')
@@ -740,6 +740,9 @@ def render_public_pages(output_root, guide_releases=None):
         if marker=='story-home':
             page=re.sub(r' data-latest-generated-at="[^"]*"','',page)
             page=re.sub(r'(<div\b[^>]*\bdata-home-latest)(?=[\s>])([^>]*)(>)',lambda m:m[1]+re.sub(r'\s+hidden(?:="[^"]*")?','',m[2])+('' if rendered['storyCount'] else ' hidden')+' data-latest-generated-at="'+cms['generatedAt']+'"'+m[3],page)
+        elif marker=='stories-home':
+            page=re.sub(r' data-recent-generated-at="[^"]*"','',page)
+            page=re.sub(r'(<div\b[^>]*\bdata-home-recent-stories)(?=[\s>])([^>]*)(>)',lambda m:m[1]+m[2]+' data-recent-generated-at="'+cms['generatedAt']+'"'+m[3],page)
         elif filename=='did-you-know.html':
             page=re.sub(r' data-fact-generated-at="[^"]*"','',page)
             page=page.replace('data-facts-hub','data-facts-hub data-fact-generated-at="'+cms['generatedAt']+'"')

@@ -26,6 +26,7 @@ jobs:
       - name: Check public structure and existing behavior
         run: |
           node .github/tools/christmas-season-check.mjs
+          node --test .github/tests/home-recent-stories.test.mjs
           node --check assets/contact-inbox.js
           node --check assets/contact-reply.js
           node --test .github/tests/contact-reply.test.mjs
