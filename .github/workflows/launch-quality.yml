@@ -25,6 +25,7 @@ jobs:
           java-version: '21'
       - name: Check public structure and existing behavior
         run: |
+          node .github/tools/christmas-season-check.mjs
           node --check assets/contact-inbox.js
           node --check assets/contact-reply.js
           node --test .github/tests/contact-reply.test.mjs
