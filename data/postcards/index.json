@@ -2,6 +2,15 @@
   "schemaVersion": 1,
   "editions": [
     {
+      "id": "brevo-37",
+      "exportVersion": 3,
+      "title": "A little wildlife detour.",
+      "sentAt": "2026-12-27T11:02:29.000+01:00",
+      "availableAt": "2026-12-27T10:02:29+00:00",
+      "photo": null,
+      "excerpt": "A quiet Sunday is a good excuse for two more South American discoveries."
+    },
+    {
       "id": "brevo-49",
       "exportVersion": 3,
       "title": "A little Colombian colour for Christmas",
