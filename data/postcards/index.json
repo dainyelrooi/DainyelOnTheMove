@@ -2,6 +2,15 @@
   "schemaVersion": 1,
   "editions": [
     {
+      "id": "brevo-38",
+      "exportVersion": 3,
+      "title": "One last little detour.",
+      "sentAt": "2026-12-30T11:02:50.000+01:00",
+      "availableAt": "2026-12-30T10:02:50+00:00",
+      "photo": null,
+      "excerpt": "For this year’s final Postcard, here’s an armchair detour to Ecuador’s Galápagos Islands."
+    },
+    {
       "id": "brevo-37",
       "exportVersion": 3,
       "title": "A little wildlife detour.",
