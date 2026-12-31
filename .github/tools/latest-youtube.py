@@ -10,6 +10,7 @@ import sys
 import tempfile
 from urllib.parse import urlsplit
 import urllib.request
+import urllib.error
 import xml.etree.ElementTree as ET
 ROOT=Path(__file__).resolve().parents[2]
 sys.path.insert(0,str(ROOT/'tools'))
@@ -74,9 +75,14 @@ def public_tab(raw,kind):
 
 def snapshot(root,fetch=download,now=None,check=False):
     now=now or datetime.now(timezone.utc)
-    feed=public_feed(fetch('https://www.youtube.com/feeds/videos.xml?channel_id='+CHANNEL,1000000),now)
-    films=public_tab(fetch('https://www.youtube.com/channel/'+CHANNEL+'/videos',4000000),'film')
-    shorts=public_tab(fetch('https://www.youtube.com/channel/'+CHANNEL+'/shorts',4000000),'short')
+    def read(url,maximum,label):
+        try:return fetch(url,maximum)
+        except Exception as error:
+            error.add_note(label)
+            raise
+    feed=public_feed(read('https://www.youtube.com/feeds/videos.xml?channel_id='+CHANNEL,1000000,'public feed'),now)
+    films=public_tab(read('https://www.youtube.com/channel/'+CHANNEL+'/videos',4000000,'public films tab'),'film')
+    shorts=public_tab(read('https://www.youtube.com/channel/'+CHANNEL+'/shorts',4000000,'public Shorts tab'),'short')
     if set(films)&set(shorts):raise ValueError('Ambiguous public video format')
     formats={**films,**shorts};rows=[];images={}
     for item in feed:
@@ -86,7 +92,7 @@ def snapshot(root,fetch=download,now=None,check=False):
         rows.append({**item,'kind':metadata['kind'],'durationSeconds':metadata['durationSeconds'],'poster':poster})
         target=root/poster.lstrip('/')
         if not check and not target.is_file():
-            image=fetch(metadata['sourcePoster'],500000)
+            image=read(metadata['sourcePoster'],500000,'public thumbnail')
             if not image.startswith(b'\xff\xd8\xff'):raise ValueError('Invalid public thumbnail')
             images[target]=image
     latest=next((row for row in rows if row['kind']=='film'),None)
@@ -117,8 +123,10 @@ def main():
     try:
         data=snapshot(ROOT,check=args.check)
         print('Public YouTube catalogue verified: '+str(len(data['videos']))+' uploads; '+str(sum(row['kind']=='film' for row in data['videos']))+' films. '+('No files changed.' if args.check else 'Local public snapshot refreshed.'))
-    except Exception:
-        print('::warning::Public YouTube catalogue could not be verified; the previous snapshot was preserved.')
+    except Exception as error:
+        reason=('HTTP '+str(error.code)) if isinstance(error,urllib.error.HTTPError) else str(error) if isinstance(error,ValueError) else type(error).__name__
+        stage=next((note for note in getattr(error,'__notes__',[]) if note in {'public feed','public films tab','public Shorts tab','public thumbnail'}),'public metadata')
+        print('::warning::YouTube '+stage+': '+reason+'. The previous snapshot was preserved.')
         return 1
     return 0
 if __name__=='__main__':sys.exit(main())
