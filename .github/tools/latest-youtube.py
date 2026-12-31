@@ -8,6 +8,7 @@ from pathlib import Path
 import re
 import sys
 import tempfile
+import time
 from urllib.parse import urlsplit
 import urllib.request
 import urllib.error
@@ -18,9 +19,22 @@ from youtube_collection import CHANNEL,VIDEO,validate
 
 def download(url,maximum):
     request=urllib.request.Request(url,headers={'User-Agent':'DainyelOnTheMovePublicFeed/1.0','Accept-Language':'en'})
-    with urllib.request.urlopen(request,timeout=25) as response:raw=response.read(maximum+1)
-    if len(raw)>maximum:raise ValueError('Public response exceeds bound')
-    return raw
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(request,timeout=25) as response:raw=response.read(maximum+1)
+            if len(raw)>maximum:raise ValueError('Public response exceeds bound')
+            return raw
+        except (urllib.error.URLError,TimeoutError) as error:
+            if attempt==2:raise
+            if isinstance(error,urllib.error.HTTPError):
+                if error.code not in {429,500,502,503,504}:raise
+                after=error.headers.get('Retry-After','') if error.headers else ''
+                # A longer provider cooldown belongs to the next hourly run.
+                if after and (not after.isdigit() or int(after)>30):raise
+                delay=max((5,15)[attempt],int(after or 0))
+            else:delay=(5,15)[attempt]
+            print('::notice::Temporary public YouTube response; bounded retry '+str(attempt+1)+'.')
+            time.sleep(delay)
 
 def public_feed(raw,now):
     root=ET.fromstring(raw);ns={'a':'http://www.w3.org/2005/Atom','yt':'http://www.youtube.com/xml/schemas/2015'}
