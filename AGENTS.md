@@ -1,5 +1,11 @@
 # AGENTS.md — Persistent instructions for DainyelOnTheMove
 
+## Owner-approved YouTube, My kit and About release — 31 December 2026
+
+- After the staged desktop/mobile review the owner explicitly says “ga maar live”. This authorises the reviewed production-based YouTube collection/refresh repair, compact My kit and public Amazon anecdote on About. Keep staging history separate from main.
+- Preserve all existing content, story URLs, schedules, campaigns, consent, private editor history and source/head/Hosting retention protections. Reuse the existing hourly clock; no newsletter, paid service, new timer, Rules/Auth or provider-account change.
+- Staging PR54, actual page/browser checks and the independently successful YouTube job are documented in `.github/reports/youtube-kit-about-2026-12-30.md`. The separate Postcards archive check previously failed safely; do not report that entire workflow as green or invoke publication/email processors as a release test.
+
 ## Owner-approved calendar bulk completion — 22 December 2026
 
 - The owner says “ga live” after the reviewed55-item staging calendar demonstration. This authorises the production-based checklist button and Undo, using only existing owner/TOTP calendar permissions. Do not merge unrelated staging features or tick the real owner's records as a deployment test.
