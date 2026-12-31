@@ -1,6 +1,6 @@
 import {loadJourney} from './journey-model.js';
 export async function initJournal(){
-  const grids=[...document.querySelectorAll('#field-notes .note-grid,#journal .note-grid,.postcard-wall')];if(!grids.length)return;
+  const grids=[...document.querySelectorAll('#field-notes .note-grid,#journal .note-grid:not([data-home-recent-notes]),.postcard-wall')];if(!grids.length)return;
   try{const model=await loadJourney();
     for(const grid of grids){const postcard=grid.classList.contains('postcard-wall'),records=postcard?model.postcards:model.journal;
       for(const item of [...records].reverse()){

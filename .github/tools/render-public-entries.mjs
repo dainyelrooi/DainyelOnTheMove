@@ -6,6 +6,7 @@ import {publishedFacts,publishedTips} from '../../assets/fact-discovery-model.js
 import {factCard} from '../../assets/fact-discovery-view.js';
 import {latestTravelStory} from '../../assets/home-latest-model.js';
 import {recentHomeStories,homeStoryCard,homeStoriesEmpty} from '../../assets/home-recent-stories.js';
+import {recentHomeNotes,homeNoteCard,homeNotesEmpty} from '../../assets/home-recent-notes.js';
 import {readingAction} from '../../assets/reading-labels.js';
 import {factPhotograph} from '../../assets/fact-photographs.js';
 const escape=value=>String(value).replaceAll('&','&amp;').replaceAll('<','&lt;').replaceAll('>','&gt;').replaceAll('"','&quot;');
@@ -43,6 +44,8 @@ export function renderEntries(cms,template){
   const story=latestTravelStory(cms.summaries),homeStory=story?'<a class="text-link" href="/entry/'+story.id+'">'+escape(story.title)+' →</a>':'';
   const recent=recentHomeStories(cms.summaries,Math.min(Date.now(),Date.parse(cms.generatedAt)));
   const homeStories=recent.length?recent.map(e=>String(homeStoryCard(e))).join(''):String(homeStoriesEmpty());
-  return{pages,cards:cards.join(''),facts:facts.map(e=>String(factCard(e))).join(''),homeFact:facts.slice(0,1).map(e=>String(factCard(e,{compact:true}))).join(''),factCount:facts.length,tips:tips.map(e=>String(factCard(e))).join(''),homeTip:tips.slice(0,1).map(e=>String(factCard(e,{compact:true}))).join(''),tipCount:tips.length,homeStory,storyCount:story?1:0,homeStories,catalog:{version:1,space:cms.space,generatedAt:cms.generatedAt,entries:cms.summaries.map(({id,kind,title,excerpt,place,publishedAt,updatedAt,coverPhoto})=>({id,kind,title,excerpt,place,publishedAt,updatedAt,coverPhoto}))}};
+  const notes=recentHomeNotes(cms.summaries,Math.min(Date.now(),Date.parse(cms.generatedAt)));
+  const homeNotes=notes.length?notes.map(e=>String(homeNoteCard(e))).join(''):String(homeNotesEmpty());
+  return{pages,cards:cards.join(''),facts:facts.map(e=>String(factCard(e))).join(''),homeFact:facts.slice(0,1).map(e=>String(factCard(e,{compact:true}))).join(''),factCount:facts.length,tips:tips.map(e=>String(factCard(e))).join(''),homeTip:tips.slice(0,1).map(e=>String(factCard(e,{compact:true}))).join(''),tipCount:tips.length,homeStory,storyCount:story?1:0,homeStories,homeNotes,catalog:{version:1,space:cms.space,generatedAt:cms.generatedAt,entries:cms.summaries.map(({id,kind,title,excerpt,place,publishedAt,updatedAt,coverPhoto})=>({id,kind,title,excerpt,place,publishedAt,updatedAt,coverPhoto}))}};
 }
 if(process.argv[1]?.endsWith('render-public-entries.mjs')){const input=JSON.parse(readFileSync(0,'utf8'));process.stdout.write(JSON.stringify(renderEntries(input.cms,input.template)));}

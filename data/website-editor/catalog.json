@@ -12,8 +12,8 @@
       "id": "index",
       "title": "Home",
       "url": "/",
-      "groups": 15,
-      "fields": 72
+      "groups": 14,
+      "fields": 57
     },
     {
       "id": "about",
@@ -110,8 +110,8 @@
       "id": "videos",
       "title": "Films",
       "url": "/videos",
-      "groups": 5,
-      "fields": 33
+      "groups": 4,
+      "fields": 29
     }
   ]
 }

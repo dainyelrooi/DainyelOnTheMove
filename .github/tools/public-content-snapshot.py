@@ -732,7 +732,7 @@ def render_public_pages(output_root, guide_releases=None):
     stories.write_text(html,encoding='utf-8')
     # Only the approved published projection supplies facts and the latest home
     # discovery. Keep crawlable cards without requiring the database SDK.
-    for filename,marker,content in [('did-you-know.html','facts',rendered['facts']),('index.html','facts-home',rendered['homeFact']),('index.html','story-home',rendered['homeStory']),('index.html','stories-home',rendered['homeStories'])]:
+    for filename,marker,content in [('did-you-know.html','facts',rendered['facts']),('index.html','facts-home',rendered['homeFact']),('index.html','story-home',rendered['homeStory']),('index.html','stories-home',rendered['homeStories']),('index.html','notes-home',rendered['homeNotes'])]:
         path=target(root,filename)
         if not path.is_file():continue
         page=path.read_text(encoding='utf-8')
@@ -743,6 +743,9 @@ def render_public_pages(output_root, guide_releases=None):
         elif marker=='stories-home':
             page=re.sub(r' data-recent-generated-at="[^"]*"','',page)
             page=re.sub(r'(<div\b[^>]*\bdata-home-recent-stories)(?=[\s>])([^>]*)(>)',lambda m:m[1]+m[2]+' data-recent-generated-at="'+cms['generatedAt']+'"'+m[3],page)
+        elif marker=='notes-home':
+            page=re.sub(r' data-notes-generated-at="[^"]*"','',page)
+            page=re.sub(r'(<div\b[^>]*\bdata-home-recent-notes)(?=[\s>])([^>]*)(>)',lambda m:m[1]+m[2]+' data-notes-generated-at="'+cms['generatedAt']+'"'+m[3],page)
         elif filename=='did-you-know.html':
             page=re.sub(r' data-fact-generated-at="[^"]*"','',page)
             page=page.replace('data-facts-hub','data-facts-hub data-fact-generated-at="'+cms['generatedAt']+'"')

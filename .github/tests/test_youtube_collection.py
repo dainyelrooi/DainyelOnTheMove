@@ -4,6 +4,7 @@ from datetime import datetime, timezone
 import importlib.util
 import io
 import json
+import re
 from pathlib import Path
 import sys
 import tempfile
@@ -47,6 +48,17 @@ def fetch(url, maximum):
 
 
 class YouTubeTests(unittest.TestCase):
+    def test_home_film_collection_starts_with_three_newest_films_and_excludes_shorts(self):
+        rows=[]
+        for n in range(5):
+            rows.append({'videoId':chr(97+n)*11,'kind':'film','title':'Film '+str(n),'publishedAt':'2024-12-'+str(20+n)+'T12:00:00Z','durationSeconds':600,'poster':'/assets/optimized/youtube/'+chr(97+n)*11+'.jpg'})
+        rows.append({**rows[0],'videoId':'sssssssssss','kind':'short','publishedAt':'2024-12-29T12:00:00Z','poster':'/assets/optimized/youtube/sssssssssss.jpg'})
+        data=view.validate({'schemaVersion':1,'channelId':view.CHANNEL,'latestFilmId':'eeeeeeeeeee','videos':rows})
+        text=view.render('<!-- youtube-featured:start --><!-- youtube-featured:end --><a href="#film-road">Original film</a>',data)
+        self.assertEqual(re.findall(r'data-home-latest-film="([^"]+)"',text),['eeeeeeeeeee','ddddddddddd','ccccccccccc'])
+        self.assertNotIn('sssssssssss',text)
+        self.assertIn('Original film',text)
+
     def test_feed_outage_can_use_verified_public_video_metadata(self):
         def public_fallback(url,maximum):
             if '/feeds/' in url:raise feed.urllib.error.HTTPError(url,503,'Unavailable',{},None)

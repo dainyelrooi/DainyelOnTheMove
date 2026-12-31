@@ -48,12 +48,15 @@ def home(row):
     return f'<a class="youtube-short-feature" id="youtube-diary" data-youtube-kind="film" href="#youtube-{identifier}"><span class="youtube-short-cover"><img alt="{title}" src="{row["poster"]}" width="640" height="360" loading="lazy" decoding="async"/><span class="youtube-short-play" aria-hidden="true">▶</span></span><span class="youtube-short-copy"><small>Latest YouTube film · {duration(row.get("durationSeconds"))}</small><strong>{title}</strong><span class="youtube-short-description">Published {date}. A longer look at the journey, in my own words and frames.</span><span class="youtube-short-cta">Watch the film <span aria-hidden="true">→</span></span></span><span class="youtube-short-arrow" aria-hidden="true">↗</span></a>'
 
 def render(text,catalogue):
-    if not catalogue or not any(marker in text for marker in ('<!-- youtube-home:start -->','<!-- youtube-cards:start -->')):return text
+    if not catalogue or not any(marker in text for marker in ('<!-- youtube-home:start -->','<!-- youtube-cards:start -->','<!-- youtube-featured:start -->')):return text
     rows=catalogue['videos'];featured=next(row for row in rows if row['videoId']==catalogue['latestFilmId'])
     cards=''.join(card(row) for row in rows)
     if 'data-public-page="videos"' in text:
         cards=cards.replace('loading="lazy"','loading="eager" fetchpriority="high"',1)
     text=re.sub(r'<!-- youtube-cards:start -->.*?<!-- youtube-cards:end -->',lambda m:'<!-- youtube-cards:start -->'+cards+'<!-- youtube-cards:end -->',text,flags=re.S)
+    recent=sorted((row for row in rows if row['kind']=='film'),key=lambda row:(-datetime.fromisoformat(row['publishedAt'].replace('Z','+00:00')).timestamp(),row['videoId']))[:3]
+    featured_cards=''.join(card(row).replace('data-editor-static','data-editor-static data-home-latest-film="'+row['videoId']+'"',1) for row in recent)
+    text=re.sub(r'<!-- youtube-featured:start -->.*?<!-- youtube-featured:end -->',lambda m:'<!-- youtube-featured:start -->'+featured_cards+'<!-- youtube-featured:end -->',text,flags=re.S)
     text=re.sub(r'<!-- youtube-home:start -->.*?<!-- youtube-home:end -->',lambda m:'<!-- youtube-home:start -->'+home(featured)+'<!-- youtube-home:end -->',text,flags=re.S)
     # Preserve the old editing identities and deep link as a catalogue fallback.
     text=text.replace('data-youtube-fallback','data-youtube-fallback hidden aria-hidden="true"')

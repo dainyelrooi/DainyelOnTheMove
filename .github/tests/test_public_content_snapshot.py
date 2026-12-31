@@ -330,6 +330,32 @@ class PublicSnapshotTests(unittest.TestCase):
             self.assertIn('data-home-latest hidden', home)
             self.assertIn(fact['id'], home)
 
+    def test_home_notes_follow_public_export_and_remove_withdrawn_cards(self):
+        cms = self.bundle()['documents']['cms.json']
+        cms['entries'][0]['kind'] = cms['summaries'][0]['kind'] = 'field-note'
+        identifier = cms['summaries'][0]['id']
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            (root / 'data/public-content').mkdir(parents=True)
+            path = root / 'data/public-content/cms.json'
+            path.write_text(json.dumps(cms), encoding='utf-8')
+            (root / 'entry.html').write_text('<html><head></head><body><main></main></body></html>', encoding='utf-8')
+            (root / 'stories.html').write_text('<div data-published-list="all"></div>', encoding='utf-8')
+            (root / 'sitemap.xml').write_text('<urlset></urlset>', encoding='utf-8')
+            (root / 'index.html').write_text('<div data-home-recent-notes><!-- notes-home:start -->old<!-- notes-home:end --></div>', encoding='utf-8')
+            for _ in range(2):
+                worker.render_public_pages(root)
+                home = (root / 'index.html').read_text(encoding='utf-8')
+                self.assertEqual(home.count('data-home-note-id="' + identifier + '"'), 1)
+                self.assertEqual(home.count('data-notes-generated-at='), 1)
+                self.assertNotIn('-->old<!--', home)
+            cms['entries'] = []; cms['summaries'] = []
+            path.write_text(json.dumps(cms), encoding='utf-8')
+            worker.render_public_pages(root)
+            home = (root / 'index.html').read_text(encoding='utf-8')
+            self.assertNotIn(identifier, home)
+            self.assertIn('latest Field Notes', home)
+
     def test_private_fields_are_never_copied_or_even_decoded(self):
         store = FakeStore()
         for data in store.documents.values():

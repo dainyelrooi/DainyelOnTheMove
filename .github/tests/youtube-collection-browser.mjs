@@ -42,9 +42,9 @@ try{
   assert.equal(await page.locator('#film-library .youtube-video-card:not(.video-filtered-out)').count(),catalogue.videos.filter(v=>v.kind==='film').length);
   assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),true);
   if(process.env.YOUTUBE_SCREENSHOTS){await mkdir(process.env.YOUTUBE_SCREENSHOTS,{recursive:true});await page.locator('#film-library').screenshot({path:process.env.YOUTUBE_SCREENSHOTS+'/films-'+width+'.png'});}
-  await page.goto(base+'/');const home=page.locator('#youtube-diary');await home.scrollIntoViewIfNeeded();
+  await page.goto(base+'/');const home=page.locator('#films [data-home-latest-film]').first();await home.scrollIntoViewIfNeeded();
   assert.equal(await home.getAttribute('href'),'#youtube-'+catalogue.latestFilmId);
-  const bounds=await home.locator('.youtube-short-cover').boundingBox();assert.ok(Math.abs(bounds.width/bounds.height-16/9)<.03);
+  const bounds=await home.locator('.youtube-video-image').boundingBox();assert.ok(Math.abs(bounds.width/bounds.height-16/9)<.03);
   assert.equal(await page.locator('.youtube-video-panel iframe').count(),0);
   if(process.env.YOUTUBE_SCREENSHOTS)await home.screenshot({path:process.env.YOUTUBE_SCREENSHOTS+'/home-youtube-'+width+'.png'});
   await home.click();await page.locator('#youtube-'+catalogue.latestFilmId+'.is-open').waitFor();await page.keyboard.press('Escape');

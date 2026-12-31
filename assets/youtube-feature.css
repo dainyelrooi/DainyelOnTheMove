@@ -26,3 +26,11 @@
 .youtube-video-panel .film-context{display:flex;gap:20px;flex-wrap:wrap;padding:20px 0}
 .film-card[data-youtube-fallback][hidden]{display:none!important}
 @media(max-width:760px){.social-diary>a.youtube-short-feature[data-youtube-kind="film"]{grid-template-columns:minmax(0,1fr);gap:18px}.youtube-short-feature[data-youtube-kind="film"] .youtube-short-arrow{display:none}}
+
+#films .social-diary{grid-template-columns:repeat(3,minmax(0,1fr))}
+#journal .note-copy h3{font:500 1.8rem/1.2 var(--serif);margin:12px 0}
+#journal .home-note-date{display:block;font-size:.75rem;color:#43575a;margin:10px 0}
+@media(max-width:850px){#films .social-diary{grid-template-columns:minmax(0,1fr)}}
+
+#journal .note-copy h3 a{text-decoration:none;color:inherit}
+#journal .note-copy h3 a:hover,#journal .note-copy h3 a:focus-visible{text-decoration:underline;text-underline-offset:4px}
