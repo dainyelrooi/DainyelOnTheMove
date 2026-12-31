@@ -2,6 +2,7 @@
 import copy
 from datetime import datetime, timezone
 import importlib.util
+import io
 import json
 from pathlib import Path
 import sys
@@ -46,6 +47,41 @@ def fetch(url, maximum):
 
 
 class YouTubeTests(unittest.TestCase):
+    def test_feed_outage_can_use_verified_public_video_metadata(self):
+        def public_fallback(url,maximum):
+            if '/feeds/' in url:raise feed.urllib.error.HTTPError(url,503,'Unavailable',{},None)
+            if '/watch?' in url:
+                identifier=url.split('v=')[1]
+                return ('<script>var ytInitialPlayerResponse = '+json.dumps({'playabilityStatus':{'status':'OK'},
+                    'videoDetails':{'videoId':identifier,'channelId':view.CHANNEL,'isPrivate':False,'title':'Public video'},
+                    'microformat':{'playerMicroformatRenderer':{'publishDate':'2024-12-20T12:00:00+00:00'}}})+';</script>').encode()
+            return fetch(url,maximum)
+        with tempfile.TemporaryDirectory() as directory:
+            data=feed.snapshot(Path(directory),public_fallback,NOW,check=True)
+            self.assertEqual({row['videoId'] for row in data['videos']},{FILM,SHORT})
+            self.assertEqual(data['latestFilmId'],FILM)
+
+    def test_watch_fallback_rejects_wrong_owner_or_inexact_time(self):
+        data={'playabilityStatus':{'status':'OK'},'videoDetails':{'videoId':FILM,'channelId':view.CHANNEL,'isPrivate':False,'title':'Public'},'microformat':{'playerMicroformatRenderer':{'publishDate':'2024-12-20'}}}
+        def raw():return ('var ytInitialPlayerResponse = '+json.dumps(data)+';').encode()
+        with self.assertRaises(ValueError):feed.public_watch(raw(),FILM,NOW)
+        data['videoDetails']['channelId']='another-channel'
+        with self.assertRaises(ValueError):feed.public_watch(raw(),FILM,NOW)
+
+    def test_temporary_provider_failure_retries_with_a_bound(self):
+        error=feed.urllib.error.HTTPError('https://www.youtube.com/',503,'Unavailable',{},None)
+        with patch.object(feed.urllib.request,'urlopen',side_effect=[error,error,io.BytesIO(b'public')]) as read,patch.object(feed.time,'sleep') as wait:
+            self.assertEqual(feed.download('https://www.youtube.com/',100),b'public')
+            self.assertEqual(read.call_count,3)
+            self.assertEqual([c.args[0] for c in wait.call_args_list],[5,15])
+
+    def test_denied_access_or_long_cooldown_is_not_retried(self):
+        for code,headers in [(403,{}),(429,{'Retry-After':'3600'})]:
+            error=feed.urllib.error.HTTPError('https://www.youtube.com/',code,'Unavailable',headers,None)
+            with patch.object(feed.urllib.request,'urlopen',side_effect=error) as read,patch.object(feed.time,'sleep') as wait:
+                with self.assertRaises(feed.urllib.error.HTTPError):feed.download('https://www.youtube.com/',100)
+                self.assertEqual(read.call_count,1);wait.assert_not_called()
+
     def test_snapshot_uses_actual_format_not_hashtags_and_home_chooses_latest_film(self):
         with tempfile.TemporaryDirectory() as directory:
             data = feed.snapshot(Path(directory), fetch, NOW)
