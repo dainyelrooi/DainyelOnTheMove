@@ -34,3 +34,13 @@ Staging PR54 merged as800b8a2. Hosting52889599995 succeeded, as did regression52
 Actual HTTP verifies `/videos`, `/my-kit`, `/about` and the15-item catalogue. The catalogue and four changed public assets match the reviewed source. Actual staging browser checks at1280/390px also verified15cards, the exact consent-controlled player/disposal, all7decoded Kit images, the new closed/open About disclosure and no horizontal overflow. External playback/services were stubbed; real video playback is not claimed. The report URL returns404 as required.
 
 The owner has now approved the combined production release. The production-based candidate remains separate from staging; do not merge unrelated staging history into main. Production deployment and actual verification receipts follow below once completed.
+
+## Production verification — 31 December 2026
+
+Owner-approved PR55 merged as `adecf969307b5bcc0d1c9feef30e4ab84e66b819`; production Hosting run52891588804 succeeded. PR regression52891340416 and preview52891340404 also succeeded.
+
+Actual canonical HTTP checks confirm Home, `/videos`, `/my-kit` and `/about` serve the reviewed features. The15-upload catalogue, four changed public assets and both affected editor catalogues match the reviewed source. All70public CMS records and the empty published-override list remain byte-for-byte equivalent as decoded records to the pre-release copy. The hidden report URL returns404.
+
+Actual production browser acceptance passed at1280px and390px:15YouTube cards, correct explicit-consent player ID, disposal on close, 16:9Home film, seven decoded Kit photos and the About disclosure. All third-party media/services were stubbed in this isolated browser; real playback and signed-owner editing are not claimed.
+
+No publication/email processor or whole archive workflow was manually dispatched as a smoke test. The existing hourly YouTube configuration is released; independent server execution was verified on staging as documented above. The separate Postcards archive failure remains an open item, not part of this production success claim. No newsletter was sent or campaign/schedule changed by this release.
