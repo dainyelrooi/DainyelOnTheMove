@@ -1,0 +1,129 @@
+"""Public video snapshots and player bindings; no network, account or mail."""
+import copy
+from datetime import datetime, timezone
+import importlib.util
+import json
+from pathlib import Path
+import sys
+import tempfile
+import unittest
+from unittest.mock import patch
+
+ROOT = Path(__file__).resolve().parents[2]
+sys.path.insert(0, str(ROOT / 'tools'))
+import youtube_collection as view
+spec = importlib.util.spec_from_file_location('youtube_feed', ROOT / '.github/tools/latest-youtube.py')
+feed = importlib.util.module_from_spec(spec)
+spec.loader.exec_module(feed)
+FILM, SHORT = 'aaaaaaaaaaa', 'bbbbbbbbbbb'
+JPEG = b'\xff\xd8\xffisolated-thumbnail'
+NOW = datetime(2025, 1, 1, tzinfo=timezone.utc)
+
+
+def xml():
+    return ('<feed xmlns="http://www.w3.org/2005/Atom" xmlns:yt="http://www.youtube.com/xml/schemas/2015">'
+            '<yt:channelId>' + view.CHANNEL + '</yt:channelId>' + ''.join(
+                '<entry><yt:videoId>' + identifier + '</yt:videoId><title>' + title + '</title><published>' + at + '</published></entry>'
+                for identifier, title, at in [(SHORT, 'New short', '2024-12-22T12:00:00Z'),
+                                               (FILM, 'A film called #Shorts', '2024-12-20T12:00:00Z'),
+                                               ('ccccccccccc', 'Future premiere', '2030-01-01T12:00:00Z')]) + '</feed>').encode()
+
+
+def tab(kind, identity=view.CHANNEL):
+    item = ({'contentId': FILM, 'contentType': 'LOCKUP_CONTENT_TYPE_VIDEO', 'contentImage': {
+        'thumbnailViewModel': {'overlays': [{'thumbnailBadgeViewModel': {'text': '33:07'}}]}}}
+        if kind == 'film' else {'onTap': {'innertubeCommand': {'reelWatchEndpoint': {'videoId': SHORT}}}})
+    return ('<script>var ytInitialData = ' + json.dumps({'metadata': {'channelMetadataRenderer': {'externalId': identity}},
+           'contents': [{'lockupViewModel' if kind == 'film' else 'shortsLockupViewModel': item}]}) + ';</script>').encode()
+
+
+def fetch(url, maximum):
+    if '/feeds/' in url: return xml()
+    if url.endswith('/videos'): return tab('film')
+    if url.endswith('/shorts'): return tab('short')
+    if url.startswith('https://i.ytimg.com/vi/'): return JPEG
+    raise AssertionError('Unexpected fixture request')
+
+
+class YouTubeTests(unittest.TestCase):
+    def test_snapshot_uses_actual_format_not_hashtags_and_home_chooses_latest_film(self):
+        with tempfile.TemporaryDirectory() as directory:
+            data = feed.snapshot(Path(directory), fetch, NOW)
+            self.assertEqual([r['kind'] for r in data['videos']], ['short', 'film'])
+            self.assertEqual(data['latestFilmId'], FILM)
+            self.assertEqual(data['videos'][1]['durationSeconds'], 1987)
+            self.assertEqual((Path(directory) / 'assets/optimized/youtube-latest.jpg').read_bytes(), JPEG)
+
+    def test_check_does_not_write_or_fetch_images(self):
+        with tempfile.TemporaryDirectory() as directory:
+            def metadata_only(url, maximum):
+                self.assertNotIn('ytimg.com', url)
+                return fetch(url, maximum)
+            feed.snapshot(Path(directory), metadata_only, NOW, check=True)
+            self.assertEqual(list(Path(directory).iterdir()), [])
+
+    def test_failure_preserves_previous_snapshot_and_posters(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            feed.snapshot(root, fetch, NOW)
+            before = {p.relative_to(root): p.read_bytes() for p in root.rglob('*') if p.is_file()}
+            def broken(url, maximum):
+                if url.endswith('/shorts'): raise TimeoutError('isolated failure')
+                return fetch(url, maximum)
+            with self.assertRaises(TimeoutError): feed.snapshot(root, broken, NOW)
+            self.assertEqual(before, {p.relative_to(root): p.read_bytes() for p in root.rglob('*') if p.is_file()})
+
+    def test_invalid_thumbnail_leaves_no_partial_snapshot(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory)
+            with self.assertRaises(ValueError):
+                feed.snapshot(root, lambda url, size: b'<html>' if 'ytimg.com' in url else fetch(url, size), NOW)
+            self.assertEqual(list(root.iterdir()), [])
+
+    def test_identical_sync_is_a_noop(self):
+        with tempfile.TemporaryDirectory() as directory:
+            root = Path(directory); feed.snapshot(root, fetch, NOW)
+            before = {p: p.stat().st_mtime_ns for p in root.rglob('*') if p.is_file()}
+            feed.snapshot(root, fetch, NOW)
+            self.assertEqual(before, {p: p.stat().st_mtime_ns for p in root.rglob('*') if p.is_file()})
+
+    def test_wrong_channel_missing_tab_and_duplicate_feed_fail_closed(self):
+        for raw in [b'<script>var ytInitialData = {};</script>', tab('film', 'another-channel')]:
+            with self.assertRaises(ValueError): feed.public_tab(raw, 'film')
+        with self.assertRaises(ValueError): feed.public_feed(xml().replace(SHORT.encode(), FILM.encode()), NOW)
+        with self.assertRaises(ValueError): feed.public_feed(xml().replace(view.CHANNEL.encode(), b'other'), NOW)
+
+    def test_upcoming_or_live_cards_are_not_published_films(self):
+        for badge in [b'LIVE', b'UPCOMING', b'99:99']:
+            with self.assertRaises(ValueError): feed.public_tab(tab('film').replace(b'33:07', badge), 'film')
+
+    def test_render_escapes_copy_keeps_video_identity_and_no_preconsent_connection(self):
+        data = feed.snapshot(ROOT, fetch, NOW, check=True)
+        data['videos'][1]['title'] = '<script>unsafe</script> & title'
+        markup = view.render('<!-- youtube-home:start --><!-- youtube-home:end --><!-- youtube-cards:start --><!-- youtube-cards:end --><section id="youtube-player"></section>', data)
+        self.assertNotIn('<iframe', markup)
+        self.assertNotIn('<script>', markup)
+        self.assertIn('&lt;script&gt;', markup)
+        self.assertIn('id="youtube-diary" data-youtube-kind="film" href="#youtube-' + FILM, markup)
+        self.assertIn('data-embed-url="https://www.youtube-nocookie.com/embed/' + FILM, markup)
+        self.assertEqual(markup.count('id="youtube-' + FILM + '"'), 1)
+        self.assertNotIn('i.ytimg.com', markup)
+
+    def test_invalid_identity_future_or_external_poster_rejected(self):
+        original = feed.snapshot(ROOT, fetch, NOW, check=True)
+        for key, value in [('videoId', '../private'), ('poster', 'https://external.invalid/pic.jpg'),
+                           ('publishedAt', '2099-01-01T00:00:00Z'), ('durationSeconds', -1)]:
+            data = copy.deepcopy(original); data['videos'][0][key] = value
+            with self.assertRaises(ValueError): view.validate(data)
+
+    def test_workflow_reuses_clock_and_checks_out_again_after_archive_even_on_failure(self):
+        workflow = (ROOT / '.github/workflows/postcard-archive.yml').read_text()
+        youtube = workflow.split('\n  youtube:\n', 1)[1]
+        self.assertIn('needs: archive', youtube)
+        self.assertIn('!cancelled()', youtube)
+        self.assertIn('uses: actions/checkout@v5', youtube)
+        self.assertNotIn('BREVO_API_KEY', youtube)
+        self.assertEqual(workflow.count('cron:'), 1)
+
+
+if __name__ == '__main__': unittest.main()

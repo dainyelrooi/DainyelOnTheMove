@@ -19,8 +19,8 @@
       "id": "about",
       "title": "About me",
       "url": "/about",
-      "groups": 6,
-      "fields": 48
+      "groups": 7,
+      "fields": 52
     },
     {
       "id": "atlas",
@@ -48,7 +48,7 @@
       "title": "My kit",
       "url": "/my-kit",
       "groups": 3,
-      "fields": 32
+      "fields": 28
     },
     {
       "id": "note-a-local-place-became-a-ritual",

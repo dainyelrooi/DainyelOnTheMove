@@ -9,7 +9,9 @@ root=Path(__file__).resolve().parents[2]
 hosts={'staging':'https://dainyelonthemove-staging.web.app','main':'https://dainyelonthemove.com'}
 host=hosts[sys.argv[1]]
 different=False
-for path in ['data/postcards/index.json','data/latest-youtube.json','assets/optimized/youtube-latest.jpg']:
+section = sys.argv[2] if len(sys.argv)>2 else 'all'
+paths = {'postcards':['data/postcards/index.json'], 'youtube':['data/youtube-videos.json','data/latest-youtube.json','assets/optimized/youtube-latest.jpg']}
+for path in (paths[section] if section!='all' else paths['postcards']+paths['youtube']):
     local=(root/path).read_bytes()
     request=urllib.request.Request(host+'/'+path,headers={'Cache-Control':'no-cache','User-Agent':'Dainyel-public-archive-check/1.0'})
     try:
