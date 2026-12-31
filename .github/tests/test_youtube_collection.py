@@ -47,6 +47,27 @@ def fetch(url, maximum):
 
 
 class YouTubeTests(unittest.TestCase):
+    def test_feed_outage_can_use_verified_public_video_metadata(self):
+        def public_fallback(url,maximum):
+            if '/feeds/' in url:raise feed.urllib.error.HTTPError(url,503,'Unavailable',{},None)
+            if '/watch?' in url:
+                identifier=url.split('v=')[1]
+                return ('<script>var ytInitialPlayerResponse = '+json.dumps({'playabilityStatus':{'status':'OK'},
+                    'videoDetails':{'videoId':identifier,'channelId':view.CHANNEL,'isPrivate':False,'title':'Public video'},
+                    'microformat':{'playerMicroformatRenderer':{'publishDate':'2024-12-20T12:00:00+00:00'}}})+';</script>').encode()
+            return fetch(url,maximum)
+        with tempfile.TemporaryDirectory() as directory:
+            data=feed.snapshot(Path(directory),public_fallback,NOW,check=True)
+            self.assertEqual({row['videoId'] for row in data['videos']},{FILM,SHORT})
+            self.assertEqual(data['latestFilmId'],FILM)
+
+    def test_watch_fallback_rejects_wrong_owner_or_inexact_time(self):
+        data={'playabilityStatus':{'status':'OK'},'videoDetails':{'videoId':FILM,'channelId':view.CHANNEL,'isPrivate':False,'title':'Public'},'microformat':{'playerMicroformatRenderer':{'publishDate':'2024-12-20'}}}
+        def raw():return ('var ytInitialPlayerResponse = '+json.dumps(data)+';').encode()
+        with self.assertRaises(ValueError):feed.public_watch(raw(),FILM,NOW)
+        data['videoDetails']['channelId']='another-channel'
+        with self.assertRaises(ValueError):feed.public_watch(raw(),FILM,NOW)
+
     def test_temporary_provider_failure_retries_with_a_bound(self):
         error=feed.urllib.error.HTTPError('https://www.youtube.com/',503,'Unavailable',{},None)
         with patch.object(feed.urllib.request,'urlopen',side_effect=[error,error,io.BytesIO(b'public')]) as read,patch.object(feed.time,'sleep') as wait:
