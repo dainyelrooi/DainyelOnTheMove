@@ -1,6 +1,6 @@
 # YouTube collection, creator kit and personal About candidate
 
-Scope: owner reports missing YouTube films and a portrait/old-looking Home upload, then asks for My kit and About improvements after that repair. Production approval for this new bundle is still pending.
+Scope: owner reports missing YouTube films and a portrait/old-looking Home upload, then asks for My kit and About improvements after that repair. After the staged review, the owner explicitly says “ga maar live”, approving this combined production-based release.
 
 ## Confirmed findings
 
@@ -33,4 +33,4 @@ Staging PR54 merged as800b8a2. Hosting52889599995 succeeded, as did regression52
 
 Actual HTTP verifies `/videos`, `/my-kit`, `/about` and the15-item catalogue. The catalogue and four changed public assets match the reviewed source. Actual staging browser checks at1280/390px also verified15cards, the exact consent-controlled player/disposal, all7decoded Kit images, the new closed/open About disclosure and no horizontal overflow. External playback/services were stubbed; real video playback is not claimed. The report URL returns404 as required.
 
-Production remains on its previous release. The production-based candidate is kept separate from staging; do not merge unrelated staging history into main. A new owner approval is still required for this combined release.
+The owner has now approved the combined production release. The production-based candidate remains separate from staging; do not merge unrelated staging history into main. Production deployment and actual verification receipts follow below once completed.
