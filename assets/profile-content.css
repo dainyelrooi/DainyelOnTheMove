@@ -48,3 +48,6 @@
 #about-me .about-content .personality--road{background:var(--ivory,#fdf9f2)}
 #about-me .about-content .personality-grid--pair{grid-template-columns:repeat(2,minmax(0,1fr))}
 @media(max-width:760px){#about-me .about-content .personality-grid--pair{grid-template-columns:minmax(0,1fr)}}
+
+/* A separate authoring region keeps earlier personal copy identities stable. */
+#about-me .about-amazon-moments{display:contents}

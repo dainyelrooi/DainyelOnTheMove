@@ -11,14 +11,6 @@ for(const details of document.querySelectorAll('.qa-disclosure'))details.addEven
   const hint=details.querySelector(':scope > summary .qa-open-hint');
   if(hint)hint.textContent=details.open?'Click to close':'Click to open';
 });
-if(document.getElementById('youtube-diary')||document.getElementById('youtube-player'))fetch('/data/latest-youtube.json',{cache:'no-cache'}).then(response=>{if(!response.ok)throw Error();return response.json();}).then(data=>{
-  if(!/^[A-Za-z0-9_-]{11}$/.test(data.videoId)||data.channelId!=='UC107rsLuNIUqOtjkHG8tm8Q')return;
-  for(const card of document.querySelectorAll('#youtube-diary,.film-card[href="#youtube-player"]')){
-    const image=card.querySelector('img');if(image){image.src='/assets/optimized/youtube-latest.jpg?v='+data.videoId;image.removeAttribute('srcset');image.alt=data.title;image.width=480;image.height=360;}
-    const title=card.querySelector('strong,h3');if(title)title.textContent=data.title;
-    const small=card.querySelector('small');if(small)small.textContent='Latest from YouTube';
-  }
-}).catch(()=>{});
 const coffee=document.querySelector('[data-footer-coffee]'),opens=Date.parse('2026-10-28T00:00:00+01:00');
 let timer;
 function release(){clearTimeout(timer);if(!coffee)return;coffee.hidden=Date.now()<opens;if(coffee.hidden&&!document.hidden)timer=setTimeout(release,Math.min(opens-Date.now(),2147483647));}
